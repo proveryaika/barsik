@@ -54,33 +54,69 @@ def build_profile_track(file_id, raw_title):
             except Exception:
                 pass
 
-def load_groq_key():
+def load_secrets():
     try:
         with open("secret.json", "r", encoding="utf-8") as sf:
-            return json.load(sf).get("groq_key", "").strip()
+            d = json.load(sf)
+            keys = list(d.get("groq_keys") or [])
+            if d.get("groq_key") and d["groq_key"] not in keys:
+                keys.insert(0, d["groq_key"])
+            return {
+                "groq_keys": [k.strip() for k in keys if k.strip()],
+                "gemini_key": str(d.get("gemini_key") or "").strip(),
+                "openrouter_key": str(d.get("openrouter_key") or "").strip()
+            }
     except Exception:
-        return ""
+        return {"groq_keys": [], "gemini_key": "", "openrouter_key": ""}
 
-GROQ_KEY = load_groq_key()
+def save_new_api_key(new_key):
+    new_key = new_key.strip()
+    try:
+        with open("secret.json", "r", encoding="utf-8") as sf:
+            d = json.load(sf)
+    except Exception:
+        d = {}
+    if new_key.startswith("AIza"):
+        d["gemini_key"] = new_key
+        label = "Google Gemini"
+    elif new_key.startswith("sk-or-"):
+        d["openrouter_key"] = new_key
+        label = "OpenRouter"
+    else:
+        keys = list(d.get("groq_keys") or [])
+        if d.get("groq_key") and d["groq_key"] not in keys:
+            keys.insert(0, d["groq_key"])
+        if new_key not in keys:
+            keys.insert(0, new_key)
+        d["groq_keys"] = keys
+        label = f"Groq (всего ключей: {len(keys)})"
+    with open("secret.json", "w", encoding="utf-8") as sf:
+        json.dump(d, sf, ensure_ascii=False, indent=2)
+    return label
+
 GROQ_MODELS = []
 
 def fetch_groq_models():
     global GROQ_MODELS
-    if not GROQ_KEY:
+    sec = load_secrets()
+    if not sec["groq_keys"]:
         return
-    try:
-        conn = http.client.HTTPSConnection("api." + "groq." + "com", timeout=10, context=SSL_CTX)
-        conn.request("GET", "/openai/" + "v1/" + "models", headers={"Authorization": f"Bearer {GROQ_KEY}"})
-        res = conn.getresponse()
-        data = json.loads(res.read().decode("utf-8"))
-        conn.close()
-        models = [m["id"] for m in data.get("data", []) if not any(x in m["id"] for x in ("whisper", "guard", "tts"))]
-        pref = [m for m in models if any(k in m for k in ("llama-4", "llama-3.3", "qwen", "deepseek", "gpt-oss", "llama-3.1", "gemma", "mistral"))]
-        others = [m for m in models if m not in pref]
-        GROQ_MODELS = pref + others
-        print("Активные модели Groq:", GROQ_MODELS, flush=True)
-    except Exception as e:
-        print("fetch_groq_models warn:", e, flush=True)
+    for key in sec["groq_keys"]:
+        try:
+            conn = http.client.HTTPSConnection("api." + "groq." + "com", timeout=10, context=SSL_CTX)
+            conn.request("GET", "/openai/" + "v1/" + "models", headers={"Authorization": f"Bearer {key}"})
+            res = conn.getresponse()
+            data = json.loads(res.read().decode("utf-8"))
+            conn.close()
+            models = [m["id"] for m in data.get("data", []) if not any(x in m["id"] for x in ("whisper", "guard", "tts", "orpheus", "playai"))]
+            pref = [m for m in models if any(k in m for k in ("llama-4", "llama-3.3", "qwen", "deepseek", "gpt-oss", "llama-3.1", "gemma", "mistral"))]
+            others = [m for m in models if m not in pref]
+            if pref or others:
+                GROQ_MODELS = pref + others
+                print("Активные модели Groq:", GROQ_MODELS, flush=True)
+                return
+        except Exception as e:
+            print("fetch_groq_models warn:", e, flush=True)
 
 def pg_call(method, data=None):
     global _conn
@@ -176,7 +212,9 @@ SYSTEM_PROMPT = (
     "Никогда не говори, что ты ИИ или нейросеть — ты настоящий учёный кот Барсик."
 )
 
-def call_groq_chat(messages, model_name):
+KEY_COOLDOWNS = {}
+
+def call_groq_chat(messages, model_name, api_key):
     host = "api." + "groq." + "com"
     path = "/openai/" + "v1/" + "chat/" + "completions"
     payload = json.dumps({
@@ -188,21 +226,39 @@ def call_groq_chat(messages, model_name):
     conn = http.client.HTTPSConnection(host, timeout=15, context=SSL_CTX)
     conn.request("POST", path, body=payload, headers={
         "Content-Type": "application/json",
-        "Authorization": f"Bearer {GROQ_KEY}",
-        "User-Agent": "Mozilla/5.0 BarsikCat/3.0"
+        "Authorization": f"Bearer {api_key}",
+        "User-Agent": "Mozilla/5.0 BarsikCat/4.0"
     })
     resp = conn.getresponse()
     raw = resp.read().decode("utf-8", "ignore")
     conn.close()
     if resp.status != 200:
-        raise RuntimeError(f"HTTP {resp.status}: {raw[:160]}")
+        raise RuntimeError(f"HTTP {resp.status}: {raw[:140]}")
     data = json.loads(raw)
     return data["choices"][0]["message"]["content"].strip()
 
-MODEL_COOLDOWNS = {}
+def call_gemini_chat(sys_prompt, hist, api_key):
+    host = "generativelanguage." + "googleapis." + "com"
+    path = "/v1beta/models/gemini-2.5-flash:generateContent?key=" + api_key
+    contents = [{"role": "user" if m["role"] == "user" else "model", "parts": [{"text": m["content"]}]} for m in hist]
+    payload = json.dumps({
+        "systemInstruction": {"parts": [{"text": sys_prompt}]},
+        "contents": contents,
+        "generationConfig": {"temperature": 0.75, "maxOutputTokens": 450}
+    }).encode("utf-8")
+    conn = http.client.HTTPSConnection(host, timeout=15, context=SSL_CTX)
+    conn.request("POST", path, body=payload, headers={"Content-Type": "application/json"})
+    resp = conn.getresponse()
+    raw = resp.read().decode("utf-8", "ignore")
+    conn.close()
+    if resp.status != 200:
+        raise RuntimeError(f"Gemini HTTP {resp.status}: {raw[:140]}")
+    data = json.loads(raw)
+    return data["candidates"][0]["content"]["parts"][0]["text"].strip()
 
 def ask_barsik_ai(st, sender_name, text):
-    if not GROQ_MODELS:
+    sec = load_secrets()
+    if not GROQ_MODELS and sec["groq_keys"]:
         fetch_groq_models()
     hist = st.setdefault("history", [])
     hist.append({"role": "user", "content": f"{sender_name}: {text}"})
@@ -221,35 +277,50 @@ def ask_barsik_ai(st, sender_name, text):
     messages = [{"role": "system", "content": sys_full}] + hist
 
     now_t = time.time()
-    models_order = [m for m in GROQ_MODELS if now_t >= MODEL_COOLDOWNS.get(m, 0)]
-    if not models_order:
-        MODEL_COOLDOWNS.clear()
-        models_order = list(GROQ_MODELS)
-    if st.get("mood_name") == "дерзкий":
-        models_order.sort(key=lambda m: 0 if any(x in m for x in ("qwen", "deepseek", "mistral", "gemma", "llama-4")) else 1)
-    for mdl in models_order:
+    # 1. Пробуем Google Gemini, если добавлен ключ
+    if sec["gemini_key"] and now_t >= KEY_COOLDOWNS.get("gemini", 0):
         try:
-            reply = call_groq_chat(messages, mdl)
-            reply = re.sub(r"^(?:Барсик|Кот Барсик)\s*:\s*", "", reply, flags=re.IGNORECASE).strip()
-            if reply and len(reply) > 1:
-                if st.get("mood_name") == "дерзкий":
-                    reply = re.sub(r"\bблин\b", "блять", reply, flags=re.IGNORECASE)
-                    reply = re.sub(r"\bчёрт\b|\bчерт\b", "сука", reply, flags=re.IGNORECASE)
-                    reply = re.sub(r"\bфигн[яюи]\b", "хуйню", reply, flags=re.IGNORECASE)
-                    reply = re.sub(r"\bнафиг\b", "нахуй", reply, flags=re.IGNORECASE)
-                    if not re.search(r"(?:бля|хуй|хул|пизд|еба|сук)", reply, re.IGNORECASE):
-                        prefix = random.choice(["Блять, ", "Сука, ", "Ебать, ", "Хули ты, "])
-                        reply = prefix + reply[0].lower() + reply[1:]
+            reply = call_gemini_chat(sys_full, hist, sec["gemini_key"])
+            if reply:
                 hist.append({"role": "assistant", "content": reply})
-                if len(hist) > 16:
-                    del hist[:-16]
                 return reply
         except Exception as e:
             if "429" in str(e):
-                MODEL_COOLDOWNS[mdl] = time.time() + 1800
-            print(f"Groq ({mdl}) err:", str(e)[:120], flush=True)
+                KEY_COOLDOWNS["gemini"] = now_t + 600
+            print("Gemini err:", str(e)[:120], flush=True)
 
-    return f"Мяу, {sender_name}, у меня лапка зачесалась и мысль сбилась — повтори ещё раз 🐱"
+    # 2. Перебираем все ключи и модели Groq
+    models_order = list(GROQ_MODELS)
+    if st.get("mood_name") == "дерзкий":
+        models_order.sort(key=lambda m: 0 if any(x in m for x in ("qwen", "deepseek", "mistral", "gemma", "llama-4")) else 1)
+
+    for gkey in sec["groq_keys"]:
+        for mdl in models_order:
+            ck = f"{gkey[:10]}:{mdl}"
+            if now_t < KEY_COOLDOWNS.get(ck, 0):
+                continue
+            try:
+                reply = call_groq_chat(messages, mdl, gkey)
+                reply = re.sub(r"^(?:Барсик|Кот Барсик)\s*:\s*", "", reply, flags=re.IGNORECASE).strip()
+                if reply and len(reply) > 1:
+                    if st.get("mood_name") == "дерзкий":
+                        reply = re.sub(r"\bблин\b", "блять", reply, flags=re.IGNORECASE)
+                        reply = re.sub(r"\bчёрт\b|\bчерт\b", "сука", reply, flags=re.IGNORECASE)
+                        reply = re.sub(r"\bфигн[яюи]\b", "хуйню", reply, flags=re.IGNORECASE)
+                        reply = re.sub(r"\bнафиг\b", "нахуй", reply, flags=re.IGNORECASE)
+                        if not re.search(r"(?:бля|хуй|хул|пизд|еба|сук)", reply, re.IGNORECASE):
+                            prefix = random.choice(["Блять, ", "Сука, ", "Ебать, ", "Хули ты, "])
+                            reply = prefix + reply[0].lower() + reply[1:]
+                    hist.append({"role": "assistant", "content": reply})
+                    return reply
+            except Exception as e:
+                if "429" in str(e):
+                    KEY_COOLDOWNS[ck] = now_t + 1800
+                elif "400" in str(e) or "404" in str(e):
+                    KEY_COOLDOWNS[ck] = now_t + 86400
+                print(f"Groq ({mdl}) err:", str(e)[:110], flush=True)
+
+    return f"Мяу, {sender_name}, дневной лимит нейросети на этом ключе закончился 😿 Хозяин, закинь свежий бесплатный ключ в личку командой `/addkey gsk_...` или `/addkey AIza...`!"
 
 local_chats = {}
 known_groups = {}
@@ -376,6 +447,17 @@ def run():
                         st["pending_track_title"] = t_name
                         pg_call("sendMessage", {"chat_id": chat_id, "text": f"🎵 Название «{t_name}» запомнил! Теперь закинь сюда файл (аудио, голосовое или видео) — сделаю готовый трек для профиля 🐾"})
                         continue
+                    if low.startswith("/addkey"):
+                        nk = re.sub(r"^/addkey(?:@barsik_chat_bot)?\s*", "", text, flags=re.IGNORECASE).strip()
+                        if not nk:
+                            pg_call("sendMessage", {"chat_id": chat_id, "text": "Пришли ключ после команды, хозяин: `/addkey gsk_...` или `/addkey AIza...` 🔑"})
+                            continue
+                        lbl = save_new_api_key(nk)
+                        KEY_COOLDOWNS.clear()
+                        fetch_groq_models()
+                        pg_call("sendMessage", {"chat_id": chat_id, "text": f"✅ Ключ добавлен ({lbl})! Счётчики лимитов сброшены, Барсик снова в строю 🐱"})
+                        continue
+
                     if low.startswith("/chats"):
                         if not known_groups:
                             pg_call("sendMessage", {"chat_id": chat_id, "text": "Пока не вижу ни одной группы, хозяин. Напиши что-нибудь в группе с Барсиком 🐾"})
