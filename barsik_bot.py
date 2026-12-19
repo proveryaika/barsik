@@ -84,6 +84,8 @@ def has_profanity(text):
     return bool(MAT_RE.search(clean))
 
 local_chats = {}
+known_groups = {}
+owner_target_chat = None
 
 def get_chat_state(chat_id):
     cid = str(chat_id)
@@ -351,7 +353,11 @@ def run():
 
                 msg = item.get("message") or {}
                 chat = msg.get("chat") or {}
-                chat_id = chat.get("id")
+                                chat_id = chat.get("id")
+                if chat_id and chat.get("type") in ("group", "supergroup"):
+                    known_groups[str(chat_id)] = chat.get("title") or f"Чат {chat_id}"
+                    if not owner_target_chat:
+                        owner_target_chat = str(chat_id)
                 sender = msg.get("from") or {}
                 if not chat_id or sender.get("is_bot"):
                     continue
@@ -435,14 +441,52 @@ def run():
                     continue
 
                 if owner_flag:
-                    if low.startswith("/say "):
-                        say_txt = text[5:].strip()
-                        if say_txt:
+                    if low.startswith("/chats"):
+                        if not known_groups:
+                            pg_call("sendMessage", {"chat_id": chat_id, "text": "Пока не вижу ни одной группы, хозяин. Напиши что-нибудь в группе с Барсиком, чтобы я её запомнил 🐾"})
+                            continue
+                        g_lines = []
+                        for idx, (gid, gtitle) in enumerate(known_groups.items(), 1):
+                            mark = " ✅" if str(owner_target_chat) == str(gid) else ""
+                            g_lines.append(f"{idx}. {gtitle} (ID: {gid}){mark}")
+                        pg_call("sendMessage", {"chat_id": chat_id, "text": "📋 Чаты Барсика:\n" + "\n".join(g_lines) + "\n\nВыбрать чат: `/chat 1` (или `/chat ID`)"})
+                        continue
+
+                    if low.startswith("/chat "):
+                        arg = text[6:].strip()
+                        g_items = list(known_groups.items())
+                        chosen_id = None
+                        if arg.isdigit() and 1 <= int(arg) <= len(g_items):
+                            chosen_id = g_items[int(arg) - 1][0]
+                        elif arg in known_groups or arg.lstrip("-").isdigit():
+                            chosen_id = arg
+                            known_groups.setdefault(chosen_id, f"Чат {chosen_id}")
+                        if chosen_id:
+                            owner_target_chat = chosen_id
+                            pg_call("sendMessage", {"chat_id": chat_id, "text": f"🎯 Целевой чат выбран: **{known_groups[chosen_id]}** (`{chosen_id}`)"})
+                        else:
+                            pg_call("sendMessage", {"chat_id": chat_id, "text": "Не нашёл такой чат. Посмотри список через `/chats` 🐾"})
+                        continue
+
+                    if low.startswith("/say"):
+                        if chat.get("type") != "private":
                             try:
                                 pg_call("deleteMessage", {"chat_id": chat_id, "message_id": msg["message_id"]})
                             except Exception:
                                 pass
-                            pg_call("sendMessage", {"chat_id": chat_id, "text": say_txt})
+                            pg_call("sendMessage", {"chat_id": OWNER_ID, "text": "Хозяин, команду `/say` теперь пиши мне сюда в личку, чтобы в группе никто не видел 🐱"})
+                            continue
+                        say_txt = re.sub(r"^/say(?:@barsik_chat_bot)?\s*", "", text, flags=re.IGNORECASE).strip()
+                        if not say_txt:
+                            pg_call("sendMessage", {"chat_id": chat_id, "text": "Напиши текст после команды, например: `/say Всем мяу!` 🐾"})
+                            continue
+                        target_gid = owner_target_chat or (next(iter(known_groups)) if known_groups else None)
+                        if not target_gid:
+                            pg_call("sendMessage", {"chat_id": chat_id, "text": "Я пока не запомнил ни одной группы. Пусть в чате напишут любое сообщение, или задай ID через `/chat -100...` 🐱"})
+                            continue
+                        pg_call("sendMessage", {"chat_id": int(target_gid) if str(target_gid).lstrip("-").isdigit() else target_gid, "text": say_txt})
+                        g_name = known_groups.get(str(target_gid), target_gid)
+                        pg_call("sendMessage", {"chat_id": chat_id, "text": f"✅ Отправлено в «{g_name}»: {say_txt}"})
                         continue
 
                     if low.startswith("/ignore") or low.startswith("/unignore"):
