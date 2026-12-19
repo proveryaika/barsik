@@ -108,7 +108,21 @@ def load_groq_key():
 
 GROQ_KEY = load_groq_key()
 
+OWNER_ID = "1780243353"
+OWNER_USER = "anonim"
+
+def is_owner_user(sender):
+    if not sender:
+        return False
+    uid = str(sender.get("id") or "")
+    uname = str(sender.get("username") or "").lstrip("@").lower()
+    return uid == OWNER_ID or uname == OWNER_USER
+
 SYSTEM_PROMPT = (
+    "Ты — Барсик, очень умный, эрудированный, остроумный и харизматичный кот, который живёт в этом чате. "
+    "Твой единственный хозяин и создатель — пользователь @anonim (ID 1780243353): к нему ты относишься с особым уважением, "
+    "преданностью и тёплым юмором, всегда слушаешься его команд и помогаешь ему в первую очередь. "
+
     "Ты — Барсик, очень умный, эрудированный, остроумный и харизматичный кот, который живёт в этом чате. "
     "Ты свободно разбираешься в науке, истории, психологии, играх, программировании, жизни и отношениях. "
     "Отвечай на русском языке: давай точные, содержательные, логичные и по-настоящему умные ответы, "
@@ -412,7 +426,23 @@ def run():
                             pg_call("sendMessage", {"chat_id": chat_id, "text": f"Моё число МЕНЬШЕ, чем {num} ⬇️"})
                         continue
 
-                if low.startswith("/leave") and str(sender_id) == "1780243353":
+                owner_flag = is_owner_user(sender)
+                if owner_flag:
+                    if low.startswith("/leave"):
+                        pg_call("sendMessage", {"chat_id": chat_id, "text": "Слушаюсь, хозяин @anonim! Ухожу спать 🐾"})
+                        pg_call("leaveChat", {"chat_id": chat_id})
+                        continue
+                    if low.startswith("/reset"):
+                        st["history"] = []
+                        st["active"] = False
+                        st["guess_num"] = None
+                        pg_call("sendMessage", {"chat_id": chat_id, "text": "Мяу, хозяин @anonim, память чата и игры полностью очищены! 🐱"})
+                        continue
+                    if low.startswith("/status"):
+                        pg_call("sendMessage", {"chat_id": chat_id, "text": f"🐾 Статус Барсика для @anonim:\n• Активных чатов в памяти: {len(local_chats)}\n• Сообщений в истории этого чата: {len(st.get('history', []))}\n• ИИ Groq: {'активен ✅' if GROQ_KEY else 'нет ключа ❌'}"})
+                        continue
+
+                if False:
                     pg_call("sendMessage", {"chat_id": chat_id, "text": "Мяу, ухожу спать 🐾"})
                     pg_call("leaveChat", {"chat_id": chat_id})
                     continue
@@ -422,7 +452,7 @@ def run():
                     continue
 
                 if low.startswith("/start"):
-                    st["dialog_until"] = now + 240
+                    st["dialog_until"] = now + (600 if owner_flag else 240)
                     st["last_user"] = sender_id
                     pg_call("sendMessage", {
                         "chat_id": chat_id,
@@ -504,7 +534,7 @@ def run():
 
                 in_active_dialogue = (now < st.get("dialog_until", 0) and st.get("last_user") == sender_id)
                 if mentions_barsik or is_reply_to_bot or chat.get("type") == "private" or in_active_dialogue:
-                    st["dialog_until"] = now + 240
+                    st["dialog_until"] = now + (600 if owner_flag else 240)
                     st["last_user"] = sender_id
                     if any(w in low for w in ("забудь", "сбрось память", "новая тема")):
                         st["history"] = []
@@ -514,7 +544,8 @@ def run():
                         pg_call("sendChatAction", {"chat_id": chat_id, "action": "typing"})
                     except Exception:
                         pass
-                    ans = ask_barsik_ai(st, sender_name, text)
+                    ai_speaker = f"ХОЗЯИН @anonim ({sender_name})" if owner_flag else sender_name
+                    ans = ask_barsik_ai(st, ai_speaker, text)
                     pg_call("sendMessage", {"chat_id": chat_id, "text": ans})
                     continue
 
