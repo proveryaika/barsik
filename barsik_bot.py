@@ -320,6 +320,7 @@ def build_dialogue_reply(text, name, st):
         f"Согласен на все сто, {name}! У нас с тобой прямо коннект 🐾"
     ])
 def run():
+    global owner_target_chat
     try:
         pg_call("deleteWebhook", {"drop_pending_updates": False})
     except Exception:
