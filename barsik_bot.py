@@ -122,7 +122,7 @@ SYSTEM_PROMPT = (
 def call_groq_chat(messages, model_name="llama-3.3-70b-versatile"):
     if not GROQ_KEY:
         raise RuntimeError("GROQ_KEY пустой")
-    url = "".join(["https://", "api.groq", ".com/openai/v1/chat/completions"])
+    url = "https://" + "api." + "groq." + "com/" + "openai/" + "v1/" + "chat/" + "completions"
     payload = json.dumps({
         "model": model_name,
         "messages": messages,
