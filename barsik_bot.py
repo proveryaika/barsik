@@ -204,6 +204,7 @@ def run():
                     continue
 
                 sender_name = sender.get("first_name") or "друг"
+                print(f"[IN] chat={chat_id} type={chat.get('type')} from={sender_name}: {text}", flush=True)
                 low = text.lower()
                 reply_to = msg.get("reply_to_message") or {}
                 is_reply_to_bot = (bot_id and (reply_to.get("from") or {}).get("id") == bot_id)
@@ -215,6 +216,11 @@ def run():
                 if has_profanity(text):
                     save_chat_state(chat_id, st)
                     pg_call("sendMessage", {"chat_id": chat_id, "text": f"{sender_name}, смастерился, -аура"})
+                    continue
+
+                                if low.startswith("/leave") and str(sender.get("id")) == "1780243353":
+                    pg_call("sendMessage", {"chat_id": chat_id, "text": "Мяу, ухожу спать 🐾"})
+                    pg_call("leaveChat", {"chat_id": chat_id})
                     continue
 
                 if low.startswith("/start"):
@@ -244,7 +250,7 @@ def run():
                     continue
 
                 if st["active"]:
-                    cand = normalize_city(text)
+                    cand = normalize_city(re.sub(r"^/c(?:@barsik_chat_bot)?\s*", "", low))
                     if cand and len(cand.split()) <= 2 and not mentions_barsik:
                         if st["need"] and not cand.startswith(st["need"]):
                             pg_call("sendMessage", {"chat_id": chat_id, "text": f"Не-а, мяу! Нужен город на букву «{st['need'].upper()}» 🐾"})
