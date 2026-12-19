@@ -152,7 +152,7 @@ def ask_barsik_ai(st, sender_name, text):
 
     messages = [{"role": "system", "content": SYSTEM_PROMPT}] + hist
 
-    for mdl in ("llama-3.3-70b-versatile", "llama-3.1-8b-instant"):
+    for mdl in ('qwen/qwen3.8-27b', 'openai/gpt-oss-120b', 'openai/gpt-oss-20b'):
         try:
             reply = call_groq_chat(messages, mdl)
             reply = re.sub(r"^(?:Барсик|Кот Барсик)\s*:\s*", "", reply, flags=re.IGNORECASE).strip()
