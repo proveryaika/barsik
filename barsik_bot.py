@@ -173,11 +173,22 @@ def ask_barsik_ai(st, sender_name, text):
         sys_full = SYSTEM_PROMPT
     messages = [{"role": "system", "content": sys_full}] + hist
 
-    for mdl in GROQ_MODELS:
+    models_order = list(GROQ_MODELS)
+    if st.get("mood_name") == "дерзкий":
+        models_order.sort(key=lambda m: 0 if any(x in m for x in ("qwen", "deepseek", "mistral", "gemma")) else 1)
+    for mdl in models_order:
         try:
             reply = call_groq_chat(messages, mdl)
             reply = re.sub(r"^(?:Барсик|Кот Барсик)\s*:\s*", "", reply, flags=re.IGNORECASE).strip()
             if reply and len(reply) > 1:
+                if st.get("mood_name") == "дерзкий":
+                    reply = re.sub(r"\bблин\b", "блять", reply, flags=re.IGNORECASE)
+                    reply = re.sub(r"\bчёрт\b|\bчерт\b", "сука", reply, flags=re.IGNORECASE)
+                    reply = re.sub(r"\bфигн[яюи]\b", "хуйню", reply, flags=re.IGNORECASE)
+                    reply = re.sub(r"\bнафиг\b", "нахуй", reply, flags=re.IGNORECASE)
+                    if not re.search(r"(?:бля|хуй|хул|пизд|еба|сук)", reply, re.IGNORECASE):
+                        prefix = random.choice(["Блять, ", "Сука, ", "Ебать, ", "Хули ты, "])
+                        reply = prefix + reply[0].lower() + reply[1:]
                 hist.append({"role": "assistant", "content": reply})
                 if len(hist) > 16:
                     del hist[:-16]
@@ -361,10 +372,13 @@ def run():
                             continue
                         mp, label = moods[m_arg]
                         st["mood_prompt"] = mp
+                        st["mood_name"] = m_arg
                         st["history"] = []
                         if owner_target_chat:
                             gst = get_chat_state(owner_target_chat)
                             gst["mood_prompt"] = mp
+                            gst["mood_name"] = m_arg
+                        st["mood_name"] = m_arg
                             gst["history"] = []
                         pg_call("sendMessage", {"chat_id": chat_id, "text": f"Характер переключён на: {label} (применено и к группе) 🐾"})
                         continue
