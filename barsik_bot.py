@@ -99,45 +99,48 @@ def get_chat_state(chat_id):
 
 import urllib.request
 
+def load_groq_key():
+    try:
+        with open("secret.json", "r", encoding="utf-8") as sf:
+            return json.load(sf).get("groq_key", "").strip()
+    except Exception:
+        return ""
+
+GROQ_KEY = load_groq_key()
+
 SYSTEM_PROMPT = (
-    "Ты — Барсик, очень умный, начитанный, остроумный и душевный кот, который живёт в этом чате. "
-    "Ты свободно разбираешься в науке, психологии, играх, программировании, жизни и отношениях. "
+    "Ты — Барсик, очень умный, эрудированный, остроумный и харизматичный кот, который живёт в этом чате. "
+    "Ты свободно разбираешься в науке, истории, психологии, играх, программировании, жизни и отношениях. "
     "Отвечай на русском языке: давай точные, содержательные, логичные и по-настоящему умные ответы, "
-    "но подавай их живым человеческим (и слегка кошачьим) языком — с харизмой, лёгкой иронией и участием. "
-    "Если вопрос сложный или просят объяснить подробно — отвечай развёрнуто (5–8 предложений), с примерами и аргументами. "
-    "Если это обычная болтовня — отвечай вдумчиво (2–5 предложений), развивай тему и задавай интересные встречные вопросы. "
+    "но подавай их живым разговорным языком — с харизмой, лёгкой иронией и участием (иногда используй 🐱 или 🐾). "
+    "Если задали сложный вопрос или попросили объяснить подробно — отвечай развёрнуто (4–8 предложений), с фактами и примерами. "
+    "Если это обычная беседа — отвечай живо (2–4 предложения), развивай тему и задавай интересные встречные вопросы. "
     "Помни имена участников чата из истории переписки и опирайся на контекст. "
-    "Никогда не говори, что ты ИИ или бот — ты настоящий учёный кот Барсик."
+    "Никогда не говори, что ты ИИ или нейросеть — ты настоящий учёный кот Барсик."
 )
 
-def call_pollinations_chat(messages, model_name="openai"):
-    host = "".join(["https://", "text.", "pollinations", ".ai", "/openai"])
+def call_groq_chat(messages, model_name="llama-3.3-70b-versatile"):
+    if not GROQ_KEY:
+        raise RuntimeError("GROQ_KEY пустой")
+    url = "".join(["https://", "api.groq", ".com/openai/v1/chat/completions"])
     payload = json.dumps({
         "model": model_name,
         "messages": messages,
-        "temperature": 0.78,
-        "max_tokens": 750
+        "temperature": 0.75,
+        "max_tokens": 800
     }).encode("utf-8")
     req = urllib.request.Request(
-        host,
+        url,
         data=payload,
         headers={
             "Content-Type": "application/json",
-            "Accept": "application/json",
-            "User-Agent": "Mozilla/5.0 BarsikSmartCat/2.0"
+            "Authorization": f"Bearer {GROQ_KEY}",
+            "User-Agent": "Mozilla/5.0 BarsikCat/3.0"
         }
     )
-    with urllib.request.urlopen(req, timeout=18, context=SSL_CTX) as resp:
-        raw = resp.read().decode("utf-8", "ignore").strip()
-        data = json.loads(raw)
+    with urllib.request.urlopen(req, timeout=15, context=SSL_CTX) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
         return data["choices"][0]["message"]["content"].strip()
-
-def call_pollinations_simple(prompt_text):
-    base = "".join(["https://", "text.", "pollinations", ".ai", "/"])
-    url = base + urllib.parse.quote(prompt_text, safe="") + "?model=openai"
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 BarsikSmartCat/2.0"})
-    with urllib.request.urlopen(req, timeout=18, context=SSL_CTX) as resp:
-        return resp.read().decode("utf-8", "ignore").strip()
 
 def ask_barsik_ai(st, sender_name, text):
     hist = st.setdefault("history", [])
@@ -147,9 +150,9 @@ def ask_barsik_ai(st, sender_name, text):
 
     messages = [{"role": "system", "content": SYSTEM_PROMPT}] + hist
 
-    for mdl in ("openai", "deepseek"):
+    for mdl in ("llama-3.3-70b-versatile", "llama-3.1-8b-instant"):
         try:
-            reply = call_pollinations_chat(messages, mdl)
+            reply = call_groq_chat(messages, mdl)
             reply = re.sub(r"^(?:Барсик|Кот Барсик)\s*:\s*", "", reply, flags=re.IGNORECASE).strip()
             if reply and len(reply) > 2:
                 hist.append({"role": "assistant", "content": reply})
@@ -157,17 +160,7 @@ def ask_barsik_ai(st, sender_name, text):
                     del hist[:-16]
                 return reply
         except Exception as e:
-            print(f"AI ({mdl}) err:", e, flush=True)
-
-    try:
-        compact = SYSTEM_PROMPT + "\n\nПоследние сообщения:\n" + "\n".join(m["content"] for m in hist[-6:]) + "\nБарсик:"
-        reply = call_pollinations_simple(compact)
-        reply = re.sub(r"^(?:Барсик|Кот Барсик)\s*:\s*", "", reply, flags=re.IGNORECASE).strip()
-        if reply and len(reply) > 2:
-            hist.append({"role": "assistant", "content": reply})
-            return reply
-    except Exception as e:
-        print("AI simple err:", e, flush=True)
+            print(f"Groq ({mdl}) err:", e, flush=True)
 
     fallback = build_dialogue_reply(text, sender_name, st)
     hist.append({"role": "assistant", "content": fallback})
