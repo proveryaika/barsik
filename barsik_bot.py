@@ -10,6 +10,50 @@ OWNER_USER = "anonim"
 SSL_CTX = ssl._create_unverified_context()
 _conn = None
 
+import subprocess, uuid
+
+def pg_download_file(file_id, out_path):
+    info = pg_call("getFile", {"file_id": file_id})
+    fpath = (info.get("result") or {}).get("file_path")
+    if not fpath:
+        raise RuntimeError(f"getFile failed: {info}")
+    conn = http.client.HTTPSConnection(PG_HOST, timeout=25, context=SSL_CTX)
+    conn.request("GET", f"/file/bot{BOT_TOKEN}/{fpath}")
+    resp = conn.getresponse()
+    data = resp.read()
+    conn.close()
+    if resp.status != 200 or not data:
+        raise RuntimeError(f"Download HTTP {resp.status}")
+    with open(out_path, "wb") as f:
+        f.write(data)
+
+def build_profile_track(file_id, raw_title):
+    uid = uuid.uuid4().hex[:8]
+    in_file = f"raw_{uid}.bin"
+    if " - " in raw_title:
+        artist, title = [x.strip() for x in raw_title.split(" - ", 1)]
+    else:
+        artist, title = "Barsik Records", raw_title.strip()
+    safe_name = re.sub(r'[\\/:*?"<>|]', "", f"{artist} - {title}").strip() or "track"
+    out_mp3 = f"{safe_name}_{uid}.mp3"
+    try:
+        pg_download_file(file_id, in_file)
+        subprocess.run([
+            "ffmpeg", "-y", "-i", in_file,
+            "-vn", "-c:a", "libmp3lame", "-b:a", "320k",
+            "-metadata", f"title={title}",
+            "-metadata", f"artist={artist}",
+            "-metadata", "album=PearGram Music",
+            out_mp3
+        ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True, timeout=30)
+        return out_mp3, f"{safe_name}.mp3"
+    finally:
+        if os.path.exists(in_file):
+            try:
+                os.remove(in_file)
+            except Exception:
+                pass
+
 def load_groq_key():
     try:
         with open("secret.json", "r", encoding="utf-8") as sf:
@@ -271,8 +315,9 @@ def run():
                     if not owner_target_chat:
                         owner_target_chat = str(chat_id)
 
-                text = str(msg.get("text") or "").strip()
-                if not text:
+                text = str(msg.get("text") or msg.get("caption") or "").strip()
+                media_obj = msg.get("audio") or msg.get("document") or msg.get("voice") or msg.get("video")
+                if not text and not media_obj:
                     continue
 
                 sender_id = sender.get("id")
@@ -297,6 +342,40 @@ def run():
                     continue
 
                 if owner_flag:
+                    pending_title = st.get("pending_track_title")
+                    if media_obj and (pending_title or low.startswith("/track") or low.startswith("/song")):
+                        track_title = re.sub(r"^/(?:track|song)(?:@barsik_chat_bot)?\s*", "", text, flags=re.IGNORECASE).strip() or pending_title
+                        if not track_title:
+                            pg_call("sendMessage", {"chat_id": chat_id, "text": "Напиши название песни, хозяин! Например: `/track Исполнитель - Название` 🎵"})
+                            continue
+                        st["pending_track_title"] = None
+                        pg_call("sendMessage", {"chat_id": chat_id, "text": f"🎧 Собираю трек «{track_title}» (320 kbps + теги для профиля)..."})
+                        out_path = None
+                        try:
+                            out_path, clean_fn = build_profile_track(media_obj["file_id"], track_title)
+                            res = pg_send_file("sendDocument", chat_id, "document", out_path, clean_fn, "audio/mpeg")
+                            if res.get("ok"):
+                                pg_call("sendMessage", {"chat_id": chat_id, "text": f"✅ Готово, хозяин! Трек **{clean_fn}** можно добавлять в профиль 🎶"})
+                            else:
+                                pg_call("sendMessage", {"chat_id": chat_id, "text": f"Ошибка отправки трека: {res}"})
+                        except Exception as te:
+                            pg_call("sendMessage", {"chat_id": chat_id, "text": f"Не смог собрать трек 😿 Ошибка: {te}"})
+                        finally:
+                            if out_path and os.path.exists(out_path):
+                                try:
+                                    os.remove(out_path)
+                                except Exception:
+                                    pass
+                        continue
+
+                    if low.startswith("/track") or low.startswith("/song"):
+                        t_name = re.sub(r"^/(?:track|song)(?:@barsik_chat_bot)?\s*", "", text, flags=re.IGNORECASE).strip()
+                        if not t_name:
+                            pg_call("sendMessage", {"chat_id": chat_id, "text": "Напиши так: `/track Исполнитель - Название песни`, а потом закинь аудио/видео файл 🎵"})
+                            continue
+                        st["pending_track_title"] = t_name
+                        pg_call("sendMessage", {"chat_id": chat_id, "text": f"🎵 Название «{t_name}» запомнил! Теперь закинь сюда файл (аудио, голосовое или видео) — сделаю готовый трек для профиля 🐾"})
+                        continue
                     if low.startswith("/chats"):
                         if not known_groups:
                             pg_call("sendMessage", {"chat_id": chat_id, "text": "Пока не вижу ни одной группы, хозяин. Напиши что-нибудь в группе с Барсиком 🐾"})
