@@ -218,7 +218,7 @@ def run():
                     pg_call("sendMessage", {"chat_id": chat_id, "text": f"{sender_name}, смастерился, -аура"})
                     continue
 
-                                if low.startswith("/leave") and str(sender.get("id")) == "1780243353":
+                if low.startswith("/leave") and str(sender.get("id")) == "1780243353":
                     pg_call("sendMessage", {"chat_id": chat_id, "text": "Мяу, ухожу спать 🐾"})
                     pg_call("leaveChat", {"chat_id": chat_id})
                     continue
