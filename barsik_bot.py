@@ -164,7 +164,9 @@ def ask_barsik_ai(st, sender_name, text):
     if len(hist) > 16:
         del hist[:-16]
 
-    messages = [{"role": "system", "content": SYSTEM_PROMPT}] + hist
+    mood_extra = st.get("mood_prompt", "")
+    sys_full = SYSTEM_PROMPT + ("\nДОПОЛНИТЕЛЬНЫЙ РЕЖИМ ХАРАКТЕРА: " + mood_extra if mood_extra else "")
+    messages = [{"role": "system", "content": sys_full}] + hist
 
     for mdl in ('qwen/qwen3.8-27b', 'openai/gpt-oss-120b', 'openai/gpt-oss-20b'):
         try:
@@ -427,7 +429,54 @@ def run():
                         continue
 
                 owner_flag = is_owner_user(sender)
+                ignored_users = st.setdefault("ignored", set())
+                sender_uname = str(sender.get("username") or "").lstrip("@").lower()
+                if not owner_flag and (str(sender_id) in ignored_users or (sender_uname and sender_uname in ignored_users)):
+                    continue
+
                 if owner_flag:
+                    if low.startswith("/say "):
+                        say_txt = text[5:].strip()
+                        if say_txt:
+                            try:
+                                pg_call("deleteMessage", {"chat_id": chat_id, "message_id": msg["message_id"]})
+                            except Exception:
+                                pass
+                            pg_call("sendMessage", {"chat_id": chat_id, "text": say_txt})
+                        continue
+
+                    if low.startswith("/ignore") or low.startswith("/unignore"):
+                        is_un = low.startswith("/unignore")
+                        arg = re.sub(r"^/(?:un)?ignore(?:@barsik_chat_bot)?\s*", "", low).strip().lstrip("@")
+                        if not arg and reply_to:
+                            r_from = reply_to.get("from") or {}
+                            arg = str(r_from.get("username") or r_from.get("id") or "").lstrip("@").lower()
+                        if not arg:
+                            pg_call("sendMessage", {"chat_id": chat_id, "text": f"Хозяин, укажи @username или ответь на сообщение. В игноре сейчас: {', '.join(ignored_users) if ignored_users else 'пусто'} 🐾"})
+                            continue
+                        if is_un or arg in ignored_users:
+                            ignored_users.discard(arg)
+                            pg_call("sendMessage", {"chat_id": chat_id, "text": f"Снял игнор с @{arg}, хозяин! Снова с ним разговариваю 🐱"})
+                        else:
+                            ignored_users.add(arg)
+                            pg_call("sendMessage", {"chat_id": chat_id, "text": f"Принято, хозяин @anonim! Игнорирую @{arg} в этом чате 😼"})
+                        continue
+
+                    if low.startswith("/mood"):
+                        m_arg = re.sub(r"^/mood(?:@barsik_chat_bot)?\s*", "", low).strip()
+                        moods = {
+                            "добрый": ("Максимально ласковый, нежный, заботливый и поддерживающий кот, постоянно мурлычет и хвалит собеседников.", "Ласковый мурлыка 😻"),
+                            "дерзкий": ("Дерзкий, саркастичный, острый на язык уличный кот-тролль, подкалывает собеседников с юмором, но без запрещённой жести.", "Дерзкий тролль 😼"),
+                            "учёный": ("Серьёзный профессор-эрудит, отвечает глубоко, научно, философски и развёрнуто, как академик в кошачьей шкуре.", "Учёный профессор 🎓"),
+                            "база": ("", "Стандартный харизматичный Барсик 🐱")
+                        }
+                        if m_arg not in moods:
+                            pg_call("sendMessage", {"chat_id": chat_id, "text": "Выбери режим, хозяин: `/mood добрый`, `/mood дерзкий`, `/mood учёный` или `/mood база` 🐾"})
+                            continue
+                        st["mood_prompt"], label = moods[m_arg]
+                        st["history"] = []
+                        pg_call("sendMessage", {"chat_id": chat_id, "text": f"Характер переключён на: **{label}**! Память обновлена 🐾"})
+                        continue
                     if low.startswith("/leave"):
                         pg_call("sendMessage", {"chat_id": chat_id, "text": "Слушаюсь, хозяин @anonim! Ухожу спать 🐾"})
                         pg_call("leaveChat", {"chat_id": chat_id})
