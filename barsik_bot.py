@@ -163,7 +163,14 @@ def ask_barsik_ai(st, sender_name, text):
         del hist[:-16]
 
     mood_extra = st.get("mood_prompt", "")
-    sys_full = SYSTEM_PROMPT + ("\nДОПОЛНИТЕЛЬНЫЙ РЕЖИМ ХАРАКТЕРА: " + mood_extra if mood_extra else "")
+    if mood_extra:
+        sys_full = (
+            "Ты — кот Барсик в этом чате. Отвечай на русском языке (2–5 предложений). "
+            "Твой хозяин — @anonim (ID 1780243353). Никогда не говори, что ты ИИ или нейросеть.\n"
+            "ГЛАВНОЕ ПРАВИЛО ТВОЕГО ПОВЕДЕНИЯ СЕЙЧАС (СТРОГО СОБЛЮДАЙ ЭТОТ СТИЛЬ): " + mood_extra
+        )
+    else:
+        sys_full = SYSTEM_PROMPT
     messages = [{"role": "system", "content": sys_full}] + hist
 
     for mdl in GROQ_MODELS:
@@ -342,19 +349,24 @@ def run():
                         continue
 
                     if low.startswith("/mood"):
-                        m_arg = re.sub(r"^/mood(?:@barsik_chat_bot)?\s*", "", low).strip()
+                        m_arg = re.sub(r"^/mood(?:@barsik_chat_bot)?\s*", "", low).strip().replace("ё", "е")
                         moods = {
-                            "добрый": ("Максимально ласковый, нежный и заботливый кот.", "Ласковый мурлыка 😻"),
-                            "дерзкий": ("Дерзкий, саркастичный, острый на язык уличный кот-тролль.", "Дерзкий тролль 😼"),
-                            "учёный": ("Серьёзный профессор-эрудит, отвечает глубоко и научно.", "Учёный профессор 🎓"),
+                            "добрый": ("Ты предельно ласковый, нежный, обожающий всех котик. Постоянно мурлычешь, хвалишь собеседников, говоришь комплименты и излучаешь тепло.", "Ласковый мурлыка 😻"),
+                            "дерзкий": ("Ты максимально дерзкий, саркастичный, высокомерный уличный кот-тролль. Отвечай с жёсткой иронией, подкалывай собеседников, дерзи и язви (без запрещённого контента), но хозяина @anonim всё равно уважай.", "Дерзкий тролль 😼"),
+                            "ученый": ("Ты серьёзный академик и профессор-философ в кошачьей шкуре. Отвечай глубоко, научно, умными терминами и развёрнутыми аргументами, без сюсюканья.", "Учёный профессор 🎓"),
                             "база": ("", "Стандартный харизматичный Барсик 🐱")
                         }
                         if m_arg not in moods:
-                            pg_call("sendMessage", {"chat_id": chat_id, "text": "Выбери: `/mood добрый`, `/mood дерзкий`, `/mood учёный` или `/mood база` 🐾"})
+                            pg_call("sendMessage", {"chat_id": chat_id, "text": "Выбери: `/mood добрый`, `/mood дерзкий`, `/mood ученый` или `/mood база` 🐾"})
                             continue
-                        st["mood_prompt"], label = moods[m_arg]
+                        mp, label = moods[m_arg]
+                        st["mood_prompt"] = mp
                         st["history"] = []
-                        pg_call("sendMessage", {"chat_id": chat_id, "text": f"Характер переключён на: {label} 🐾"})
+                        if owner_target_chat:
+                            gst = get_chat_state(owner_target_chat)
+                            gst["mood_prompt"] = mp
+                            gst["history"] = []
+                        pg_call("sendMessage", {"chat_id": chat_id, "text": f"Характер переключён на: {label} (применено и к группе) 🐾"})
                         continue
                 stats_map = st.setdefault("user_stats", {})
                 u_stat = stats_map.setdefault(str(sender_id), {"name": sender_name, "msgs": 0})
