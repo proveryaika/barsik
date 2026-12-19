@@ -10,6 +10,52 @@ OWNER_USER = "anonim"
 SSL_CTX = ssl._create_unverified_context()
 _conn = None
 
+import uuid
+from gtts import gTTS
+
+def pg_send_file(method, chat_id, field_name, file_path, filename, mime_type):
+    boundary = "----BarsikBoundary" + uuid.uuid4().hex
+    with open(file_path, "rb") as f:
+        file_bytes = f.read()
+    parts = [
+        f"--{boundary}\r\nContent-Disposition: form-data; name=\"chat_id\"\r\n\r\n{chat_id}\r\n".encode("utf-8"),
+        f"--{boundary}\r\nContent-Disposition: form-data; name=\"{field_name}\"; filename=\"{filename}\"\r\nContent-Type: {mime_type}\r\n\r\n".encode("utf-8") + file_bytes + b"\r\n",
+        f"--{boundary}--\r\n".encode("utf-8")
+    ]
+    body = b"".join(parts)
+    conn = http.client.HTTPSConnection(PG_HOST, timeout=20, context=SSL_CTX)
+    conn.request("POST", f"{BOT_PATH}/{method}", body=body, headers={
+        "Content-Type": f"multipart/form-data; boundary={boundary}",
+        "Content-Length": str(len(body))
+    })
+    resp = conn.getresponse()
+    raw = resp.read().decode("utf-8", "ignore")
+    conn.close()
+    return json.loads(raw)
+
+def send_barsik_voice(chat_id, text):
+    tmp_mp3 = f"/tmp/barsik_{uuid.uuid4().hex[:8]}.mp3"
+    try:
+        tts = gTTS(text=text, lang="ru")
+        tts.save(tmp_mp3)
+        try:
+            res = pg_send_file("sendVoice", chat_id, "voice", tmp_mp3, "barsik.ogg", "audio/ogg")
+            if res.get("ok"):
+                return True
+        except Exception:
+            pass
+        res2 = pg_send_file("sendAudio", chat_id, "audio", tmp_mp3, "barsik.mp3", "audio/mpeg")
+        return bool(res2.get("ok"))
+    except Exception as e:
+        print("Voice err:", e, flush=True)
+        return False
+    finally:
+        try:
+            if os.path.exists(tmp_mp3):
+                os.remove(tmp_mp3)
+        except Exception:
+            pass
+
 def load_groq_key():
     try:
         with open("secret.json", "r", encoding="utf-8") as sf:
@@ -305,6 +351,33 @@ def run():
                             pg_call("sendMessage", {"chat_id": chat_id, "text": f"🎯 Целевой чат выбран: {known_groups[chosen_id]} ({chosen_id})"})
                         else:
                             pg_call("sendMessage", {"chat_id": chat_id, "text": "Не нашёл такой чат. Посмотри список через `/chats` 🐾"})
+                        continue
+
+                    if low.startswith("/vsay"):
+                        v_txt = re.sub(r"^/vsay(?:@barsik_chat_bot)?\s*", "", text, flags=re.IGNORECASE).strip()
+                        if not v_txt:
+                            pg_call("sendMessage", {"chat_id": chat_id, "text": "Напиши текст после команды, хозяин: `/vsay Всем мяу, кожаные!` 🎙"})
+                            continue
+                        if chat.get("type") == "private":
+                            target_gid = owner_target_chat or (next(iter(known_groups)) if known_groups else None)
+                            if not target_gid:
+                                pg_call("sendMessage", {"chat_id": chat_id, "text": "Сначала выбери чат через `/chats` или напиши любое сообщение в группе 🐾"})
+                                continue
+                            dest_id = int(target_gid) if str(target_gid).lstrip("-").isdigit() else target_gid
+                        else:
+                            dest_id = chat_id
+                            try:
+                                pg_call("deleteMessage", {"chat_id": chat_id, "message_id": msg["message_id"]})
+                            except Exception:
+                                pass
+                        try:
+                            pg_call("sendChatAction", {"chat_id": dest_id, "action": "record_voice"})
+                        except Exception:
+                            pass
+                        ok = send_barsik_voice(dest_id, v_txt)
+                        if chat.get("type") == "private":
+                            g_name = known_groups.get(str(dest_id), dest_id)
+                            pg_call("sendMessage", {"chat_id": chat_id, "text": f"🎙 Голосовое отправлено в «{g_name}»!" if ok else "Не удалось отправить голосовое 😿"})
                         continue
 
                     if low.startswith("/say"):
