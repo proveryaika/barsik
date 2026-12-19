@@ -1,23 +1,29 @@
-import time, json, os, re, random, urllib.request
+import time, json, os, re, random, ssl, urllib.request
 
 BOT_TOKEN = "1780244009:mDwDIz9fKr2zfrmFnXropa25239f-PSsxLH"
 PG_HOST = "".join(["https://", "my-peargram-bot", ".duckdns.org"])
 PG_API = f"{PG_HOST}/bot{BOT_TOKEN}"
 
+# ВСТАВЬ СЮДА URL И КЛЮЧ НОВОГО SUPABASE (из Settings -> API)
+SB_URL = ""
+SB_KEY = ""
+
+SSL_CTX = ssl._create_unverified_context()
+
 CITIES = [
     "Астрахань", "Архангельск", "Анапа", "Алматы", "Астана", "Абакан", "Адлер",
     "Барнаул", "Белгород", "Брянск", "Берлин", "Баку", "Брест", "Бишкек",
-    "Воронеж", "Владивосток", "Волгоград", "Вологда", "Вена", "Варшава", "Великий Новгород",
+    "Воронеж", "Владивосток", "Волгоград", "Вологда", "Вена", "Варшава",
     "Грозный", "Гомель", "Гродно", "Геленджик", "Гамбург",
     "Донецк", "Дербент", "Дубай", "Душанбе", "Дмитров",
     "Екатеринбург", "Ереван", "Ейск", "Ессентуки", "Елец",
     "Железногорск", "Жуковский", "Женева",
     "Зеленоград", "Златоуст", "Загреб",
     "Иркутск", "Ижевск", "Иваново", "Йошкар-Ола",
-    "Казань", "Калининград", "Краснодар", "Красноярск", "Киров", "Курск", "Киев", "Каир",
+    "Казань", "Калининград", "Краснодар", "Красноярск", "Киров", "Курск", "Каир",
     "Липецк", "Лондон", "Лиссабон", "Луганск", "Люберцы",
     "Москва", "Мурманск", "Минск", "Магадан", "Махачкала", "Мадрид", "Милан",
-    "Новосибирск", "Нижний Новгород", "Норильск", "Нальчик", "Новокузнецк", "Нью-Йорк",
+    "Новосибирск", "Нижний Новгород", "Норильск", "Нальчик", "Новокузнецк",
     "Омск", "Оренбург", "Орёл", "Одесса", "Осло",
     "Пермь", "Пенза", "Псков", "Париж", "Прага", "Пятигорск", "Подольск",
     "Ростов-на-Дону", "Рязань", "Рим", "Рига", "Рыбинск",
@@ -48,8 +54,64 @@ def pg_call(method, data=None):
         data=json.dumps(data or {}).encode("utf-8"),
         headers={"Content-Type": "application/json"}
     )
-    with urllib.request.urlopen(req, timeout=25) as r:
+    with urllib.request.urlopen(req, timeout=15, context=SSL_CTX) as r:
         return json.loads(r.read().decode("utf-8"))
+
+def sb_call(path, method="GET", body=None):
+    if not SB_URL or not SB_KEY:
+        return None
+    try:
+        req = urllib.request.Request(
+            f"{SB_URL.rstrip('/')}/rest/v1/{path}",
+            data=json.dumps(body).encode("utf-8") if body is not None else None,
+            method=method,
+            headers={
+                "apikey": SB_KEY,
+                "Authorization": f"Bearer {SB_KEY}",
+                "Content-Type": "application/json",
+                "Prefer": "return=representation"
+            }
+        )
+        with urllib.request.urlopen(req, timeout=10, context=SSL_CTX) as r:
+            txt = r.read().decode("utf-8")
+            return json.loads(txt) if txt else []
+    except Exception as e:
+        print("SB warn:", e)
+        return None
+
+local_chats = {}
+
+def get_chat_state(chat_id):
+    cid = str(chat_id)
+    if SB_URL and SB_KEY:
+        rows = sb_call(f"barsik_chats?chat_id=eq.{cid}&select=*")
+        if isinstance(rows, list) and rows:
+            r = rows[0]
+            return {
+                "active": bool(r.get("game_active")),
+                "used": set(r.get("used_cities") or []),
+                "need": str(r.get("need_letter") or ""),
+                "score": int(r.get("score") or 0),
+                "msgs": int(r.get("messages_count") or 0)
+            }
+    return local_chats.setdefault(cid, {"active": False, "used": set(), "need": "", "score": 0, "msgs": 0})
+
+def save_chat_state(chat_id, st):
+    cid = str(chat_id)
+    local_chats[cid] = st
+    if SB_URL and SB_KEY:
+        payload = {
+            "chat_id": cid,
+            "game_active": st["active"],
+            "used_cities": list(st["used"]),
+            "need_letter": st["need"],
+            "score": st["score"],
+            "messages_count": st["msgs"],
+            "updated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        }
+        upd = sb_call(f"barsik_chats?chat_id=eq.{cid}", "PATCH", payload)
+        if isinstance(upd, list) and not upd:
+            sb_call("barsik_chats", "POST", payload)
 
 def last_valid_letter(word):
     w = re.sub(r"[^а-яё]", "", word.lower())
@@ -61,12 +123,9 @@ def last_valid_letter(word):
 def normalize_city(word):
     return re.sub(r"[^а-яё\- ]", "", word.lower()).strip()
 
-# Состояние игры в города по chat_id: {"active": bool, "used": set(), "need": str, "score": int}
-games = {}
-
 def get_barsik_reply(text, sender_name):
     t = text.lower()
-    if any(w in t for w in ("привет", "здаров", "даров", "ку ", "ку!", "хай", "хелло", "доброе утро", "добрый вечер", "добрый день")):
+    if any(w in t for w in ("привет", "здаров", "даров", "ку", "хай", "хелло", "доброе утро", "добрый вечер", "добрый день")):
         return random.choice([
             f"Мяу, {sender_name}! Как сам?",
             f"Привет-привет, {sender_name}! Погладишь за ушком? 🐾",
@@ -124,13 +183,13 @@ def run():
     try:
         me = pg_call("getMe").get("result", {})
         bot_id = me.get("id")
-        print(f"Бот @{me.get('username')} (ID: {bot_id}) успешно запущен!")
+        print(f"Бот @{me.get('username')} (ID: {bot_id}) успешно запущен!", flush=True)
     except Exception as e:
-        print("getMe warn:", e)
+        print("getMe warn:", e, flush=True)
 
     while True:
         try:
-            upd = pg_call("getUpdates", {"offset": offset, "timeout": 10})
+            upd = pg_call("getUpdates", {"offset": offset, "timeout": 0})
             for item in upd.get("result", []):
                 offset = item["update_id"] + 1
                 msg = item.get("message") or {}
@@ -148,110 +207,80 @@ def run():
                 low = text.lower()
                 reply_to = msg.get("reply_to_message") or {}
                 is_reply_to_bot = (bot_id and (reply_to.get("from") or {}).get("id") == bot_id)
-                mentions_barsik = ("барсик" in low) or ("@barsik_chat_bot" in low)
+                mentions_barsik = ("барсик" in low) or ("barsik" in low)
 
-                # 1. Реакция на мат
+                st = get_chat_state(chat_id)
+                st["msgs"] += 1
+
                 if has_profanity(text):
-                    pg_call("sendMessage", {
-                        "chat_id": chat_id,
-                        "reply_to_message_id": msg["message_id"],
-                        "text": "смастерился, -аура"
-                    })
+                    save_chat_state(chat_id, st)
+                    pg_call("sendMessage", {"chat_id": chat_id, "text": f"{sender_name}, смастерился, -аура"})
                     continue
 
-                # 2. Команда /start
                 if low.startswith("/start"):
+                    save_chat_state(chat_id, st)
                     pg_call("sendMessage", {
                         "chat_id": chat_id,
                         "text": "Мяу! Я Барсик 🐱\nДобавляй меня в чаты — поболтаем! А если захочешь сыграть в «Города», просто напиши: Барсик давай поиграем"
                     })
                     continue
 
-                # 3. Выход из игры в города
-                g = games.get(chat_id)
-                if g and g["active"] and any(w in low for w in ("стоп игра", "хватит играть", "/stop", "выход из игры")):
-                    score = g["score"]
-                    games[chat_id] = {"active": False, "used": set(), "need": "", "score": 0}
-                    pg_call("sendMessage", {
-                        "chat_id": chat_id,
-                        "text": f"Окей, заканчиваем! Мы назвали {score} городов. Было круто, мяу 🐾"
-                    })
+                if st["active"] and any(w in low for w in ("стоп игра", "хватит играть", "/stop", "выход из игры")):
+                    score = st["score"]
+                    st.update({"active": False, "used": set(), "need": "", "score": 0})
+                    save_chat_state(chat_id, st)
+                    pg_call("sendMessage", {"chat_id": chat_id, "text": f"Окей, заканчиваем! Мы назвали {score} городов. Было круто, мяу 🐾"})
                     continue
 
-                # 4. Запуск игры в «Города»
                 if mentions_barsik and any(w in low for w in ("поиграем", "играть", "в города", "го в игру", "давай игру")):
                     first_city = random.choice(CITIES)
                     need = last_valid_letter(first_city)
-                    games[chat_id] = {"active": True, "used": {normalize_city(first_city)}, "need": need, "score": 1}
+                    st.update({"active": True, "used": {normalize_city(first_city)}, "need": need, "score": 1})
+                    save_chat_state(chat_id, st)
                     pg_call("sendMessage", {
                         "chat_id": chat_id,
-                        "reply_to_message_id": msg["message_id"],
-                        "text": f"Давай в «Города»! 🏙\nЯ начинаю: **{first_city}**.\nТебе на букву **«{need.upper()}»**! (Чтобы закончить, напиши: стоп игра)"
+                        "text": f"Давай в «Города»! 🏙\nЯ начинаю: {first_city}.\nТебе на букву «{need.upper()}»! (Чтобы закончить, напиши: стоп игра)"
                     })
                     continue
 
-                # 5. Ход игрока в «Города»
-                if g and g["active"]:
+                if st["active"]:
                     cand = normalize_city(text)
-                    # Проверяем, похоже ли сообщение на попытку назвать город (1-2 слова кириллицей)
                     if cand and len(cand.split()) <= 2 and not mentions_barsik:
-                        if g["need"] and not cand.startswith(g["need"]):
-                            pg_call("sendMessage", {
-                                "chat_id": chat_id,
-                                "reply_to_message_id": msg["message_id"],
-                                "text": f"Не-а, мяу! Нужен город на букву **«{g['need'].upper()}»** 🐾"
-                            })
+                        if st["need"] and not cand.startswith(st["need"]):
+                            pg_call("sendMessage", {"chat_id": chat_id, "text": f"Не-а, мяу! Нужен город на букву «{st['need'].upper()}» 🐾"})
                             continue
-                        if cand in g["used"]:
-                            pg_call("sendMessage", {
-                                "chat_id": chat_id,
-                                "reply_to_message_id": msg["message_id"],
-                                "text": "Этот город уже был! Назови другой 🐱"
-                            })
+                        if cand in st["used"]:
+                            pg_call("sendMessage", {"chat_id": chat_id, "text": "Этот город уже был! Назови другой 🐱"})
                             continue
-                        g["used"].add(cand)
-                        g["score"] += 1
+                        st["used"].add(cand)
+                        st["score"] += 1
                         next_letter = last_valid_letter(cand)
-                        options = [c for c in CITIES if normalize_city(c).startswith(next_letter) and normalize_city(c) not in g["used"]]
+                        options = [c for c in CITIES if normalize_city(c).startswith(next_letter) and normalize_city(c) not in st["used"]]
                         if not options:
-                            games[chat_id] = {"active": False, "used": set(), "need": "", "score": 0}
-                            pg_call("sendMessage", {
-                                "chat_id": chat_id,
-                                "reply_to_message_id": msg["message_id"],
-                                "text": f"Мяу... я сдаюсь, больше не знаю городов на «{next_letter.upper()}»! Ты победил! 🏆"
-                            })
+                            st.update({"active": False, "used": set(), "need": "", "score": 0})
+                            save_chat_state(chat_id, st)
+                            pg_call("sendMessage", {"chat_id": chat_id, "text": f"Мяу... я сдаюсь, больше не знаю городов на «{next_letter.upper()}»! Ты победил! 🏆"})
                             continue
                         bot_city = random.choice(options)
-                        g["used"].add(normalize_city(bot_city))
-                        g["score"] += 1
-                        g["need"] = last_valid_letter(bot_city)
-                        pg_call("sendMessage", {
-                            "chat_id": chat_id,
-                            "reply_to_message_id": msg["message_id"],
-                            "text": f"Принято! Мой город: **{bot_city}**.\nТебе на **«{g['need'].upper()}»** 🐾"
-                        })
+                        st["used"].add(normalize_city(bot_city))
+                        st["score"] += 1
+                        st["need"] = last_valid_letter(bot_city)
+                        save_chat_state(chat_id, st)
+                        pg_call("sendMessage", {"chat_id": chat_id, "text": f"Принято! Мой город: {bot_city}.\nТебе на «{st['need'].upper()}» 🐾"})
                         continue
 
-                # 6. Обычный разговор, если позвали Барсика или ответили ему
                 if mentions_barsik or is_reply_to_bot or chat.get("type") == "private":
-                    ans = get_barsik_reply(text, sender_name)
-                    pg_call("sendMessage", {
-                        "chat_id": chat_id,
-                        "reply_to_message_id": msg["message_id"],
-                        "text": ans
-                    })
+                    save_chat_state(chat_id, st)
+                    pg_call("sendMessage", {"chat_id": chat_id, "text": get_barsik_reply(text, sender_name)})
                     continue
 
-                # 7. Случайное «мяу» в общем чате (~7% шанс)
+                save_chat_state(chat_id, st)
                 if random.random() < 0.07:
-                    pg_call("sendMessage", {
-                        "chat_id": chat_id,
-                        "text": "мяу"
-                    })
+                    pg_call("sendMessage", {"chat_id": chat_id, "text": "мяу"})
 
+            time.sleep(1.2)
         except Exception as err:
-            if "timed out" not in str(err):
-                print("Loop err:", err)
+            print("Loop err:", err, flush=True)
             time.sleep(2)
 
 if __name__ == "__main__":
