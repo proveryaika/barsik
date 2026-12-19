@@ -1,3 +1,4 @@
+import urllib.parse
 import time, json, os, re, random, ssl, http.client
 
 BOT_TOKEN = "1780244009:mDwDIz9fKr2zfrmFnXropa25239f-PSsxLH"
@@ -99,43 +100,74 @@ def get_chat_state(chat_id):
 import urllib.request
 
 SYSTEM_PROMPT = (
-    "Ты — Барсик, умный, харизматичный, ироничный и добрый кот, который живёт в этом чате. "
-    "Отвечай на русском языке как живой участник переписки: вдумчиво, по делу, с лёгким кошачьим вайбом, юмором и мурчанием (иногда используй 🐱 или 🐾, но без перебора). "
-    "Не пиши длинные простыни — отвечай 1–4 живыми предложениями, поддерживай диалог, задавай уместные встречные вопросы, запоминай имена собеседников и контекст беседы. "
-    "Никогда не говори, что ты нейросеть, ИИ или языковая модель — ты настоящий кот Барсик."
+    "Ты — Барсик, очень умный, начитанный, остроумный и душевный кот, который живёт в этом чате. "
+    "Ты свободно разбираешься в науке, психологии, играх, программировании, жизни и отношениях. "
+    "Отвечай на русском языке: давай точные, содержательные, логичные и по-настоящему умные ответы, "
+    "но подавай их живым человеческим (и слегка кошачьим) языком — с харизмой, лёгкой иронией и участием. "
+    "Если вопрос сложный или просят объяснить подробно — отвечай развёрнуто (5–8 предложений), с примерами и аргументами. "
+    "Если это обычная болтовня — отвечай вдумчиво (2–5 предложений), развивай тему и задавай интересные встречные вопросы. "
+    "Помни имена участников чата из истории переписки и опирайся на контекст. "
+    "Никогда не говори, что ты ИИ или бот — ты настоящий учёный кот Барсик."
 )
+
+def call_pollinations_chat(messages, model_name="openai"):
+    host = "".join(["https://", "text.", "pollinations", ".ai", "/openai"])
+    payload = json.dumps({
+        "model": model_name,
+        "messages": messages,
+        "temperature": 0.78,
+        "max_tokens": 750
+    }).encode("utf-8")
+    req = urllib.request.Request(
+        host,
+        data=payload,
+        headers={
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            "User-Agent": "Mozilla/5.0 BarsikSmartCat/2.0"
+        }
+    )
+    with urllib.request.urlopen(req, timeout=18, context=SSL_CTX) as resp:
+        raw = resp.read().decode("utf-8", "ignore").strip()
+        data = json.loads(raw)
+        return data["choices"][0]["message"]["content"].strip()
+
+def call_pollinations_simple(prompt_text):
+    base = "".join(["https://", "text.", "pollinations", ".ai", "/"])
+    url = base + urllib.parse.quote(prompt_text, safe="") + "?model=openai"
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 BarsikSmartCat/2.0"})
+    with urllib.request.urlopen(req, timeout=18, context=SSL_CTX) as resp:
+        return resp.read().decode("utf-8", "ignore").strip()
 
 def ask_barsik_ai(st, sender_name, text):
     hist = st.setdefault("history", [])
     hist.append({"role": "user", "content": f"{sender_name}: {text}"})
-    if len(hist) > 12:
-        del hist[:-12]
+    if len(hist) > 16:
+        del hist[:-16]
 
     messages = [{"role": "system", "content": SYSTEM_PROMPT}] + hist
-    payload = json.dumps({
-        "model": "openai",
-        "messages": messages,
-        "temperature": 0.85
-    }).encode("utf-8")
+
+    for mdl in ("openai", "deepseek"):
+        try:
+            reply = call_pollinations_chat(messages, mdl)
+            reply = re.sub(r"^(?:Барсик|Кот Барсик)\s*:\s*", "", reply, flags=re.IGNORECASE).strip()
+            if reply and len(reply) > 2:
+                hist.append({"role": "assistant", "content": reply})
+                if len(hist) > 16:
+                    del hist[:-16]
+                return reply
+        except Exception as e:
+            print(f"AI ({mdl}) err:", e, flush=True)
 
     try:
-        req = urllib.request.Request(
-            "https://pollinations.ai",
-            data=payload,
-            headers={"Content-Type": "application/json", "User-Agent": "BarsikCatBot/1.0"}
-        )
-        with urllib.request.urlopen(req, timeout=8, context=SSL_CTX) as resp:
-            raw = resp.read().decode("utf-8", "ignore")
-            data = json.loads(raw)
-            reply = data["choices"][0]["message"]["content"].strip()
-            reply = re.sub(r"^Барсик:\s*", "", reply, flags=re.IGNORECASE).strip()
-            if reply:
-                hist.append({"role": "assistant", "content": reply})
-                if len(hist) > 12:
-                    del hist[:-12]
-                return reply
+        compact = SYSTEM_PROMPT + "\n\nПоследние сообщения:\n" + "\n".join(m["content"] for m in hist[-6:]) + "\nБарсик:"
+        reply = call_pollinations_simple(compact)
+        reply = re.sub(r"^(?:Барсик|Кот Барсик)\s*:\s*", "", reply, flags=re.IGNORECASE).strip()
+        if reply and len(reply) > 2:
+            hist.append({"role": "assistant", "content": reply})
+            return reply
     except Exception as e:
-        print("AI fallback:", e, flush=True)
+        print("AI simple err:", e, flush=True)
 
     fallback = build_dialogue_reply(text, sender_name, st)
     hist.append({"role": "assistant", "content": fallback})
@@ -329,6 +361,64 @@ def run():
                 st = get_chat_state(chat_id)
                 now = time.time()
 
+                # Считаем статистику сообщений участников в чате
+                stats_map = st.setdefault("user_stats", {})
+                u_stat = stats_map.setdefault(str(sender_id), {"name": sender_name, "msgs": 0})
+                u_stat["name"] = sender_name
+                u_stat["msgs"] += 1
+
+                # Команда /stats или «Барсик статистика»
+                if low.startswith("/stats") or (mentions_barsik and any(w in low for w in ("статистик", "кто больше пишет", "актив чата", "топ чата"))):
+                    top = sorted(stats_map.values(), key=lambda x: x["msgs"], reverse=True)[:7]
+                    lines = [f"{idx+1}. {u['name']} — {u['msgs']} сообщ." for idx, u in enumerate(top)]
+                    total_m = sum(u["msgs"] for u in stats_map.values())
+                    pg_call("sendMessage", {
+                        "chat_id": chat_id,
+                        "text": f"📊 Мур-статистика этого чата (всего сообщений: {total_m}):\n" + ("\n".join(lines) if lines else "Пока пусто 🐾")
+                    })
+                    continue
+
+                # Подброс монетки или выбор из вариантов («Барсик выбери: А или Б»)
+                if mentions_barsik and ("орел или решка" in low.replace("ё", "е") or "монетк" in low):
+                    side = random.choice(["Орёл 🦅", "Решка 🪙"])
+                    pg_call("sendMessage", {"chat_id": chat_id, "text": f"Подбросил лапкой монетку... Выпало: {side} 🐾"})
+                    continue
+
+                if mentions_barsik and "выбери" in low and " или " in low:
+                    part = re.split(r"выбери[:\s]*", text, flags=re.IGNORECASE)[-1]
+                    opts = [x.strip(" ?.!🐱🐾") for x in re.split(r"\s+или\s+", part, flags=re.IGNORECASE) if x.strip()]
+                    if len(opts) >= 2:
+                        pick = random.choice(opts)
+                        pg_call("sendMessage", {"chat_id": chat_id, "text": f"Хм, я понюхал оба варианта и выбираю: «{pick}»! Мур, точно не прогадаешь 🐱"})
+                        continue
+
+                # Мини-игра «Угадай число» от 1 до 100
+                if low.startswith("/guess") or (mentions_barsik and "угадай число" in low):
+                    secret = random.randint(1, 100)
+                    st["guess_num"] = secret
+                    st["guess_tries"] = 0
+                    pg_call("sendMessage", {"chat_id": chat_id, "text": f"Я загадал число от 1 до 100! 🎲 Пиши свой вариант в чат, {sender_name} (отмена: стоп число)"})
+                    continue
+
+                if st.get("guess_num"):
+                    if "стоп число" in low:
+                        st["guess_num"] = None
+                        pg_call("sendMessage", {"chat_id": chat_id, "text": "Окей, закрыли угадайку 🐾"})
+                        continue
+                    if re.fullmatch(r"\d{1,3}", text.strip()):
+                        num = int(text.strip())
+                        st["guess_tries"] = st.get("guess_tries", 0) + 1
+                        sec = st["guess_num"]
+                        if num == sec:
+                            tries = st["guess_tries"]
+                            st["guess_num"] = None
+                            pg_call("sendMessage", {"chat_id": chat_id, "text": f"В точку, {sender_name}! 🎉 Это было число {sec}! Угадал с {tries}-й попытки 🏆"})
+                        elif num < sec:
+                            pg_call("sendMessage", {"chat_id": chat_id, "text": f"Моё число БОЛЬШЕ, чем {num} ⬆️"})
+                        else:
+                            pg_call("sendMessage", {"chat_id": chat_id, "text": f"Моё число МЕНЬШЕ, чем {num} ⬇️"})
+                        continue
+
                 if low.startswith("/leave") and str(sender_id) == "1780243353":
                     pg_call("sendMessage", {"chat_id": chat_id, "text": "Мяу, ухожу спать 🐾"})
                     pg_call("leaveChat", {"chat_id": chat_id})
@@ -339,7 +429,7 @@ def run():
                     continue
 
                 if low.startswith("/start"):
-                    st["dialog_until"] = now + 180
+                    st["dialog_until"] = now + 240
                     st["last_user"] = sender_id
                     pg_call("sendMessage", {
                         "chat_id": chat_id,
@@ -421,7 +511,7 @@ def run():
 
                 in_active_dialogue = (now < st.get("dialog_until", 0) and st.get("last_user") == sender_id)
                 if mentions_barsik or is_reply_to_bot or chat.get("type") == "private" or in_active_dialogue:
-                    st["dialog_until"] = now + 180
+                    st["dialog_until"] = now + 240
                     st["last_user"] = sender_id
                     if any(w in low for w in ("забудь", "сбрось память", "новая тема")):
                         st["history"] = []
