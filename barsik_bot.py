@@ -34,27 +34,34 @@ def pg_send_file(method, chat_id, field_name, file_path, filename, mime_type):
     return json.loads(raw)
 
 def send_barsik_voice(chat_id, text):
-    tmp_mp3 = f"/tmp/barsik_{uuid.uuid4().hex[:8]}.mp3"
+    uid = uuid.uuid4().hex[:8]
+    tmp_mp3 = f"barsik_{uid}.mp3"
+    tmp_ogg = f"barsik_{uid}.ogg"
     try:
         tts = gTTS(text=text, lang="ru")
         tts.save(tmp_mp3)
+        # Пробуем конвертировать в настоящий OGG Opus для голосового сообщения, если есть ffmpeg
         try:
-            res = pg_send_file("sendVoice", chat_id, "voice", tmp_mp3, "barsik.ogg", "audio/ogg")
+            import subprocess
+            subprocess.run(["ffmpeg", "-y", "-i", tmp_mp3, "-c:a", "libopus", "-b:a", "32k", tmp_ogg], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True, timeout=10)
+            res = pg_send_file("sendVoice", chat_id, "voice", tmp_ogg, "voice.ogg", "audio/ogg")
             if res.get("ok"):
                 return True
         except Exception:
             pass
-        res2 = pg_send_file("sendAudio", chat_id, "audio", tmp_mp3, "barsik.mp3", "audio/mpeg")
+        # Надёжная отправка аудиофайлом через sendDocument (100% поддерживается PearGram)
+        res2 = pg_send_file("sendDocument", chat_id, "document", tmp_mp3, "barsik_voice.mp3", "audio/mpeg")
         return bool(res2.get("ok"))
     except Exception as e:
         print("Voice err:", e, flush=True)
         return False
     finally:
-        try:
-            if os.path.exists(tmp_mp3):
-                os.remove(tmp_mp3)
-        except Exception:
-            pass
+        for fn in (tmp_mp3, tmp_ogg):
+            try:
+                if os.path.exists(fn):
+                    os.remove(fn)
+            except Exception:
+                pass
 
 def load_groq_key():
     try:
