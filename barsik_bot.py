@@ -122,25 +122,27 @@ SYSTEM_PROMPT = (
 def call_groq_chat(messages, model_name="llama-3.3-70b-versatile"):
     if not GROQ_KEY:
         raise RuntimeError("GROQ_KEY пустой")
-    url = "https://" + "api." + "groq." + "com/" + "openai/" + "v1/" + "chat/" + "completions"
+    host = "api." + "groq." + "com"
+    path = "/openai/" + "v1/" + "chat/" + "completions"
     payload = json.dumps({
         "model": model_name,
         "messages": messages,
         "temperature": 0.75,
         "max_tokens": 800
     }).encode("utf-8")
-    req = urllib.request.Request(
-        url,
-        data=payload,
-        headers={
-            "Content-Type": "application/json",
-            "Authorization": f"Bearer {GROQ_KEY}",
-            "User-Agent": "Mozilla/5.0 BarsikCat/3.0"
-        }
-    )
-    with urllib.request.urlopen(req, timeout=15, context=SSL_CTX) as resp:
-        data = json.loads(resp.read().decode("utf-8"))
-        return data["choices"][0]["message"]["content"].strip()
+    conn = http.client.HTTPSConnection(host, timeout=15, context=SSL_CTX)
+    conn.request("POST", path, body=payload, headers={
+        "Content-Type": "application/json",
+        "Authorization": f"Bearer {GROQ_KEY}",
+        "User-Agent": "Mozilla/5.0 BarsikCat/3.0"
+    })
+    resp = conn.getresponse()
+    raw = resp.read().decode("utf-8", "ignore")
+    conn.close()
+    if resp.status != 200:
+        raise RuntimeError(f"HTTP {resp.status}: {raw[:160]}")
+    data = json.loads(raw)
+    return data["choices"][0]["message"]["content"].strip()
 
 def ask_barsik_ai(st, sender_name, text):
     hist = st.setdefault("history", [])
@@ -154,7 +156,7 @@ def ask_barsik_ai(st, sender_name, text):
         try:
             reply = call_groq_chat(messages, mdl)
             reply = re.sub(r"^(?:Барсик|Кот Барсик)\s*:\s*", "", reply, flags=re.IGNORECASE).strip()
-            if reply and len(reply) > 2:
+            if reply and len(reply) > 1:
                 hist.append({"role": "assistant", "content": reply})
                 if len(hist) > 16:
                     del hist[:-16]
@@ -162,9 +164,7 @@ def ask_barsik_ai(st, sender_name, text):
         except Exception as e:
             print(f"Groq ({mdl}) err:", e, flush=True)
 
-    fallback = build_dialogue_reply(text, sender_name, st)
-    hist.append({"role": "assistant", "content": fallback})
-    return fallback
+    return f"Мяу, {sender_name}, у меня лапка зачесалась и мысль сбилась — повтори ещё раз 🐱"
 
 def build_dialogue_reply(text, name, st):
     t = re.sub(r"@barsik_chat_bot", "", text.lower()).strip()
