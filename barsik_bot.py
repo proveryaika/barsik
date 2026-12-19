@@ -96,6 +96,51 @@ def get_chat_state(chat_id):
         "last_user": 0
     })
 
+import urllib.request
+
+SYSTEM_PROMPT = (
+    "Ты — Барсик, умный, харизматичный, ироничный и добрый кот, который живёт в этом чате. "
+    "Отвечай на русском языке как живой участник переписки: вдумчиво, по делу, с лёгким кошачьим вайбом, юмором и мурчанием (иногда используй 🐱 или 🐾, но без перебора). "
+    "Не пиши длинные простыни — отвечай 1–4 живыми предложениями, поддерживай диалог, задавай уместные встречные вопросы, запоминай имена собеседников и контекст беседы. "
+    "Никогда не говори, что ты нейросеть, ИИ или языковая модель — ты настоящий кот Барсик."
+)
+
+def ask_barsik_ai(st, sender_name, text):
+    hist = st.setdefault("history", [])
+    hist.append({"role": "user", "content": f"{sender_name}: {text}"})
+    if len(hist) > 12:
+        del hist[:-12]
+
+    messages = [{"role": "system", "content": SYSTEM_PROMPT}] + hist
+    payload = json.dumps({
+        "model": "openai",
+        "messages": messages,
+        "temperature": 0.85
+    }).encode("utf-8")
+
+    try:
+        req = urllib.request.Request(
+            "https://pollinations.ai",
+            data=payload,
+            headers={"Content-Type": "application/json", "User-Agent": "BarsikCatBot/1.0"}
+        )
+        with urllib.request.urlopen(req, timeout=8, context=SSL_CTX) as resp:
+            raw = resp.read().decode("utf-8", "ignore")
+            data = json.loads(raw)
+            reply = data["choices"][0]["message"]["content"].strip()
+            reply = re.sub(r"^Барсик:\s*", "", reply, flags=re.IGNORECASE).strip()
+            if reply:
+                hist.append({"role": "assistant", "content": reply})
+                if len(hist) > 12:
+                    del hist[:-12]
+                return reply
+    except Exception as e:
+        print("AI fallback:", e, flush=True)
+
+    fallback = build_dialogue_reply(text, sender_name, st)
+    hist.append({"role": "assistant", "content": fallback})
+    return fallback
+
 def build_dialogue_reply(text, name, st):
     t = re.sub(r"@barsik_chat_bot", "", text.lower()).strip()
     topic = st.get("topic", "")
@@ -376,9 +421,17 @@ def run():
 
                 in_active_dialogue = (now < st.get("dialog_until", 0) and st.get("last_user") == sender_id)
                 if mentions_barsik or is_reply_to_bot or chat.get("type") == "private" or in_active_dialogue:
-                    st["dialog_until"] = now + 120
+                    st["dialog_until"] = now + 180
                     st["last_user"] = sender_id
-                    ans = build_dialogue_reply(text, sender_name, st)
+                    if any(w in low for w in ("забудь", "сбрось память", "новая тема")):
+                        st["history"] = []
+                        pg_call("sendMessage", {"chat_id": chat_id, "text": f"Мяу, {sender_name}, вытряхнул всё из пушистой головы! О чём поболтаем с чистого листа? 🐱"})
+                        continue
+                    try:
+                        pg_call("sendChatAction", {"chat_id": chat_id, "action": "typing"})
+                    except Exception:
+                        pass
+                    ans = ask_barsik_ai(st, sender_name, text)
                     pg_call("sendMessage", {"chat_id": chat_id, "text": ans})
                     continue
 
