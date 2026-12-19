@@ -277,18 +277,6 @@ def ask_barsik_ai(st, sender_name, text):
     messages = [{"role": "system", "content": sys_full}] + hist
 
     now_t = time.time()
-    # 1. Пробуем Google Gemini, если добавлен ключ
-    if sec["gemini_key"] and now_t >= KEY_COOLDOWNS.get("gemini", 0):
-        try:
-            reply = call_gemini_chat(sys_full, hist, sec["gemini_key"])
-            if reply:
-                hist.append({"role": "assistant", "content": reply})
-                return reply
-        except Exception as e:
-            if "429" in str(e):
-                KEY_COOLDOWNS["gemini"] = now_t + 600
-            print("Gemini err:", str(e)[:120], flush=True)
-
     # 2. Перебираем все ключи и модели Groq
     models_order = list(GROQ_MODELS)
     if st.get("mood_name") == "дерзкий":
@@ -447,6 +435,20 @@ def run():
                         st["pending_track_title"] = t_name
                         pg_call("sendMessage", {"chat_id": chat_id, "text": f"🎵 Название «{t_name}» запомнил! Теперь закинь сюда файл (аудио, голосовое или видео) — сделаю готовый трек для профиля 🐾"})
                         continue
+                    if low.startswith("/keys"):
+                        sec = load_secrets()
+                        gkeys = sec["groq_keys"]
+                        if not gkeys:
+                            pg_call("sendMessage", {"chat_id": chat_id, "text": "Ключей Groq пока нет. Добавь через `/addkey gsk_...` 🔑"})
+                            continue
+                        now_t = time.time()
+                        lines = []
+                        for i, k in enumerate(gkeys, 1):
+                            blocked = sum(1 for ck, t in KEY_COOLDOWNS.items() if ck.startswith(k[:10] + ":") and now_t < t)
+                            lines.append(f"{i}. `{k[:8]}...{k[-4:]}` — моделей в паузе: {blocked}")
+                        pg_call("sendMessage", {"chat_id": chat_id, "text": "🔑 Пул ключей Groq:\n" + "\n".join(lines) + "\n\nДобавить ещё: `/addkey gsk_...`"})
+                        continue
+
                     if low.startswith("/addkey"):
                         nk = re.sub(r"^/addkey(?:@barsik_chat_bot)?\s*", "", text, flags=re.IGNORECASE).strip()
                         if not nk:
