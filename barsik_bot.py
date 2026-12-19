@@ -32,7 +32,8 @@ def fetch_groq_models():
         conn.close()
         models = [m["id"] for m in data.get("data", []) if not any(x in m["id"] for x in ("whisper", "guard", "tts"))]
         pref = [m for m in models if any(k in m for k in ("llama-4", "llama-3.3", "qwen", "deepseek", "gpt-oss", "llama-3.1", "gemma", "mistral"))]
-        GROQ_MODELS = pref[:4] if pref else models[:4]
+        others = [m for m in models if m not in pref]
+        GROQ_MODELS = pref + others
         print("Активные модели Groq:", GROQ_MODELS, flush=True)
     except Exception as e:
         print("fetch_groq_models warn:", e, flush=True)
@@ -138,7 +139,7 @@ def call_groq_chat(messages, model_name):
         "model": model_name,
         "messages": messages,
         "temperature": 0.75,
-        "max_tokens": 800
+        "max_tokens": 450
     }).encode("utf-8")
     conn = http.client.HTTPSConnection(host, timeout=15, context=SSL_CTX)
     conn.request("POST", path, body=payload, headers={
@@ -154,13 +155,15 @@ def call_groq_chat(messages, model_name):
     data = json.loads(raw)
     return data["choices"][0]["message"]["content"].strip()
 
+MODEL_COOLDOWNS = {}
+
 def ask_barsik_ai(st, sender_name, text):
     if not GROQ_MODELS:
         fetch_groq_models()
     hist = st.setdefault("history", [])
     hist.append({"role": "user", "content": f"{sender_name}: {text}"})
-    if len(hist) > 16:
-        del hist[:-16]
+    if len(hist) > 8:
+        del hist[:-8]
 
     mood_extra = st.get("mood_prompt", "")
     if mood_extra:
@@ -173,9 +176,13 @@ def ask_barsik_ai(st, sender_name, text):
         sys_full = SYSTEM_PROMPT
     messages = [{"role": "system", "content": sys_full}] + hist
 
-    models_order = list(GROQ_MODELS)
+    now_t = time.time()
+    models_order = [m for m in GROQ_MODELS if now_t >= MODEL_COOLDOWNS.get(m, 0)]
+    if not models_order:
+        MODEL_COOLDOWNS.clear()
+        models_order = list(GROQ_MODELS)
     if st.get("mood_name") == "дерзкий":
-        models_order.sort(key=lambda m: 0 if any(x in m for x in ("qwen", "deepseek", "mistral", "gemma")) else 1)
+        models_order.sort(key=lambda m: 0 if any(x in m for x in ("qwen", "deepseek", "mistral", "gemma", "llama-4")) else 1)
     for mdl in models_order:
         try:
             reply = call_groq_chat(messages, mdl)
@@ -194,7 +201,9 @@ def ask_barsik_ai(st, sender_name, text):
                     del hist[:-16]
                 return reply
         except Exception as e:
-            print(f"Groq ({mdl}) err:", e, flush=True)
+            if "429" in str(e):
+                MODEL_COOLDOWNS[mdl] = time.time() + 1800
+            print(f"Groq ({mdl}) err:", str(e)[:120], flush=True)
 
     return f"Мяу, {sender_name}, у меня лапка зачесалась и мысль сбилась — повтори ещё раз 🐱"
 
