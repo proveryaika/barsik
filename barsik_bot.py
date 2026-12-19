@@ -201,6 +201,7 @@ def ask_barsik_ai(st, sender_name, text):
 local_chats = {}
 known_groups = {}
 owner_target_chat = None
+bot_enabled = True
 
 def get_chat_state(chat_id):
     return local_chats.setdefault(str(chat_id), {
@@ -212,7 +213,7 @@ def get_chat_state(chat_id):
         "last_user": 0
     })
 def run():
-    global owner_target_chat
+    global owner_target_chat, bot_enabled
     fetch_groq_models()
     try:
         pg_call("deleteWebhook", {"drop_pending_updates": False})
@@ -338,6 +339,16 @@ def run():
                         pg_call("sendMessage", {"chat_id": chat_id, "text": "Мяу, хозяин @anonim, память чата и игры очищены! 🐱"})
                         continue
 
+                    if low.startswith("/off"):
+                        bot_enabled = False
+                        pg_call("sendMessage", {"chat_id": chat_id, "text": "💤 Барсик ушёл спать (выключен). На сообщения в чатах не отвечаю, но `/say` и твои команды работают, хозяин @anonim!"})
+                        continue
+
+                    if low.startswith("/on"):
+                        bot_enabled = True
+                        pg_call("sendMessage", {"chat_id": chat_id, "text": "☀️ Мяу! Барсик проснулся и снова в строю, хозяин @anonim! 🐱"})
+                        continue
+
                     if low.startswith("/status"):
                         pg_call("sendMessage", {"chat_id": chat_id, "text": f"🐾 Статус Барсика:\n• Чатов в памяти: {len(local_chats)}\n• Сообщений в истории: {len(st.get('history', []))}\n• Модели Groq: {', '.join(GROQ_MODELS) if GROQ_MODELS else 'нет'}"})
                         continue
@@ -378,10 +389,13 @@ def run():
                             gst = get_chat_state(owner_target_chat)
                             gst["mood_prompt"] = mp
                             gst["mood_name"] = m_arg
-                        st["mood_name"] = m_arg
+                            st["mood_name"] = m_arg
                             gst["history"] = []
                         pg_call("sendMessage", {"chat_id": chat_id, "text": f"Характер переключён на: {label} (применено и к группе) 🐾"})
                         continue
+                if not bot_enabled:
+                    continue
+
                 stats_map = st.setdefault("user_stats", {})
                 u_stat = stats_map.setdefault(str(sender_id), {"name": sender_name, "msgs": 0})
                 u_stat["name"] = sender_name
