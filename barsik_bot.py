@@ -10,46 +10,6 @@ OWNER_USER = "anonim"
 SSL_CTX = ssl._create_unverified_context()
 _conn = None
 
-import uuid
-from gtts import gTTS
-
-def pg_send_file(method, chat_id, field_name, file_path, filename, mime_type):
-    boundary = "----BarsikBoundary" + uuid.uuid4().hex
-    with open(file_path, "rb") as f:
-        file_bytes = f.read()
-    parts = [
-        f"--{boundary}\r\nContent-Disposition: form-data; name=\"chat_id\"\r\n\r\n{chat_id}\r\n".encode("utf-8"),
-        f"--{boundary}\r\nContent-Disposition: form-data; name=\"{field_name}\"; filename=\"{filename}\"\r\nContent-Type: {mime_type}\r\n\r\n".encode("utf-8") + file_bytes + b"\r\n",
-        f"--{boundary}--\r\n".encode("utf-8")
-    ]
-    body = b"".join(parts)
-    conn = http.client.HTTPSConnection(PG_HOST, timeout=20, context=SSL_CTX)
-    conn.request("POST", f"{BOT_PATH}/{method}", body=body, headers={
-        "Content-Type": f"multipart/form-data; boundary={boundary}",
-        "Content-Length": str(len(body))
-    })
-    resp = conn.getresponse()
-    raw = resp.read().decode("utf-8", "ignore")
-    conn.close()
-    return json.loads(raw)
-
-def send_barsik_voice(chat_id, text):
-    tmp_mp3 = f"barsik_{uuid.uuid4().hex[:8]}.mp3"
-    try:
-        tts = gTTS(text=text, lang="ru")
-        tts.save(tmp_mp3)
-        res = pg_send_file("sendDocument", chat_id, "document", tmp_mp3, "barsik_voice.mp3", "audio/mpeg")
-        return bool(res.get("ok"))
-    except Exception as e:
-        print("Voice err:", e, flush=True)
-        return False
-    finally:
-        try:
-            if os.path.exists(tmp_mp3):
-                os.remove(tmp_mp3)
-        except Exception:
-            pass
-
 def load_groq_key():
     try:
         with open("secret.json", "r", encoding="utf-8") as sf:
@@ -314,6 +274,11 @@ def run():
                 mentions_barsik = ("барсик" in low) or ("barsik" in low) or low.startswith("/barsik") or low.startswith("/b")
 
                 st = get_chat_state(chat_id)
+                recent = st.setdefault("recent_msgs", [])
+                if not text.startswith("/"):
+                    recent.append({"id": str(sender_id), "uname": str(sender.get("username") or "").lstrip("@").lower(), "name": sender_name, "text": text})
+                    if len(recent) > 25:
+                        del recent[:-25]
                 now = time.time()
                 owner_flag = is_owner_user(sender)
 
@@ -347,31 +312,41 @@ def run():
                             pg_call("sendMessage", {"chat_id": chat_id, "text": "Не нашёл такой чат. Посмотри список через `/chats` 🐾"})
                         continue
 
-                    if low.startswith("/vsay"):
-                        v_txt = re.sub(r"^/vsay(?:@barsik_chat_bot)?\s*", "", text, flags=re.IGNORECASE).strip()
-                        if not v_txt:
-                            pg_call("sendMessage", {"chat_id": chat_id, "text": "Напиши текст после команды, хозяин: `/vsay Всем мяу, кожаные!` 🎙"})
+                    if low.startswith("/roast"):
+                        target_gid = owner_target_chat if chat.get("type") == "private" and owner_target_chat else chat_id
+                        tst = get_chat_state(target_gid)
+                        arg = re.sub(r"^/roast(?:@barsik_chat_bot)?\s*", "", low).strip().lstrip("@")
+                        if not arg and reply_to:
+                            rf = reply_to.get("from") or {}
+                            arg = str(rf.get("username") or rf.get("id") or "").lstrip("@").lower()
+                        rec = tst.get("recent_msgs", [])
+                        user_lines = [m["text"] for m in rec if arg and (m["uname"] == arg or m["id"] == arg or m["name"].lower() == arg)]
+                        target_label = f"@{arg}" if arg else "последнего болтуна"
+                        if not user_lines and rec:
+                            last_m = rec[-1]
+                            target_label = last_m["name"]
+                            user_lines = [m["text"] for m in rec if m["id"] == last_m["id"]]
+                        sample = " | ".join(user_lines[-8:]) if user_lines else "ничего умного ещё не написал"
+                        prompt = f"Сделай жёсткую, остроумную и смешную стендап-прожарку (3-4 предложения, с лёгким уличным сленгом, без запрещённой жести) для участника чата {target_label}. Вот его последние фразы в чате: {sample}"
+                        ans = ask_barsik_ai(tst, f"ХОЗЯИН @anonim", prompt)
+                        pg_call("sendMessage", {"chat_id": target_gid, "text": f"🔥 Прожарка для {target_label}:\n\n{ans}"})
+                        if chat.get("type") == "private":
+                            pg_call("sendMessage", {"chat_id": chat_id, "text": f"✅ Прожарка отправлена в группу!"})
+                        continue
+
+                    if low.startswith("/judge"):
+                        target_gid = owner_target_chat if chat.get("type") == "private" and owner_target_chat else chat_id
+                        tst = get_chat_state(target_gid)
+                        rec = tst.get("recent_msgs", [])[-15:]
+                        if len(rec) < 2:
+                            pg_call("sendMessage", {"chat_id": chat_id, "text": "Мало сообщений для разбора спора, хозяин 🐾"})
                             continue
+                        dialog_dump = "\n".join(f"{m['name']}: {m['text']}" for m in rec)
+                        prompt = f"Разбери этот спор в чате по фактам и логике (4-5 предложений), скажи с юмором кто прав, а кто слился:\n{dialog_dump}"
+                        ans = ask_barsik_ai(tst, "ХОЗЯИН @anonim", prompt)
+                        pg_call("sendMessage", {"chat_id": target_gid, "text": f"⚖️ Вердикт кота Барсика:\n\n{ans}"})
                         if chat.get("type") == "private":
-                            target_gid = owner_target_chat or (next(iter(known_groups)) if known_groups else None)
-                            if not target_gid:
-                                pg_call("sendMessage", {"chat_id": chat_id, "text": "Сначала выбери чат через `/chats` или напиши любое сообщение в группе 🐾"})
-                                continue
-                            dest_id = int(target_gid) if str(target_gid).lstrip("-").isdigit() else target_gid
-                        else:
-                            dest_id = chat_id
-                            try:
-                                pg_call("deleteMessage", {"chat_id": chat_id, "message_id": msg["message_id"]})
-                            except Exception:
-                                pass
-                        try:
-                            pg_call("sendChatAction", {"chat_id": dest_id, "action": "record_voice"})
-                        except Exception:
-                            pass
-                        ok = send_barsik_voice(dest_id, v_txt)
-                        if chat.get("type") == "private":
-                            g_name = known_groups.get(str(dest_id), dest_id)
-                            pg_call("sendMessage", {"chat_id": chat_id, "text": f"🎙 Голосовое отправлено в «{g_name}»!" if ok else "Не удалось отправить голосовое 😿"})
+                            pg_call("sendMessage", {"chat_id": chat_id, "text": "✅ Вердикт отправлен в группу!"})
                         continue
 
                     if low.startswith("/say"):
