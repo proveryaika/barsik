@@ -152,9 +152,22 @@ def handle_social(chat_id, sender, text, low, reply_to):
         db_sync.save_member(me)
         return res
 
+    # Калькулятор: "ирис 2+2" / "посчитай 15*4"
+    m_calc = re.match(r"^(?:ирис\s+|посчитай\s+|сколько\s+будет\s+)?([\d\s+\-*/().%]+)$", low)
+    if m_calc and any(op in m_calc.group(1) for op in ("+", "-", "*", "/", "%")):
+        expr = m_calc.group(1).strip()
+        if re.fullmatch(r"[0-9+\-*/().%\s]+", expr) and len(expr) <= 40:
+            try:
+                val = eval(expr, {"__builtins__": None}, {})
+                if isinstance(val, float) and val.is_integer():
+                    val = int(val)
+                return f"🧮 {expr} = {val}"
+            except Exception:
+                pass
+
     # 5. Мини-команды для всех: ирис кто ..., выбери, вероятность, шар, кубик, айди
-    if (low.startswith(("ирис кто ", "кто ")) and low not in ("кто я", "кто ты", "кто админ") and not low.startswith("кто ты ")):
-        q = re.sub(r"^(?:ирис\s+кто|кто)\s+", "", text, flags=re.IGNORECASE).strip().rstrip("?")
+    if (low.startswith(("ирис кто ", "ирис кого ", "ирис кому ", "ирис чей ", "ирис чья ", "кто ", "кого ", "кому ")) and low not in ("кто я", "кто ты", "кто админ") and not low.startswith(("кто ты ", "кто я "))):
+        q = re.sub(r"^(?:ирис\s+(?:кто|кого|кому|чей|чья)|кто|кого|кому)\s+", "", text, flags=re.IGNORECASE).strip().rstrip("?")
         members = db_sync.list_chat_members(chat_id)
         if members and q:
             chosen = random.choice(members)
