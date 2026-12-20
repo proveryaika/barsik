@@ -27,7 +27,10 @@ def pg_call(method, data=None):
             raw = resp.read().decode("utf-8", "ignore").strip()
             if not raw:
                 return {"ok": False, "result": []}
-            return json.loads(raw)
+            res_j = json.loads(raw)
+            if method == "sendMessage" and not res_j.get("ok"):
+                print("SEND_ERR:", res_j, flush=True)
+            return res_j
         except Exception:
             try:
                 if _conn:
@@ -225,6 +228,11 @@ def run():
                     k = text.split(None, 1)[1].strip()
                     db_sync.set_sb_key(k)
                     pg_call("sendMessage", {"chat_id": chat_id, "text": "✅ Ключ Supabase сохранён! Синхронизация активна."})
+                    continue
+
+                v_res = handle_v_command(chat_id, sender, text, low, reply_to)
+                if v_res:
+                    pg_call("sendMessage", {"chat_id": chat_id, "text": v_res})
                     continue
 
                 if low in ("пинг", "ping", "бот", "ирис", "ирис на месте"):
