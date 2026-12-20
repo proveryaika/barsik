@@ -125,8 +125,7 @@ def check_quiz_answer(chat_id, sender, low):
         me["iris"] = int(me.get("iris", 0)) + prize
         me["rep"] = int(me.get("rep", 0)) + 1
         db_sync.save_member(me)
-        return f"🎉 Правильный ответ: «{q['answer']}»!
-🏆 {mention_user(me)} ответил быстрее всех и забирает +{prize} ирисок 🍬 и +1 ❤️!"
+        return f"🎉 Правильный ответ: «{q['answer']}»!\n🏆 {mention_user(me)} ответил быстрее всех и забирает +{prize} ирисок 🍬 и +1 ❤️!"
     return None
 
 def handle_social(chat_id, sender, text, low, reply_to):
