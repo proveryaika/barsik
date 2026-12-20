@@ -89,7 +89,7 @@ def handle_moderation(pg_call, chat_id, msg, sender, text, low, reply_to):
         db_sync.save_member(target)
         return f"🎖 **{target['first_name']}** назначен на должность: **{RANK_NAMES[lvl]}** (ранг {lvl})!"
 
-    if low.startswith("понизить") or low.startswith("/unrank"):
+    if low.startswith(("понизить", "разжаловать", "снять", "/unrank")):
         if not db_sync.is_creator(uid, sender.get("username") or ""):
             return "⛔ Понижать модераторов могут только @anonim и @creator."
         arg = re.sub(r"^(?:понизить|/unrank)\s*", "", low).strip()

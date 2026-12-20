@@ -101,7 +101,7 @@ def handle_social(chat_id, sender, text, low, reply_to):
                 pairs.append(f"💍 **{m['first_name']}** + **{m.get('partner_name', 'Партнёр')}**")
         return "💞 **Браки этого чата:**\n\n" + ("\n".join(pairs) if pairs else "В этом чате пока нет ни одного брака 💔")
 
-    # 4. Дуэль между участниками (дуэль реплаем или @user)
+    # 4. Дуэль между участниками (реплаем, по @username/имени или просто "дуэль" со случайным соперником)
     if low in ("дуэль", "/duel") or low.startswith("дуэль "):
         dk = f"{chat_id}:{uid}"
         if now < DUEL_COOLDOWNS.get(dk, 0):
@@ -109,18 +109,48 @@ def handle_social(chat_id, sender, text, low, reply_to):
         arg = re.sub(r"^(?:дуэль|/duel)\s*", "", low).strip()
         target = mod_commands.resolve_target(chat_id, arg, reply_to)
         if not target or str(target["user_id"]) == str(uid):
-            return "Ответь словом `дуэль` на сообщение соперника или напиши `дуэль @username` 🔫"
-        DUEL_COOLDOWNS[dk] = now + 120
+            others = [m for m in db_sync.list_chat_members(chat_id) if str(m.get("user_id")) != str(uid)]
+            if others:
+                target = random.choice(others)
+        if not target:
+            return "🔫 В чате пока нет других записанных участников для дуэли! Пусть кто-нибудь напишет сообщение в чат."
+        DUEL_COOLDOWNS[dk] = now + 60
         if random.random() < 0.5:
-            me["rep"] = me.get("rep", 0) + 1
-            target["rep"] = target.get("rep", 0) - 1
             win, lose = me, target
         else:
-            target["rep"] = target.get("rep", 0) + 1
-            me["rep"] = me.get("rep", 0) - 1
             win, lose = target, me
-        db_sync.save_member(win); db_sync.save_member(lose)
-        return f"🔫 **Дуэль!** **{me['first_name']}** VS **{target['first_name']}**\n💥 Победил **{win['first_name']}** (`+1 ❤️`)! Проигравший **{lose['first_name']}** теряет `-1 ❤️`."
+        win["rep"] = win.get("rep", 0) + 1
+        win["iris"] = win.get("iris", 0) + 15
+        lose["rep"] = lose.get("rep", 0) - 1
+        db_sync.save_member(win)
+        db_sync.save_member(lose)
+        return (
+            f"🔫 Дуэль! {me['first_name']} VS {target['first_name']}\n"
+            f"💥 Выстрел! Победил {win['first_name']} (+1 ❤️ и +15 ирисок 🍬)!\n"
+            f"💀 Проигравший {lose['first_name']} теряет -1 ❤️."
+        )
+
+    # Казино на ириски: казино [ставка] / рулетка [ставка]
+    if low.startswith(("казино", "рулетка", "/casino")):
+        m_bet = re.search(r"\b(\d+)\b", low)
+        bet = int(m_bet.group(1)) if m_bet else 10
+        if bet <= 0:
+            return "Укажи ставку больше 0: казино 20 🎰"
+        if me.get("iris", 0) < bet:
+            return f"🍬 Не хватает ирисок! В мешке: {me.get('iris', 0)} 🍬 (собери урожай командой ферма)."
+        r = random.random()
+        if r < 0.45:
+            me["iris"] += bet
+            res = f"🎰 Выпало x2! {me['first_name']} выиграл +{bet} 🍬! В мешке: {me['iris']} 🍬"
+        elif r < 0.52:
+            win_amt = bet * 2
+            me["iris"] += win_amt
+            res = f"💎 ДЖЕКПОТ x3! {me['first_name']} сорвал куш +{win_amt} 🍬! В мешке: {me['iris']} 🍬"
+        else:
+            me["iris"] -= bet
+            res = f"📉 Мимо! {me['first_name']} проиграл -{bet} 🍬. Осталось: {me['iris']} 🍬"
+        db_sync.save_member(me)
+        return res
 
     # 5. Мини-команды для всех: выбери, вероятность, шар, кубик, айди
     if low.startswith("выбери "):
@@ -145,7 +175,7 @@ def handle_social(chat_id, sender, text, low, reply_to):
         return f"🆔 ID пользователя **{target['first_name']}**: `{target['user_id']}`\n🆔 ID этого чата: `{chat_id}`"
 
     # 6. Профиль (кто я / инфо / кто ты)
-    if low in ("кто я", "профиль", "мой профиль", "/me", "мой брак", "/marriage") or low.startswith(("кто ты", "инфо", "/info")):
+    if low in ("кто я", "профиль", "мой профиль", "стата", "моя стата", "/me", "мой брак", "/marriage") or low.startswith(("кто ты", "инфо", "/info")):
         target = me
         if low.startswith(("кто ты", "инфо", "/info")):
             arg = re.sub(r"^(?:кто ты|инфо|/info)\s*", "", low).strip()

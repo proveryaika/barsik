@@ -65,7 +65,7 @@ def handle_extra(pg_call, chat_id, msg, sender, text, low, reply_to):
         return f"🏅 **Награды {target['first_name']}:**\n" + ("\n".join(f"• {a}" for a in aw) if aw else "Пока нет наград.")
 
     # 4. Мешок и ферма ирисок (мешок / ферма / передать [сумма] / топ мешок)
-    if low in ("мешок", "мой мешок", "баланс", "/bag"):
+    if low in ("мешок", "мой мешок", "ириски", "мои ириски", "баланс", "/bag"):
         return f"🍬 В мешке у **{me['first_name']}**: **{me.get('iris', 0)} ирисок**"
 
     if low in ("ферма", "собрать", "добыть", "/farm"):

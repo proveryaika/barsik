@@ -100,12 +100,17 @@ def run():
                     continue
 
                 low = text.lower()
+                print("IRIS_IN:", chat_id, sender.get("username"), repr(text), flush=True)
                 reply_to = msg.get("reply_to_message") or {}
 
                 if db_sync.is_creator(sender.get("id"), sender.get("username") or "") and low.startswith("/setdbkey "):
                     k = text.split(None, 1)[1].strip()
                     db_sync.set_sb_key(k)
                     pg_call("sendMessage", {"chat_id": chat_id, "text": "✅ Ключ Supabase сохранён! Синхронизация активна."})
+                    continue
+
+                if low in ("пинг", "ping", "бот", "ирис"):
+                    pg_call("sendMessage", {"chat_id": chat_id, "text": "✅ На месте! Все модули работают."})
                     continue
 
                 if low in ("/start", "/help", "хелп", "помощь", "команды", "все команды"):
