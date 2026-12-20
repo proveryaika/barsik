@@ -53,8 +53,10 @@ def resolve_duel_action(chat_id, actor_id, action, duel_key=None):
         PENDING_DUELS.pop(k, None)
         p1 = db_sync.get_member(chat_id, d["from_id"], d["from_name"], d.get("from_uname", ""))
         p2 = db_sync.get_member(chat_id, d["to_id"], d["to_name"], d.get("to_uname", ""))
-        DUEL_COOLDOWNS[f"{chat_id}:{d['from_id']}"] = now + 60
-        DUEL_COOLDOWNS[f"{chat_id}:{d['to_id']}"] = now + 60
+        if str(d["from_id"]) != "1780243353" and d.get("from_uname", "").lower() != "anonim":
+            DUEL_COOLDOWNS[f"{chat_id}:{d['from_id']}"] = now + 60
+        if str(d["to_id"]) != "1780243353" and d.get("to_uname", "").lower() != "anonim":
+            DUEL_COOLDOWNS[f"{chat_id}:{d['to_id']}"] = now + 60
         gd_on = bool(db_sync.load_cache().get("anonim_godduel", False))
         p1_anon = db_sync.is_creator(p1["user_id"], p1.get("username", "")) and (str(p1["user_id"]) == "1780243353" or p1.get("username") == "anonim")
         p2_anon = db_sync.is_creator(p2["user_id"], p2.get("username", "")) and (str(p2["user_id"]) == "1780243353" or p2.get("username") == "anonim")
@@ -196,21 +198,24 @@ def handle_social(chat_id, sender, text, low, reply_to):
             return resolve_duel_action(chat_id, uid, "decline")
 
     if low in ("дуэль", "/duel") or low.startswith("дуэль "):
-        _, active_d = get_user_active_duel(chat_id, uid, now)
-        if active_d:
-            rem = max(1, int(active_d["exp"] - now))
-            return f"⏳ {mention_user(me)}, у тебя уже есть незавершённая дуэль! Сначала подтверди или откажись (авто-отказ через {rem} сек.)."
-        dk = f"{chat_id}:{uid}"
-        if now < DUEL_COOLDOWNS.get(dk, 0):
-            return f"🔫 {mention_user(me)}, перезаряди револьвер! Подожди {int(DUEL_COOLDOWNS[dk] - now)} сек."
+        is_anon = (str(uid) == "1780243353" or (sender.get("username") or "").lstrip("@").lower() == "anonim")
+        if not is_anon:
+            _, active_d = get_user_active_duel(chat_id, uid, now)
+            if active_d:
+                rem = max(1, int(active_d["exp"] - now))
+                return f"⏳ {mention_user(me)}, у тебя уже есть незавершённая дуэль! Сначала подтверди или откажись (авто-отказ через {rem} сек.)."
+            dk = f"{chat_id}:{uid}"
+            if now < DUEL_COOLDOWNS.get(dk, 0):
+                return f"🔫 {mention_user(me)}, перезаряди револьвер! Подожди {int(DUEL_COOLDOWNS[dk] - now)} сек."
         arg = re.sub(r"^(?:дуэль|/duel)\s*", "", low).strip()
         target = mod_commands.resolve_target(chat_id, arg, reply_to)
         if not target or str(target["user_id"]) == str(uid):
             return "Укажи соперника реплаем или через @username: дуэль @username 🔫"
-        _, target_d = get_user_active_duel(chat_id, target["user_id"], now)
-        if target_d:
-            return f"⏳ {mention_user(target)} сейчас занят другой дуэлью! Подожди её завершения."
-        dkey = f"{chat_id}:{uid}:{target['user_id']}"
+        if not is_anon:
+            _, target_d = get_user_active_duel(chat_id, target["user_id"], now)
+            if target_d:
+                return f"⏳ {mention_user(target)} сейчас занят другой дуэлью! Подожди её завершения."
+        dkey = f"{chat_id}:{uid}:{target['user_id']}:{int(now * 10) % 10000}"
         PENDING_DUELS[dkey] = {
             "chat_id": int(chat_id),
             "from_id": int(uid),
