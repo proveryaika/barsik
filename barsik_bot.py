@@ -621,7 +621,7 @@ def run():
                     pg_call("sendMessage", {"chat_id": chat_id, "text": "📊 Статистика чата:\n" + ("\n".join(lines) if lines else "Пусто 🐾")})
                     continue
 
-                if has_profanity(text):
+                if has_profanity(text) and st.get("mood_name") == "дерзкий" and not owner_flag:
                     pg_call("sendMessage", {"chat_id": chat_id, "text": f"{sender_name}, смастерился, -аура"})
                     continue
 
