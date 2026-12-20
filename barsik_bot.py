@@ -1,7 +1,7 @@
 import time, json, os, re, random, ssl, http.client, subprocess, uuid
 import cat_games, barsik_ai
 
-BOT_TOKEN = "1780244009:mDwDIz9fKr2zfrmFnXropa25239f-PSsxLH"
+BOT_TOKEN = "1780244033:1uDsPt-6YONHgrjtwFQ3Hvspv7FVbaZlKYN"
 PG_HOST = "".join(["my-peargram-bot", ".duckdns.org"])
 BOT_PATH = f"/bot{BOT_TOKEN}"
 
@@ -226,7 +226,7 @@ def run():
                 if owner_flag:
                     pending_title = st.get("pending_track_title")
                     if media_obj and (pending_title or low.startswith("/track") or low.startswith("/song")):
-                        tt = re.sub(r"^/(?:track|song)(?:@barsik_chat_bot)?\s*", "", text, flags=re.IGNORECASE).strip() or pending_title
+                        tt = re.sub(r"^/(?:track|song)(?:@barsik_bot)?\s*", "", text, flags=re.IGNORECASE).strip() or pending_title
                         if not tt:
                             pg_call("sendMessage", {"chat_id": chat_id, "text": "Напиши: `/track Исполнитель - Название` 🎵"})
                             continue
@@ -248,7 +248,7 @@ def run():
                         continue
 
                     if low.startswith("/track") or low.startswith("/song"):
-                        tn = re.sub(r"^/(?:track|song)(?:@barsik_chat_bot)?\s*", "", text, flags=re.IGNORECASE).strip()
+                        tn = re.sub(r"^/(?:track|song)(?:@barsik_bot)?\s*", "", text, flags=re.IGNORECASE).strip()
                         if not tn:
                             pg_call("sendMessage", {"chat_id": chat_id, "text": "Напиши: `/track Исполнитель - Название песни`, затем скинь файл 🎵"})
                             continue
@@ -295,7 +295,7 @@ def run():
                                 pass
                             pg_call("sendMessage", {"chat_id": OWNER_ID, "text": "Хозяин, `/say` пиши мне сюда в личку 🐱"})
                             continue
-                        stxt = re.sub(r"^/say(?:@barsik_chat_bot)?\s*", "", text, flags=re.IGNORECASE).strip()
+                        stxt = re.sub(r"^/say(?:@barsik_bot)?\s*", "", text, flags=re.IGNORECASE).strip()
                         tgid = owner_target_chat or (next(iter(known_groups)) if known_groups else None)
                         if not stxt or not tgid:
                             pg_call("sendMessage", {"chat_id": chat_id, "text": "Напиши `/say текст` (и убедись, что группа есть в `/chats`) 🐾"})
@@ -305,7 +305,7 @@ def run():
                         continue
 
                     if low.startswith("/chatmode"):
-                        cm = re.sub(r"^/chatmode(?:@barsik_chat_bot)?\s*", "", low).strip()
+                        cm = re.sub(r"^/chatmode(?:@barsik_bot)?\s*", "", low).strip()
                         if cm not in ("all", "auto"):
                             pg_call("sendMessage", {"chat_id": chat_id, "text": "Выбери: `/chatmode all` (отвечать на КАЖДОЕ сообщение в чате) или `/chatmode auto` (умный режим: вопросы + половина сообщений) 🐾"})
                             continue
@@ -316,7 +316,7 @@ def run():
                         continue
 
                     if low.startswith("/mood"):
-                        ma = re.sub(r"^/mood(?:@barsik_chat_bot)?\s*", "", low).strip().replace("ё", "е")
+                        ma = re.sub(r"^/mood(?:@barsik_bot)?\s*", "", low).strip().replace("ё", "е")
                         lbs = {"добрый": "Ласковый мурлыка 😻", "дерзкий": "Дерзкий уличный кот 😼", "ученый": "Учёный профессор 🎓", "база": "Стандартный Барсик 🐱"}
                         if ma not in lbs:
                             pg_call("sendMessage", {"chat_id": chat_id, "text": "Выбери: `/mood добрый`, `/mood дерзкий`, `/mood ученый` или `/mood база` 🐾"})
@@ -330,7 +330,7 @@ def run():
                         pg_call("sendMessage", {"chat_id": chat_id, "text": f"Характер переключён на: **{lbs[ma]}** 🐾"})
                         continue
                     if low.startswith("/language") or low.startswith("/lang"):
-                        la = re.sub(r"^/(?:language|lang)(?:@barsik_chat_bot)?\s*", "", text, flags=re.IGNORECASE).strip()
+                        la = re.sub(r"^/(?:language|lang)(?:@barsik_bot)?\s*", "", text, flags=re.IGNORECASE).strip()
                         if not la:
                             pg_call("sendMessage", {"chat_id": chat_id, "text": f"🌍 Язык сейчас: **{st.get('lang') or 'русский'}**\nПример: `/language немецкий` | Сброс: `/language русский`"})
                             continue
@@ -347,7 +347,7 @@ def run():
                     if low.startswith("/roast"):
                         tgid = owner_target_chat if (chat.get("type") == "private" and owner_target_chat) else chat_id
                         tst = get_chat_state(tgid)
-                        arg = re.sub(r"^/roast(?:@barsik_chat_bot)?\s*", "", low).strip().lstrip("@")
+                        arg = re.sub(r"^/roast(?:@barsik_bot)?\s*", "", low).strip().lstrip("@")
                         if not arg and reply_to:
                             rf = reply_to.get("from") or {}
                             arg = str(rf.get("username") or rf.get("id") or "").lstrip("@").lower()
@@ -373,7 +373,7 @@ def run():
                         is_u = low.startswith("/unignore")
                         tgid = owner_target_chat if (chat.get("type") == "private" and owner_target_chat) else chat_id
                         t_ign = get_chat_state(tgid).setdefault("ignored", set())
-                        arg = re.sub(r"^/(?:un)?ignore(?:@barsik_chat_bot)?\s*", "", low).strip().lstrip("@")
+                        arg = re.sub(r"^/(?:un)?ignore(?:@barsik_bot)?\s*", "", low).strip().lstrip("@")
                         if not arg and reply_to:
                             rf = reply_to.get("from") or {}
                             arg = str(rf.get("username") or rf.get("id") or "").lstrip("@").lower()
@@ -391,7 +391,7 @@ def run():
                         continue
 
                     if low.startswith("/addkey"):
-                        nk = re.sub(r"^/addkey(?:@barsik_chat_bot)?\s*", "", text, flags=re.IGNORECASE).strip()
+                        nk = re.sub(r"^/addkey(?:@barsik_bot)?\s*", "", text, flags=re.IGNORECASE).strip()
                         if nk:
                             lbl = barsik_ai.save_new_api_key(nk)
                             pg_call("sendMessage", {"chat_id": chat_id, "text": f"✅ Ключ добавлен ({lbl})!"})
@@ -483,7 +483,7 @@ def run():
                     continue
 
                 if st["active"]:
-                    cr = re.sub(r"^/c(?:@barsik_chat_bot)?\s*", "", low)
+                    cr = re.sub(r"^/c(?:@barsik_bot)?\s*", "", low)
                     cand = normalize_city(cr)
                     if cand and len(cand.split()) <= 3 and "?" not in text and not mentions_barsik:
                         if cand not in CITY_MAP:
@@ -529,7 +529,8 @@ def run():
                     except Exception:
                         pass
                     ans = barsik_ai.ask_barsik(st, sender_name, text, owner_flag)
-                    pg_call("sendMessage", {"chat_id": chat_id, "text": ans})
+                    res_s = pg_call("sendMessage", {"chat_id": chat_id, "text": ans})
+                    print("SENT_RES:", chat_id, res_s, flush=True)
                     continue
 
                 if random.random() < 0.05:

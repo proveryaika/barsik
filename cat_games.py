@@ -73,7 +73,7 @@ def handle_game_command(text, low, sender, reply_to):
             save_db(db)
             return f"😼 {name}, когти ещё не остыли! Подожди **{cd} сек.** перед новой битвой."
         target_uid, target_name = None, None
-        arg = re.sub(r"^/(?:battle|fight)(?:@barsik_chat_bot)?\s*", "", low).strip().lstrip("@")
+        arg = re.sub(r"^/(?:battle|fight)(?:@barsik_bot)?\s*", "", low).strip().lstrip("@")
         if reply_to:
             rf = reply_to.get("from") or {}
             if not rf.get("is_bot") and str(rf.get("id")) != uid:
@@ -122,7 +122,7 @@ def handle_game_command(text, low, sender, reply_to):
         return f"🛒 **Кошачий магазин** (баланс: **{p['coins']} 🪙**)\n\n1️⃣ **Вискас-турбо** (`+6..14 см` к хвосту) — **50 🪙** (`/buy корм`)\n2️⃣ **Заточка когтей** (сила до ур. {p['claws'] + 1}) — **{p['claws'] * 60} 🪙** (`/buy когти`)\n🎲 **Казино:** поставить монеты — `/bet 50`"
 
     if low.startswith("/buy"):
-        it = re.sub(r"^/buy(?:@barsik_chat_bot)?\s*", "", low).strip()
+        it = re.sub(r"^/buy(?:@barsik_bot)?\s*", "", low).strip()
         if it in ("корм", "вискас", "1"):
             if p["coins"] < 50: save_db(db); return f"😿 Нужно **50 🪙**, у тебя **{p['coins']} 🪙**."
             p["coins"] -= 50; g = random.randint(6, 14); p["tail"] += g; save_db(db)
@@ -135,7 +135,7 @@ def handle_game_command(text, low, sender, reply_to):
         save_db(db); return "Напиши `/buy корм` или `/buy когти` (список: `/shop`) 🐾"
 
     if low.startswith("/bet"):
-        arg = re.sub(r"^/bet(?:@barsik_chat_bot)?\s*", "", low).strip()
+        arg = re.sub(r"^/bet(?:@barsik_bot)?\s*", "", low).strip()
         if not arg.isdigit() or int(arg) <= 0: save_db(db); return "Укажи ставку, например: `/bet 30` 🎲"
         bet = int(arg)
         if p["coins"] < bet: save_db(db); return f"😿 Не хватает монет! Баланс: **{p['coins']} 🪙**."
