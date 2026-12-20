@@ -137,7 +137,9 @@ def pg_call(method, data=None):
                 _conn = http.client.HTTPSConnection(PG_HOST, timeout=8, context=SSL_CTX)
             _conn.request("POST", f"{BOT_PATH}/{method}", body=body, headers=headers)
             resp = _conn.getresponse()
-            raw = resp.read().decode("utf-8")
+            raw = resp.read().decode("utf-8", "ignore").strip()
+            if not raw:
+                return {"ok": False, "result": []}
             return json.loads(raw)
         except Exception:
             try:
