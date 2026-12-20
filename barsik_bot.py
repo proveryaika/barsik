@@ -274,6 +274,12 @@ def ask_barsik_ai(st, sender_name, text):
         )
     else:
         sys_full = SYSTEM_PROMPT
+    lang_set = st.get("lang", "")
+    if lang_set:
+        sys_full += (
+            f"\nКРИТИЧЕСКИ ВАЖНОЕ ПРАВИЛО ЯЗЫКА: Ты ОБЯЗАН отвечать всем участникам ИСКЛЮЧИТЕЛЬНО на языке «{lang_set}»! "
+            f"Даже если люди пишут тебе на русском или любом другом языке, отвечай ТОЛЬКО на языке «{lang_set}» без перевода и без русских слов."
+        )
     messages = [{"role": "system", "content": sys_full}] + hist
 
     now_t = time.time()
@@ -582,6 +588,30 @@ def run():
                         else:
                             ignored_users.add(arg)
                             pg_call("sendMessage", {"chat_id": chat_id, "text": f"Игнорирую @{arg} в этом чате, хозяин! 😼"})
+                        continue
+
+                    if low.startswith("/language") or low.startswith("/lang"):
+                        l_arg = re.sub(r"^/(?:language|lang)(?:@barsik_chat_bot)?\s*", "", text, flags=re.IGNORECASE).strip()
+                        if not l_arg:
+                            cur_l = st.get("lang") or "русский (по умолчанию)"
+                            pg_call("sendMessage", {"chat_id": chat_id, "text": f"🌍 Текущий язык: **{cur_l}**\nСменить: `/language немецкий`, `/language английский`, `/language японский`\nВернуть обратно: `/language русский`"})
+                            continue
+                        if l_arg.lower() in ("русский", "ru", "сброс", "база", "off"):
+                            st["lang"] = ""
+                            st["history"] = []
+                            if owner_target_chat:
+                                gst = get_chat_state(owner_target_chat)
+                                gst["lang"] = ""
+                                gst["history"] = []
+                            pg_call("sendMessage", {"chat_id": chat_id, "text": "🇷🇺 Язык Барсика возвращён на **русский**!"})
+                        else:
+                            st["lang"] = l_arg
+                            st["history"] = []
+                            if owner_target_chat:
+                                gst = get_chat_state(owner_target_chat)
+                                gst["lang"] = l_arg
+                                gst["history"] = []
+                            pg_call("sendMessage", {"chat_id": chat_id, "text": f"🌍 Язык Барсика переключён на: **{l_arg}**! Теперь отвечаю всем в чате только на нём."})
                         continue
 
                     if low.startswith("/mood"):
