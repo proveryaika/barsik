@@ -256,6 +256,42 @@ def call_gemini_chat(sys_prompt, hist, api_key):
     data = json.loads(raw)
     return data["candidates"][0]["content"]["parts"][0]["text"].strip()
 
+def call_openrouter_chat(messages, api_key):
+    host = "openrouter." + "ai"
+    path = "/api/" + "v1/" + "chat/" + "completions"
+    free_models = [
+        "meta-llama/llama-3.3-70b-instruct:free",
+        "qwen/qwen-2.5-72b-instruct:free",
+        "google/gemma-3-27b-it:free",
+        "deepseek/deepseek-chat-v3-0324:free"
+    ]
+    for mdl in free_models:
+        try:
+            payload = json.dumps({
+                "model": mdl,
+                "messages": messages,
+                "temperature": 0.75,
+                "max_tokens": 450
+            }).encode("utf-8")
+            conn = http.client.HTTPSConnection(host, timeout=18, context=SSL_CTX)
+            conn.request("POST", path, body=payload, headers={
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {api_key}",
+                "HTTP-Referer": "https://github.com",
+                "X-Title": "BarsikBot"
+            })
+            resp = conn.getresponse()
+            raw = resp.read().decode("utf-8", "ignore")
+            conn.close()
+            if resp.status == 200:
+                data = json.loads(raw)
+                ans = data["choices"][0]["message"]["content"].strip()
+                if ans:
+                    return ans
+        except Exception as e:
+            print(f"OpenRouter ({mdl}) err:", str(e)[:100], flush=True)
+    raise RuntimeError("OpenRouter free models busy")
+
 def ask_barsik_ai(st, sender_name, text):
     sec = load_secrets()
     if not GROQ_MODELS and sec["groq_keys"]:
@@ -283,6 +319,18 @@ def ask_barsik_ai(st, sender_name, text):
     messages = [{"role": "system", "content": sys_full}] + hist
 
     now_t = time.time()
+    # 1. Пробуем OpenRouter (работает без VPN), если добавлен ключ
+    if sec.get("openrouter_key") and now_t >= KEY_COOLDOWNS.get("openrouter", 0):
+        try:
+            reply = call_openrouter_chat(messages, sec["openrouter_key"])
+            reply = re.sub(r"^(?:Барсик|Кот Барсик)\s*:\s*", "", reply, flags=re.IGNORECASE).strip()
+            if reply:
+                hist.append({"role": "assistant", "content": reply})
+                return reply
+        except Exception as e:
+            KEY_COOLDOWNS["openrouter"] = now_t + 120
+            print("OpenRouter err:", str(e)[:100], flush=True)
+
     # 2. Перебираем все ключи и модели Groq
     models_order = list(GROQ_MODELS)
     if st.get("mood_name") == "дерзкий":
