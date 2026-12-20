@@ -33,13 +33,12 @@ def handle_moderation(pg_call, chat_id, msg, sender, text, low, reply_to):
     now = time.time()
     is_boss = db_sync.is_creator(uid, sender.get("username") or "")
 
+    mid_cur = msg.get("message_id") or msg.get("id")
+    if not is_boss and (actor.get("is_banned") or now < float(actor.get("muted_until", 0))):
+        r_del = pg_call("deleteMessage", {"chat_id": chat_id, "message_id": mid_cur})
+        print("DEL_MUTE:", chat_id, uid, r_del, flush=True)
+        return ""
     if not is_boss and actor["rank"] == 0:
-        if actor.get("is_banned"):
-            pg_call("deleteMessage", {"chat_id": chat_id, "message_id": msg["message_id"]})
-            return ""
-        if now < float(actor.get("muted_until", 0)):
-            pg_call("deleteMessage", {"chat_id": chat_id, "message_id": msg["message_id"]})
-            return ""
         if cfg.get("locked"):
             pg_call("deleteMessage", {"chat_id": chat_id, "message_id": msg["message_id"]})
             return ""

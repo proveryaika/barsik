@@ -64,13 +64,19 @@ MSG_AUTHORS = {}
 def extract_reply_to(chat_id, msg):
     rt = msg.get("reply_to_message")
     if isinstance(rt, dict) and rt:
-        if not (rt.get("from") or {}).get("id") and rt.get("message_id"):
-            cached = MSG_AUTHORS.get(f"{chat_id}:{rt['message_id']}")
+        if not (rt.get("from") or {}).get("id"):
+            mid = rt.get("message_id") or rt.get("id")
+            cached = MSG_AUTHORS.get(f"{chat_id}:{mid}") if mid else None
             if cached:
                 rt = dict(rt)
                 rt["from"] = cached
         return rt
-    rid = msg.get("reply_to_msg_id") or (msg.get("reply_to") or {}).get("reply_to_msg_id")
+    rid = (
+        msg.get("reply_to_msg_id")
+        or msg.get("reply_to_message_id")
+        or (msg.get("reply_to") or {}).get("reply_to_msg_id")
+        or (msg.get("reply_to") or {}).get("message_id")
+    )
     if rid:
         cached = MSG_AUTHORS.get(f"{chat_id}:{rid}")
         if cached:
@@ -114,13 +120,19 @@ def run():
                     continue
 
                 text = str(msg.get("text") or msg.get("caption") or "").strip()
-                if not text:
-                    continue
-
                 low = text.lower()
-                print("IRIS_IN:", chat_id, sender.get("username"), repr(text), flush=True)
-                if msg.get("message_id") and sender.get("id"):
-                    MSG_AUTHORS[f"{chat_id}:{msg['message_id']}"] = sender
+                if not text:
+                    mid_m = msg.get("message_id") or msg.get("id")
+                    if mid_m and chat.get("type") in ("group", "supergroup"):
+                        m_chk = db_sync.get_member(chat_id, sender["id"], sender.get("first_name") or "Участник", sender.get("username") or "")
+                        if not db_sync.is_creator(sender["id"], sender.get("username") or "") and (m_chk.get("is_banned") or time.time() < float(m_chk.get("muted_until", 0))):
+                            r_del = pg_call("deleteMessage", {"chat_id": chat_id, "message_id": mid_m})
+                            print("DEL_MEDIA:", r_del, flush=True)
+                    continue
+                print("IRIS_IN:", chat_id, sender.get("username"), repr(text), "KEYS:", list(msg.keys()), flush=True)
+                mid_cur = msg.get("message_id") or msg.get("id")
+                if mid_cur and sender.get("id"):
+                    MSG_AUTHORS[f"{chat_id}:{mid_cur}"] = sender
                     if len(MSG_AUTHORS) > 2000:
                         MSG_AUTHORS.pop(next(iter(MSG_AUTHORS)))
                 reply_to = extract_reply_to(chat_id, msg)
