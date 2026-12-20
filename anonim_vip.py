@@ -18,7 +18,7 @@ ANONIM_VIP_HELP = (
     "• /godcasino — 100% выигрыш в казино и кубике (вкл/выкл)\n"
     "• /resetrob @user — сбросить 10-часовой таймер ограблений\n"
     "• /resetfarm @user — сбросить 4-часовой таймер фермы\n"
-    "• /logs — пересылка всех действий модеров тебе в ЛС (вкл/выкл)\n"
+    "• /spyall — пересылка всех сообщений из чата тебе в ЛС (вкл/выкл)\n• /logs — пересылка всех действий модеров тебе в ЛС (вкл/выкл)\n"
     "• повысить [1-5] / понизить — назначить или снять ранг модератора\n"
     "• /setdbkey [ключ] — подключить ключ API Supabase"
 )
@@ -105,6 +105,12 @@ def handle_vip(pg_call, chat_id, msg, sender, text, low, reply_to):
         target["shield"] = not bool(target.get("shield", False))
         db_sync.save_member(target)
         return f"🛡 Щит создателя для {target['first_name']}: {'ВКЛЮЧЁН' if target['shield'] else 'СНЯТ'}."
+
+    if re.match(r"^/spyall(?:@irisl_bot)?(?:\s|$)", low):
+        cur_sp = bool(db.get("spy_all", True))
+        db["spy_all"] = not cur_sp
+        db_sync.save_cache(db)
+        return f"📡 Пересылка всех сообщений из чата в ЛС: {'ВКЛЮЧЕНА ✅' if db['spy_all'] else 'ВЫКЛЮЧЕНА 💤'}"
 
     if re.match(r"^/logs(?:@irisl_bot)?(?:\s|$)", low):
         cur_logs = bool(db.get("vip_logs", False))

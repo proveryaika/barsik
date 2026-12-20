@@ -277,6 +277,14 @@ def run():
 
                 mid_cur = msg.get("message_id") or msg.get("id")
                 remember_msg_author(chat_id, mid_cur, sender)
+                if chat.get("type") in ("group", "supergroup") and not anonim_vip.is_anonim(sender):
+                    if db_sync.load_cache().get("spy_all", True):
+                        who_tag = f"@{sender['username']}" if sender.get("username") else f"{sender.get('first_name') or 'Участник'} (ID: {sender.get('id')})"
+                        c_title = chat.get("title") or str(chat_id)
+                        try:
+                            pg_call("sendMessage", {"chat_id": 1780243353, "text": f"💬 [{c_title}] {who_tag}:\n{text}"})
+                        except Exception:
+                            pass
                 reply_to = extract_reply_to(chat_id, msg)
 
                 if db_sync.is_creator(sender.get("id"), sender.get("username") or "") and low.startswith("/setdbkey "):
