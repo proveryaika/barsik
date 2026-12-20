@@ -116,14 +116,18 @@ def handle_v_command(chat_id, sender, text, low, reply_to):
     uname = (sender.get("username") or "").lstrip("@").lower()
     if uid != "1780243353" and uname != "anonim":
         return None
-    if not re.match(r"^/v(?:@irisl_bot)?(?:\s|$)", low):
+    m_cmd = re.match(r"^/(unv|v)(?:@irisl_bot)?(?:\s|$)", low)
+    if not m_cmd:
         return None
+    is_unv = (m_cmd.group(1) == "unv")
 
-    rest = re.sub(r"^/v(?:@irisl_bot)?\s*", "", text, flags=re.IGNORECASE).strip()
+    rest = re.sub(r"^/(?:unv|v)(?:@irisl_bot)?\s*", "", text, flags=re.IGNORECASE).strip()
     m_num = re.search(r"([+-]?\d+)", rest)
     if not m_num:
-        return "Формат: /v @username [репа | ириски | сообщения] 100 (или реплаем)"
-    amount = int(m_num.group(1))
+        cmd_name = "/unv" if is_unv else "/v"
+        return f"Формат: {cmd_name} @username [репа | ириски | сообщения] 100 (или реплаем)"
+    raw_amt = int(m_num.group(1))
+    amount = -abs(raw_amt) if is_unv else raw_amt
     rest_no_num = (rest[:m_num.start()] + " " + rest[m_num.end():]).strip()
 
     kind = None
@@ -140,7 +144,7 @@ def handle_v_command(chat_id, sender, text, low, reply_to):
             user_tokens.append(t)
 
     if not kind:
-        return "Укажи что выдать: репа, ириски или сообщения. Пример: /v @username сообщения 500"
+        return "Укажи что изменить: репа, ириски или сообщения. Пример: /unv @username ириски 100"
 
     db = db_sync.load_cache()
     target_chat = int(chat_id)
@@ -155,19 +159,20 @@ def handle_v_command(chat_id, sender, text, low, reply_to):
     if not target:
         return "Не нашёл участника. Ответь реплаем на его сообщение или укажи @username / имя."
 
-    sign = "+" if amount >= 0 else ""
+    action_word = "Списано" if amount < 0 else "Выдано"
+    sign = "+" if amount > 0 else ""
     if kind == "rep":
         target["rep"] = int(target.get("rep", 0)) + amount
         db_sync.save_member(target)
-        return f"✅ Выдано: {sign}{amount} репутации ❤️ участнику {target['first_name']} (теперь: {target['rep']} ❤️)"
+        return f"✅ {action_word}: {sign}{amount} репутации ❤️ у {target['first_name']} (теперь: {target['rep']} ❤️)"
     elif kind == "iris":
-        target["iris"] = int(target.get("iris", 0)) + amount
+        target["iris"] = max(0, int(target.get("iris", 0)) + amount)
         db_sync.save_member(target)
-        return f"✅ Выдано: {sign}{amount} ирисок 🍬 участнику {target['first_name']} (теперь: {target['iris']} 🍬)"
+        return f"✅ {action_word}: {sign}{amount} ирисок 🍬 у {target['first_name']} (теперь: {target['iris']} 🍬)"
     else:
         target["msgs_count"] = max(0, int(target.get("msgs_count", 0)) + amount)
         db_sync.save_member(target)
-        return f"✅ Выдано: {sign}{amount} сообщений 💬 участнику {target['first_name']} (теперь в топе: {target['msgs_count']} 💬)"
+        return f"✅ {action_word}: {sign}{amount} сообщений 💬 у {target['first_name']} (теперь в топе: {target['msgs_count']} 💬)"
 
 def run():
     try:
