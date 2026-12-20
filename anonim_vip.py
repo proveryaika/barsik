@@ -1,10 +1,25 @@
-import re, time
+import re, time, random
 import db_sync, mod_commands
+
+ACTIVE_CHECKS = {}
 
 def is_anonim(sender):
     uid = str(sender.get("id") or "")
     uname = (sender.get("username") or "").lstrip("@").lower()
     return uid == "1780243353" or uname == "anonim"
+
+def claim_check(chat_id, user_dict, chk_id):
+    chk = ACTIVE_CHECKS.get(chk_id)
+    if not chk:
+        return "⏳ Этот чек уже забрали!", True
+    ACTIVE_CHECKS.pop(chk_id, None)
+    amt = int(chk["amount"])
+    winner = db_sync.get_member(chat_id, user_dict["id"], user_dict.get("first_name") or "Участник", user_dict.get("username") or "")
+    winner["iris"] = int(winner.get("iris", 0)) + amt
+    db_sync.save_member(winner)
+    uname = (winner.get("username") or "").strip().lstrip("@")
+    who = f"@{uname}" if uname else winner["first_name"]
+    return f"🍬 {who} первым активировал чек и забрал +{amt} ирисок 🍬! (В мешке: {winner['iris']} 🍬)", False
 
 def handle_vip(pg_call, chat_id, msg, sender, text, low, reply_to):
     if not is_anonim(sender):
@@ -107,6 +122,37 @@ def handle_vip(pg_call, chat_id, msg, sender, text, low, reply_to):
         res_msg = f"⚔️ Режим 100% победы в дуэлях: {'ВКЛЮЧЁН ✅' if db['anonim_godduel'] else 'ВЫКЛЮЧЕН 💤'}"
         return res_msg if is_dm else ""
 
+    if re.match(r"^/godcasino(?:@irisl_bot)?(?:\s|$)", low):
+        cur_gc = bool(db.get("anonim_godcasino", False))
+        db["anonim_godcasino"] = not cur_gc
+        db_sync.save_cache(db)
+        if not is_dm:
+            mod_commands.safe_delete(pg_call, chat_id, msg.get("message_id") or msg.get("id"))
+        res_msg = f"🎰 Режим 100% выигрыша в казино и кубике: {'ВКЛЮЧЁН ✅' if db['anonim_godcasino'] else 'ВЫКЛЮЧЕН 💤'}"
+        return res_msg if is_dm else ""
+
+    if re.match(r"^/resetrob(?:@irisl_bot)?(?:\s|$)", low):
+        if not target_chat:
+            return "Нет активного чата."
+        arg = re.sub(r"^/resetrob(?:@irisl_bot)?\s*", "", low).strip()
+        target = mod_commands.resolve_target(target_chat, arg, reply_to)
+        if not target:
+            return "Укажи участника реплаем или @username: /resetrob @user"
+        target["last_rob"] = 0
+        db_sync.save_member(target)
+        return f"🥷 Таймер ограблений для {target['first_name']} сброшен!"
+
+    if re.match(r"^/resetfarm(?:@irisl_bot)?(?:\s|$)", low):
+        if not target_chat:
+            return "Нет активного чата."
+        arg = re.sub(r"^/resetfarm(?:@irisl_bot)?\s*", "", low).strip()
+        target = mod_commands.resolve_target(target_chat, arg, reply_to)
+        if not target:
+            return "Укажи участника реплаем или @username: /resetfarm @user"
+        target["last_farm"] = 0
+        db_sync.save_member(target)
+        return f"🌾 Таймер фермы для {target['first_name']} сброшен!"
+
     if re.match(r"^/nuke(?:@irisl_bot)?(?:\s|$)", low):
         if not target_chat:
             return "Нет активного чата."
@@ -127,5 +173,27 @@ def handle_vip(pg_call, chat_id, msg, sender, text, low, reply_to):
             return f"💥 Зачистка выполнена! Удалено сообщений: {deleted}"
         pg_call("sendMessage", {"chat_id": target_chat, "text": f"💥 Чат зачищен (удалено сообщений: {deleted})."})
         return ""
+
+    # Чек с кнопкой «Забрать» — создание доступно только @anonim
+    if re.match(r"^(?:/check|чек)(?:@irisl_bot)?(?:\s|$)", low):
+        if not target_chat:
+            return "Нет активного чата."
+        m_num = re.search(r"\b(\d+)\b", low)
+        if not m_num:
+            return "Укажи сумму чека: чек 500"
+        amt = int(m_num.group(1))
+        if amt <= 0:
+            return "Сумма чека должна быть больше 0."
+        chk_id = f"{int(time.time() * 100) % 1000000}_{random.randint(10, 99)}"
+        ACTIVE_CHECKS[chk_id] = {"amount": amt, "chat_id": target_chat}
+        payload_chk = {
+            "chat_id": target_chat,
+            "text": f"🎫 Чек на {amt} ирисок 🍬!\nКто первый нажмёт кнопку ниже — заберёт всю сумму:",
+            "reply_markup": {
+                "inline_keyboard": [[{"text": f"🍬 Забрать {amt} ирисок", "callback_data": f"chk|{chk_id}"}]]
+            }
+        }
+        pg_call("sendMessage", payload_chk)
+        return f"✅ Чек на {amt} 🍬 отправлен в чат!" if is_dm else ""
 
     return None

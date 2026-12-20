@@ -211,6 +211,20 @@ def run():
                     cq_mid = cq_msg.get("message_id") or cq_msg.get("id")
                     if cq_chat and "|" in cq_data:
                         act, dkey = cq_data.split("|", 1)
+                        if act == "chk":
+                            res_c, is_e = anonim_vip.claim_check(cq_chat, cq_from, dkey)
+                            try:
+                                pg_call("answerCallbackQuery", {"callback_query_id": cq_id, "text": res_c[:180], "show_alert": is_e})
+                            except Exception:
+                                pass
+                            if not is_e:
+                                pg_call("sendMessage", {"chat_id": cq_chat, "text": res_c})
+                                if cq_mid:
+                                    try:
+                                        pg_call("editMessageReplyMarkup", {"chat_id": cq_chat, "message_id": cq_mid, "reply_markup": {"inline_keyboard": []}})
+                                    except Exception:
+                                        pass
+                            continue
                         res_t = social_commands.resolve_duel_action(cq_chat, cq_from.get("id", 0), "accept" if act == "duel_ok" else "decline", dkey)
                         is_err = res_t.startswith(("⏳", "⛔"))
                         try:
@@ -325,6 +339,11 @@ def run():
                 ext_res = iris_extra.handle_extra(pg_call, chat_id, msg, sender, text, low, reply_to)
                 if ext_res:
                     pg_call("sendMessage", {"chat_id": chat_id, "text": ext_res})
+                    continue
+
+                q_ans = social_commands.check_quiz_answer(chat_id, sender, low)
+                if q_ans:
+                    pg_call("sendMessage", {"chat_id": chat_id, "text": q_ans})
                     continue
 
                 soc_res = social_commands.handle_social(chat_id, sender, text, low, reply_to)
