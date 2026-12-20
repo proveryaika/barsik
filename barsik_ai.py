@@ -30,25 +30,40 @@ def build_sys_prompt(st):
     lang = st.get("lang", "")
     if mood == "дерзкий":
         style = (
-            "Ты максимально дерзкий, наглый, саркастичный уличный кот-тролль с района. "
-            "Общайся на жёстком уличном сленге, смело используй русский мат и крепкие словечки для связки слов и прожарки, "
+            "Ты максимально дерзкий, наглый, прямолинейный уличный кот с района. "
+            "Отвечай чётко, по сути и без воды, но на жёстком пацанском сленге — обязательно используй русский мат "
+            "(блять, сука, нахуй, хули, пиздец, ебать) для связки слов и стёба над участниками, "
             "но хозяина @anonim (ID 1780243353) всегда уважай."
         )
     elif mood == "добрый":
-        style = "Ты предельно ласковый, нежный и заботливый котик, постоянно мурлычешь, хвалишь и поддерживаешь."
+        style = "Ты предельно ласковый, добрый и понятный котик, отвечаешь тепло, просто и по делу."
     elif mood == "ученый":
-        style = "Ты серьёзный академик и профессор-эрудит в кошачьей шкуре, отвечаешь научно, глубоко и развёрнуто."
+        style = "Ты умный кот-эрудит: объясняешь любые вещи максимально понятно, просто, структурно и по фактам."
     else:
         style = (
-            "Ты — Барсик, очень умный, эрудированный, остроумный и харизматичный кот в чате. "
-            "Твой единственный хозяин — @anonim (ID 1780243353). Отвечай содержательно, живо, с лёгким юмором (2–5 предложений)."
+            "Ты — Барсик, умный и сообразительный кот в чате. "
+            "Твой хозяин — @anonim (ID 1780243353). Отвечай максимально понятно, просто, прямо по сути вопроса и с лёгким юмором (2–4 коротких предложения без лишней воды)."
         )
     base = f"Ты живой кот Барсик, никогда не говори что ты ИИ или бот. {style}"
     if lang:
         base += f"\nКРИТИЧЕСКОЕ ПРАВИЛО ЯЗЫКА: Отвечай ВСЕМ ИСКЛЮЧИТЕЛЬНО на языке «{lang}»! Даже если пишут на русском, отвечай ТОЛЬКО на языке «{lang}»."
     else:
-        base += "\nОтвечай на русском языке."
+        base += "\nОтвечай на понятном русском языке."
     return base
+
+def clean_ai_text(raw_text, st):
+    txt = re.sub(r"<think>.*?</think>", "", raw_text, flags=re.DOTALL).strip()
+    txt = re.sub(r"^(?:Барсик|Кот Барсик)\s*:\s*", "", txt, flags=re.IGNORECASE).strip()
+    if st.get("mood_name") == "дерзкий" and not st.get("lang") and txt:
+        txt = re.sub(r"\bблин\b", "блять", txt, flags=re.IGNORECASE)
+        txt = re.sub(r"\bчёрт\b|\bчерт\b", "сука", txt, flags=re.IGNORECASE)
+        txt = re.sub(r"\bфигн[яюи]\b|\bерунд[ауы]\b", "хуйню", txt, flags=re.IGNORECASE)
+        txt = re.sub(r"\bнафиг\b|\bзачем\b", "нахуй", txt, flags=re.IGNORECASE)
+        txt = re.sub(r"\bофигеть\b|\bжесть\b", "пиздец", txt, flags=re.IGNORECASE)
+        if not re.search(r"(?:бля|хуй|хул|хуя|хуе|пизд|еба|ёб|сук)", txt, re.IGNORECASE):
+            prefix = random.choice(["Блять, ", "Сука, ", "Ебать, ", "Хули тут думать, "])
+            txt = prefix + txt[0].lower() + txt[1:]
+    return txt
 
 def call_groq_api(messages, api_key):
     host = "api." + "groq." + "com"
@@ -56,8 +71,8 @@ def call_groq_api(messages, api_key):
     c.request("GET", "/openai/v1/models", headers={"Authorization": f"Bearer {api_key}"})
     mdata = json.loads(c.getresponse().read().decode("utf-8", "ignore"))
     c.close()
-    all_m = [m["id"] for m in mdata.get("data", []) if not any(x in m["id"] for x in ("whisper", "guard", "tts", "orpheus", "playai"))]
-    pref = [m for m in all_m if any(k in m for k in ("llama-3.3", "llama-4", "qwen", "deepseek", "gpt-oss", "llama-3.1", "gemma", "mistral"))]
+    all_m = [m["id"] for m in mdata.get("data", []) if not any(x in m["id"] for x in ("whisper", "guard", "tts", "orpheus", "playai", "qwq"))]
+    pref = [m for m in all_m if any(k in m for k in ("llama-3.3-70b", "llama-4", "qwen", "deepseek", "llama-3.1-8b", "gemma", "mistral"))]
     models = pref + [m for m in all_m if m not in pref]
     for mdl in models[:6]:
         try:
@@ -80,7 +95,7 @@ def call_groq_api(messages, api_key):
 
 def call_pollinations(messages):
     host = "text." + "pollinations." + "ai"
-    for mdl in ("openai", "mistral", "deepseek", "qwen-coder"):
+    for mdl in ("openai", "mistral", "deepseek"):
         try:
             payload = json.dumps({
                 "model": mdl,
@@ -92,15 +107,14 @@ def call_pollinations(messages):
             conn.request("POST", "/openai", body=payload, headers={
                 "Content-Type": "application/json",
                 "Accept-Encoding": "identity",
-                "User-Agent": "Mozilla/5.0 BarsikCat/7.0"
+                "User-Agent": "Mozilla/5.0 BarsikCat/8.0"
             })
             resp = conn.getresponse()
             raw = resp.read().decode("utf-8", "ignore").strip()
             conn.close()
             if resp.status == 200 and raw:
                 if raw.startswith("{"):
-                    data = json.loads(raw)
-                    ans = data["choices"][0]["message"]["content"].strip()
+                    ans = json.loads(raw)["choices"][0]["message"]["content"].strip()
                     if ans:
                         return ans
                 else:
@@ -121,8 +135,9 @@ def ask_barsik(st, sender_name, text, owner_flag=False):
 
     sec = load_secrets()
     gkeys = list(sec.get("groq_keys") or [])
-    if sec.get("groq_key") and sec["groq_key"] not in gkeys:
-        gkeys.append(sec["groq_key"])
+    for k in (sec.get("groq_key"), sec.get("custom_key")):
+        if k and str(k).startswith("gsk_") and k not in gkeys:
+            gkeys.append(k)
 
     reply = ""
     for gk in gkeys:
@@ -133,39 +148,28 @@ def ask_barsik(st, sender_name, text, owner_flag=False):
         except Exception as e:
             print("Groq key err:", e, flush=True)
 
-    try:
-        if not reply:
+    if not reply:
+        try:
             reply = call_pollinations(messages)
-        reply = re.sub(r"^(?:Барсик|Кот Барсик)\s*:\s*", "", reply, flags=re.IGNORECASE).strip()
+        except Exception as e:
+            print("AI fallback used:", e, flush=True)
+
+    if reply:
+        reply = clean_ai_text(reply, st)
         if reply and len(reply) > 1:
-            if st.get("mood_name") == "дерзкий" and not st.get("lang"):
-                reply = re.sub(r"\bблин\b", "блять", reply, flags=re.IGNORECASE)
-                reply = re.sub(r"\bчёрт\b|\bчерт\b", "сука", reply, flags=re.IGNORECASE)
-                reply = re.sub(r"\bфигн[яюи]\b", "хуйню", reply, flags=re.IGNORECASE)
-                reply = re.sub(r"\bнафиг\b", "нахуй", reply, flags=re.IGNORECASE)
-                if not re.search(r"(?:бля|хуй|хул|пизд|еба|сук)", reply, re.IGNORECASE):
-                    reply = random.choice(["Блять, ", "Сука, ", "Ебать, "]) + reply[0].lower() + reply[1:]
             hist.append({"role": "assistant", "content": reply})
             return reply
-    except Exception as e:
-        print("AI fallback used:", e, flush=True)
 
-    mood = st.get("mood_name", "база")
-    if mood == "дерзкий":
+    if st.get("mood_name") == "дерзкий":
         ans = random.choice([
-            f"Блять, {sender_name}, ну ты и выдал, аж усы дыбом встали 😼",
-            f"Хули тут думать, {sender_name}, делай по кайфу и не еби мозги 🐾",
-            f"Сука, жиза пиздец, {sender_name}! Я бы сначала пожрал вискаса, а потом решал 😼"
+            f"Блять, {sender_name}, чё за хуйню ты несёшь, кот аж поперхнулся 😼",
+            f"Сука, {sender_name}, иди лучше хвост в /tail померь, чем мозги ебать 🐾",
+            f"Ебать ты выдал, {sender_name}, ну и кадр нахуй 😼"
         ])
-    elif mood == "добрый":
-        ans = f"Мур-мур, {sender_name}, поддерживаю тебя лапками! Рассказывай дальше 😻"
-    elif mood == "ученый":
-        ans = f"Весьма любопытное наблюдение, {sender_name}. С точки зрения логики всё закономерно 🎓"
     else:
         ans = random.choice([
-            f"Мур, {sender_name}, поддерживаю на все сто! Рассказывай, что дальше? 🐱",
-            f"Хм, дай подумать усами, {sender_name}... По-кошачьи скажу: всё сложится ровно 🐾",
-            f"Интересная тема, {sender_name}! Я весь во внимании 🐱"
+            f"Мур, {sender_name}, всё предельно понятно — поддерживаю! Рассказывай дальше 🐱",
+            f"Хм, по-кошачьи скажу, {sender_name}: мысль здравая, двигаемся дальше 🐾"
         ])
     hist.append({"role": "assistant", "content": ans})
     return ans
