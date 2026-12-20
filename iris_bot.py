@@ -59,6 +59,24 @@ HELP_TEXT = (
     "• `+антиспам` / `-антиспам` / `закрыть чат` / `открыть чат` / `приветствие [текст]` / `установить правила [текст]`"
 )
 
+MSG_AUTHORS = {}
+
+def extract_reply_to(chat_id, msg):
+    rt = msg.get("reply_to_message")
+    if isinstance(rt, dict) and rt:
+        if not (rt.get("from") or {}).get("id") and rt.get("message_id"):
+            cached = MSG_AUTHORS.get(f"{chat_id}:{rt['message_id']}")
+            if cached:
+                rt = dict(rt)
+                rt["from"] = cached
+        return rt
+    rid = msg.get("reply_to_msg_id") or (msg.get("reply_to") or {}).get("reply_to_msg_id")
+    if rid:
+        cached = MSG_AUTHORS.get(f"{chat_id}:{rid}")
+        if cached:
+            return {"message_id": rid, "from": cached}
+    return {}
+
 def run():
     try:
         pg_call("deleteWebhook", {"drop_pending_updates": False})
@@ -101,7 +119,11 @@ def run():
 
                 low = text.lower()
                 print("IRIS_IN:", chat_id, sender.get("username"), repr(text), flush=True)
-                reply_to = msg.get("reply_to_message") or {}
+                if msg.get("message_id") and sender.get("id"):
+                    MSG_AUTHORS[f"{chat_id}:{msg['message_id']}"] = sender
+                    if len(MSG_AUTHORS) > 2000:
+                        MSG_AUTHORS.pop(next(iter(MSG_AUTHORS)))
+                reply_to = extract_reply_to(chat_id, msg)
 
                 if db_sync.is_creator(sender.get("id"), sender.get("username") or "") and low.startswith("/setdbkey "):
                     k = text.split(None, 1)[1].strip()
