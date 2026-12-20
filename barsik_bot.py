@@ -35,6 +35,15 @@ def pg_call(method, data=None):
             if attempt == 1:
                 raise
 
+def send_reply(chat_id, text, msg_id=None):
+    payload = {"chat_id": chat_id, "text": text}
+    if msg_id:
+        payload["reply_to_message_id"] = msg_id
+    res = pg_call("sendMessage", payload)
+    if not res.get("ok") and msg_id:
+        res = pg_call("sendMessage", {"chat_id": chat_id, "text": text})
+    return res
+
 def pg_send_file(method, chat_id, field_name, file_path, filename, mime_type):
     boundary = "----BarsikBoundary" + uuid.uuid4().hex
     with open(file_path, "rb") as f:
@@ -427,7 +436,7 @@ def run():
 
                 gr = cat_games.handle_game_command(text, low, sender, reply_to)
                 if gr:
-                    pg_call("sendMessage", {"chat_id": chat_id, "text": gr})
+                    send_reply(chat_id, gr, msg.get("message_id") if chat.get("type") != "private" else None)
                     continue
 
                 smap = st.setdefault("user_stats", {})
@@ -529,7 +538,7 @@ def run():
                     except Exception:
                         pass
                     ans = barsik_ai.ask_barsik(st, sender_name, text, owner_flag)
-                    res_s = pg_call("sendMessage", {"chat_id": chat_id, "text": ans})
+                    res_s = send_reply(chat_id, ans, msg.get("message_id") if chat.get("type") != "private" else None)
                     print("SENT_RES:", chat_id, res_s, flush=True)
                     continue
 
