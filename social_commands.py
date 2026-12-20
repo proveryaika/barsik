@@ -321,6 +321,45 @@ def handle_social(chat_id, sender, text, low, reply_to):
             }
         }
 
+    if low in ("ограбить", "/rob") or low.startswith(("ограбить ", "/rob ")):
+        last_rob = float(me.get("last_rob", 0))
+        wait_sec = int(36000 - (now - last_rob))
+        if wait_sec > 0:
+            hrs = wait_sec // 3600
+            mins = (wait_sec % 3600) // 60
+            return f"⏳ {mention_user(me)}, залечь на дно после прошлого дела нужно ещё {hrs} ч. {mins} мин."
+        arg = re.sub(r"^(?:ограбить|/rob)\s*", "", low).strip()
+        target = mod_commands.resolve_target(chat_id, arg, reply_to)
+        if not target or str(target["user_id"]) == str(uid):
+            return "Ответь словом ограбить на сообщение жертвы или укажи @username: ограбить @user 🥷"
+        if target.get("shield"):
+            return f"🛡 У {mention_user(target)} стоит щит создателя — ограбить невозможно!"
+        t_iris = int(target.get("iris", 0))
+        if t_iris < 20:
+            return f"🍬 У {mention_user(target)} почти пустой мешок ({t_iris} 🍬) — брать нечего."
+        me["last_rob"] = now
+        if random.random() < 0.40:
+            pct = random.uniform(0.10, 0.25)
+            stolen = max(5, min(150, int(t_iris * pct)))
+            target["iris"] = t_iris - stolen
+            me["iris"] = int(me.get("iris", 0)) + stolen
+            db_sync.save_member(target)
+            db_sync.save_member(me)
+            return (
+                f"🥷 Ограбление прошло успешно! {mention_user(me)} обчистил мешок {mention_user(target)} "
+                f"и унёс +{stolen} ирисок 🍬! (Теперь в мешке: {me['iris']} 🍬)"
+            )
+        else:
+            fine = min(int(me.get("iris", 0)), random.randint(15, 35))
+            me["iris"] = int(me.get("iris", 0)) - fine
+            target["iris"] = t_iris + fine
+            db_sync.save_member(me)
+            db_sync.save_member(target)
+            return (
+                f"🚨 Провал! {mention_user(me)} спалился при попытке ограбить {mention_user(target)} "
+                f"и выплатил штраф -{fine} ирисок 🍬 в пользу жертвы!"
+            )
+
     if low.startswith(("казино", "рулетка", "/casino")):
         m_bet = re.search(r"\b(\d+)\b", low)
         bet = int(m_bet.group(1)) if m_bet else 10
