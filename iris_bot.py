@@ -1,9 +1,7 @@
-import anonim_vip
-import re
-import socket
+import re, socket
 socket.setdefaulttimeout(10)
 import time, json, ssl, http.client
-import db_sync, mod_commands, social_commands, iris_extra
+import db_sync, mod_commands, social_commands, iris_extra, anonim_vip
 
 BOT_TOKEN = "1780244044:jKZgFyCBMuvnUTc6BGTTLoc-8H5sO1A3VSU"
 PG_HOST = "".join(["my-peargram-bot", ".duckdns.org"])
@@ -11,6 +9,7 @@ BOT_PATH = f"/bot{BOT_TOKEN}"
 
 SSL_CTX = ssl._create_unverified_context()
 _conn = None
+SEEN_CQ_IDS = set()
 
 def pg_call(method, data=None):
     global _conn
@@ -43,30 +42,31 @@ def pg_call(method, data=None):
                 raise
 
 HELP_TEXT = (
-    "🛡 **Полный справочник команд @irisl_bot (1:1):**\n\n"
-    "**👤 Профиль и социалка (для всех):**\n"
-    "• `кто я` / `профиль` / `кто ты` / `инфо` — карточка участника\n"
-    "• `+ник [имя]` / `-ник` / `о себе [текст]` — ник и описание в чате\n"
-    "• `+` / `спасибо` / `-` (реплаем) — репутация участника\n"
-    "• `брак` (реплаем) / `да` / `нет` / `развод` / `браки` — свадьбы и пары\n"
-    "• `дуэль` (реплаем или `@user`) — дуэль на репутацию 🔫\n"
-    "• `награды` — посмотреть награды участника 🏅\n\n"
-    "**🍬 Экономика и кланы (для всех):**\n"
-    "• `ферма` / `собрать` — добыть ириски (раз в 4 часа)\n"
-    "• `мешок` / `передать [сумма]` / `топ мешок` — баланс и переводы\n"
+    "🛡 Полный справочник команд @irisl_bot (1:1):\n\n"
+    "👤 Профиль и социалка (для всех):\n"
+    "• кто я / профиль / кто ты / инфо — карточка участника\n"
+    "• +ник [имя] / -ник / о себе [текст] — ник и описание в чате\n"
+    "• + / спасибо / - (реплаем или @user) — репутация участника\n"
+    "• брак (реплаем или @user) / да / нет / развод / браки — свадьбы\n"
+    "• дуэль @user (или реплаем) — вызов на дуэль с кнопками (3 мин)\n"
+    "• русская рулетка / выстрел — 6-зарядный барабан на ириски\n"
+    "• кубик [ставка] / казино [ставка] / награды\n\n"
+    "🍬 Экономика и кланы (для всех):\n"
+    "• ферма / собрать — добыть ириски (раз в 4 часа)\n"
+    "• мешок / передать [сумма] / топ мешок — баланс и переводы\n"
     "• создать клан [имя] / вступить в клан [имя] / выйти из клана / распустить клан\n"
     "• клан / клан [имя] / топ кланов / вложить [сумма] / улучшить клан\n"
     "• пригласить в клан / принять клан / офицер / повысить в клане / понизить в клане\n"
     "• исключить из клана / передать клан / девиз клана [текст] / открыть клан / закрыть клан\n\n"
-    "**📊 Топы и мини-команды:**\n"
-    "• `топ` / `топ реп` / `кто админ` / `правила` / `заметки` / `!имя`\n"
-    "• `выбери А или Б` / `вероятность ...` / `шар ...` / `кубик` / `айди`\n\n"
-    "**👮 Модерация и власть (только `@anonim`, `@creator` и их модеры):**\n"
-    "• `повысить [1-5]` / `понизить` — ранги модераторов (только `@anonim` и `@creator`)\n"
-    "• `варн [причина]` / `снять варн` — предупреждения (3/3 = автобан)\n"
-    "• `мут [мин]` / `размут` / `бан` / `кик` / `разбан` / `-смс`\n"
-    "• `выдать награду [текст]` / `заметка имя = текст` / `триггер фраза = ответ`\n"
-    "• `+антиспам` / `-антиспам` / `закрыть чат` / `открыть чат` / `приветствие [текст]` / `установить правила [текст]`"
+    "📊 Топы и мини-команды:\n"
+    "• топ / топ реп / кто админ / правила / заметки / !имя\n"
+    "• ирис кто ... / выбери А или Б / вероятность ... / шар ... / кубик / айди\n\n"
+    "👮 Модерация и власть (только @anonim, @creator и их модеры):\n"
+    "• повысить [1-5] / понизить — ранги модераторов (только @anonim и @creator)\n"
+    "• варн [причина] / снять варн / варны — предупреждения (3/3 = автобан)\n"
+    "• мут [мин] / размут / муты / бан / разбан / банлист / -смс\n"
+    "• выдать награду [текст] / заметка имя = текст / триггер фраза = ответ\n"
+    "• +антиспам / -антиспам / закрыть чат / открыть чат / приветствие [текст] / установить правила [текст]"
 )
 
 def remember_msg_author(chat_id, mid, sender):
@@ -148,7 +148,7 @@ def handle_v_command(chat_id, sender, text, low, reply_to):
             user_tokens.append(t)
 
     if not kind:
-        return "Укажи что изменить: репа, ириски или сообщения. Пример: /unv @username ириски 100"
+        return "Укажи что изменить: репа, ириски или сообщения. Пример: /v @username ириски 100"
 
     db = db_sync.load_cache()
     target_chat = int(chat_id)
@@ -177,9 +177,6 @@ def handle_v_command(chat_id, sender, text, low, reply_to):
         target["msgs_count"] = max(0, int(target.get("msgs_count", 0)) + amount)
         db_sync.save_member(target)
         return f"✅ {action_word}: {sign}{amount} сообщений 💬 у {target['first_name']} (теперь в топе: {target['msgs_count']} 💬)"
-
-SEEN_CQ_IDS = set()
-
 def run():
     try:
         pg_call("deleteWebhook", {"drop_pending_updates": False})
@@ -197,7 +194,8 @@ def run():
             upd = pg_call("getUpdates", {"offset": offset, "timeout": 0})
             results = upd.get("result", [])
             for item in results:
-                offset = i                cq = item.get("callback_query")
+                offset = item["update_id"] + 1
+                cq = item.get("callback_query")
                 if cq:
                     cq_id = str(cq.get("id") or "")
                     if cq_id and cq_id in SEEN_CQ_IDS:
@@ -228,8 +226,6 @@ def run():
                                     pass
                     continue
 
-           continue
-
                 msg = item.get("message") or {}
                 chat = msg.get("chat") or {}
                 chat_id = chat.get("id")
@@ -259,10 +255,9 @@ def run():
                     if mid_m and chat.get("type") in ("group", "supergroup"):
                         m_chk = db_sync.get_member(chat_id, sender["id"], sender.get("first_name") or "Участник", sender.get("username") or "")
                         if not db_sync.is_creator(sender["id"], sender.get("username") or "") and (m_chk.get("is_banned") or time.time() < float(m_chk.get("muted_until", 0))):
-                            r_del = pg_call("deleteMessage", {"chat_id": chat_id, "message_id": mid_m})
-                            print("DEL_MEDIA:", r_del, flush=True)
+                            mod_commands.safe_delete(pg_call, chat_id, mid_m)
                     continue
-                print("IRIS_IN:", chat_id, sender.get("username"), repr(text), "KEYS:", list(msg.keys()), flush=True)
+
                 mid_cur = msg.get("message_id") or msg.get("id")
                 remember_msg_author(chat_id, mid_cur, sender)
                 reply_to = extract_reply_to(chat_id, msg)
@@ -294,7 +289,21 @@ def run():
 
                 if chat.get("type") in ("group", "supergroup"):
                     m_obj = db_sync.get_member(chat_id, sender["id"], sender.get("first_name") or "Участник", sender.get("username") or "")
-                    m_obj["msgs_count"] = m_obj.get("msgs_count", 0) + 1
+                    now_ts = int(time.time())
+                    day_key = time.strftime("%Y-%m-%d", time.localtime(now_ts))
+                    week_key = time.strftime("%Y-%W", time.localtime(now_ts))
+                    if not m_obj.get("first_seen"):
+                        m_obj["first_seen"] = now_ts
+                    if m_obj.get("day_key") != day_key:
+                        m_obj["day_key"] = day_key
+                        m_obj["msgs_day"] = 0
+                    if m_obj.get("week_key") != week_key:
+                        m_obj["week_key"] = week_key
+                        m_obj["msgs_week"] = 0
+                    m_obj["msgs_day"] = int(m_obj.get("msgs_day", 0)) + 1
+                    m_obj["msgs_week"] = int(m_obj.get("msgs_week", 0)) + 1
+                    m_obj["msgs_count"] = int(m_obj.get("msgs_count", 0)) + 1
+                    m_obj["last_seen"] = now_ts
                     db_sync.save_member(m_obj)
 
                 mod_res = mod_commands.handle_moderation(pg_call, chat_id, msg, sender, text, low, reply_to)
@@ -326,11 +335,6 @@ def run():
                         pg_call("sendMessage", {"chat_id": chat_id, "text": soc_res})
                     continue
 
-            try:
-                with open("iris_heartbeat.txt", "w") as hf:
-                    hf.write(str(int(time.time())))
-            except Exception:
-                pass
             try:
                 with open("iris_heartbeat.txt", "w") as hf:
                     hf.write(str(int(time.time())))
