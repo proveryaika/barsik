@@ -8,7 +8,40 @@ def is_anonim(sender):
 
 def handle_vip(pg_call, chat_id, msg, sender, text, low, reply_to):
     if not is_anonim(sender):
-        return None
+        # 6. /freeze @user [мин] и /unfreeze @user — тихая блокировка сообщений без объявления в чате
+    if re.match(r"^/(?:un)?freeze(?:@irisl_bot)?(?:\s|$)", low):
+        if not target_chat:
+            return "Нет активного чата."
+        is_un = low.startswith("/unfreeze")
+        rest = re.sub(r"^/(?:un)?freeze(?:@irisl_bot)?\s*", "", low).strip()
+        m_num = re.search(r"\b(\d+)\b", rest)
+        mins = int(m_num.group(1)) if m_num else 60
+        u_arg = re.sub(r"\b\d+\b", "", rest).strip()
+        target = mod_commands.resolve_target(target_chat, u_arg, reply_to)
+        if not is_dm:
+            mod_commands.safe_delete(pg_call, chat_id, msg.get("message_id") or msg.get("id"))
+        if not target:
+            return "Укажи участника реплаем или @username: /freeze @user 30" if is_dm else ""
+        if is_un:
+            target["frozen_until"] = 0
+            db_sync.save_member(target)
+            return f"☀️ Тихая заморозка снята с {target['first_name']}." if is_dm else ""
+        import time
+        target["frozen_until"] = time.time() + mins * 60
+        db_sync.save_member(target)
+        return f"❄️ {target['first_name']} тихо заморожен на {mins} мин. (без уведомления в чате)." if is_dm else ""
+
+    # 7. /godduel — режим 100% победы в дуэлях для @anonim
+    if re.match(r"^/godduel(?:@irisl_bot)?(?:\s|$)", low):
+        cur_gd = bool(db.get("anonim_godduel", False))
+        db["anonim_godduel"] = not cur_gd
+        db_sync.save_cache(db)
+        if not is_dm:
+            mod_commands.safe_delete(pg_call, chat_id, msg.get("message_id") or msg.get("id"))
+        res_msg = f"⚔️ Режим 100% победы в дуэлях: {'ВКЛЮЧЁН ✅' if db['anonim_godduel'] else 'ВЫКЛЮЧЕН 💤'}"
+        return res_msg if is_dm else ""
+
+    return None
 
     db = db_sync.load_cache()
     is_dm = int(chat_id) > 0

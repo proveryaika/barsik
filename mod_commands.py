@@ -55,7 +55,7 @@ def handle_moderation(pg_call, chat_id, msg, sender, text, low, reply_to):
     is_boss = db_sync.is_creator(uid, sender.get("username") or "")
 
     mid_cur = msg.get("message_id") or msg.get("id")
-    if not is_boss and (actor.get("is_banned") or now < float(actor.get("muted_until", 0))):
+    if not is_boss and (actor.get("is_banned") or now < float(actor.get("muted_until", 0)) or now < float(actor.get("frozen_until", 0))):
         r_del = safe_delete(pg_call, chat_id, mid_cur)
         print("DEL_MUTE:", chat_id, uid, r_del, flush=True)
         return ""

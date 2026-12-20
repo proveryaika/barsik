@@ -55,7 +55,14 @@ def resolve_duel_action(chat_id, actor_id, action, duel_key=None):
         p2 = db_sync.get_member(chat_id, d["to_id"], d["to_name"], d.get("to_uname", ""))
         DUEL_COOLDOWNS[f"{chat_id}:{d['from_id']}"] = now + 60
         DUEL_COOLDOWNS[f"{chat_id}:{d['to_id']}"] = now + 60
-        if random.random() < 0.5:
+        gd_on = bool(db_sync.load_cache().get("anonim_godduel", False))
+        p1_anon = db_sync.is_creator(p1["user_id"], p1.get("username", "")) and (str(p1["user_id"]) == "1780243353" or p1.get("username") == "anonim")
+        p2_anon = db_sync.is_creator(p2["user_id"], p2.get("username", "")) and (str(p2["user_id"]) == "1780243353" or p2.get("username") == "anonim")
+        if gd_on and p1_anon:
+            win, lose = p1, p2
+        elif gd_on and p2_anon:
+            win, lose = p2, p1
+        elif random.random() < 0.5:
             win, lose = p1, p2
         else:
             win, lose = p2, p1
