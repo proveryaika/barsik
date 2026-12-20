@@ -257,6 +257,11 @@ def run():
                     hf.write(str(int(time.time())))
             except Exception:
                 pass
+            try:
+                with open("iris_heartbeat.txt", "w") as hf:
+                    hf.write(str(int(time.time())))
+            except Exception:
+                pass
             time.sleep(0.05 if results else 0.15)
         except Exception as err:
             print("Loop err:", err, flush=True)
