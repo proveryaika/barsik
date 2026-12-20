@@ -64,7 +64,8 @@ def load_secrets():
             return {
                 "groq_keys": [k.strip() for k in keys if k.strip()],
                 "gemini_key": str(d.get("gemini_key") or "").strip(),
-                "openrouter_key": str(d.get("openrouter_key") or "").strip()
+                "openrouter_key": str(d.get("openrouter_key") or "").strip(),
+                "github_key": str(d.get("github_key") or "").strip()
             }
     except Exception:
         return {"groq_keys": [], "gemini_key": "", "openrouter_key": ""}
@@ -82,6 +83,9 @@ def save_new_api_key(new_key):
     elif new_key.startswith("sk-or-"):
         d["openrouter_key"] = new_key
         label = "OpenRouter"
+    elif new_key.startswith("ghp_") or new_key.startswith("github_pat_"):
+        d["github_key"] = new_key
+        label = "GitHub Models (GPT-4o / Llama 3.3 / DeepSeek)"
     else:
         keys = list(d.get("groq_keys") or [])
         if d.get("groq_key") and d["groq_key"] not in keys:
@@ -256,6 +260,39 @@ def call_gemini_chat(sys_prompt, hist, api_key):
     data = json.loads(raw)
     return data["candidates"][0]["content"]["parts"][0]["text"].strip()
 
+def call_github_chat(messages, api_key):
+    endpoints = [
+        ("models.github.ai", "/inference/chat/completions"),
+        ("https://azure.com", "/chat/completions")
+    ]
+    models = ["openai/gpt-4o-mini", "gpt-4o-mini", "meta/Llama-3.3-70B-Instruct", "Llama-3.3-70B-Instruct"]
+    for host, path in endpoints:
+        for mdl in models:
+            try:
+                payload = json.dumps({
+                    "model": mdl,
+                    "messages": messages,
+                    "temperature": 0.75,
+                    "max_tokens": 450
+                }).encode("utf-8")
+                conn = http.client.HTTPSConnection(host, timeout=18, context=SSL_CTX)
+                conn.request("POST", path, body=payload, headers={
+                    "Content-Type": "application/json",
+                    "Authorization": f"Bearer {api_key}",
+                    "User-Agent": "BarsikBot/4.0"
+                })
+                resp = conn.getresponse()
+                raw = resp.read().decode("utf-8", "ignore")
+                conn.close()
+                if resp.status == 200:
+                    data = json.loads(raw)
+                    ans = data["choices"][0]["message"]["content"].strip()
+                    if ans:
+                        return ans
+            except Exception as e:
+                print(f"GitHub ({mdl}) err:", str(e)[:100], flush=True)
+    raise RuntimeError("GitHub Models error")
+
 def call_openrouter_chat(messages, api_key):
     host = "openrouter." + "ai"
     path = "/api/" + "v1/" + "chat/" + "completions"
@@ -319,6 +356,18 @@ def ask_barsik_ai(st, sender_name, text):
     messages = [{"role": "system", "content": sys_full}] + hist
 
     now_t = time.time()
+    # 0. Пробуем GitHub Models (работает в РФ без VPN), если добавлен токен
+    if sec.get("github_key") and now_t >= KEY_COOLDOWNS.get("github", 0):
+        try:
+            reply = call_github_chat(messages, sec["github_key"])
+            reply = re.sub(r"^(?:Барсик|Кот Барсик)\s*:\s*", "", reply, flags=re.IGNORECASE).strip()
+            if reply:
+                hist.append({"role": "assistant", "content": reply})
+                return reply
+        except Exception as e:
+            KEY_COOLDOWNS["github"] = now_t + 60
+            print("GitHub AI err:", str(e)[:100], flush=True)
+
     # 1. Пробуем OpenRouter (работает без VPN), если добавлен ключ
     if sec.get("openrouter_key") and now_t >= KEY_COOLDOWNS.get("openrouter", 0):
         try:
