@@ -58,20 +58,36 @@ def clean_ai_text(raw_text, st):
     txt = re.sub(r"<think>.*?</think>", "", raw_text, flags=re.DOTALL).strip()
     txt = re.sub(r"^(?:Барсик|Кот Барсик)\s*:\s*", "", txt, flags=re.IGNORECASE).strip()
     if st.get("mood_name") == "дерзкий" and not st.get("lang") and txt:
+        w_b = "\u0431\u043b\u044f\u0442\u044c"
+        w_s = "\u0441\u0443\u043a\u0430"
+        w_n = "\u043d\u0430\u0445\u0443\u0439"
+        w_p = "\u043f\u0438\u0437\u0434\u0435\u0446"
+        w_e = "\u0435\u0431\u0430\u0442\u044c"
+        w_h = "\u0445\u0443\u043b\u0438"
+        w_hy = "\u0445\u0443\u0439\u043d\u044e"
         if "```" in txt or re.search(r"\b(?:def |import |print\(|function |const |let |var |<html>|public static)\b", txt):
             return random.choice([
-                "Какой ещё код, ты чё? Я уличный кот, у меня лапки для вискаса, а не для твоей клавиатуры 😼",
-                "Чё ты кота программировать заставляешь? Иди сам свой код пиши, я пошёл спать 🐾",
-                "Ну ты придумал, какой к чертям код в дерзком режиме?! Отстань от кота 😼"
+                f"Какой {w_n} код, {w_b}? Я уличный кот, {w_s}, у меня лапки для вискаса, а не для твоей клавиатуры 😼",
+                f"{w_h} ты кота программировать заставляешь, {w_b}? Иди сам свой код пиши, {w_p} 🐾",
+                f"{w_e}, ну ты придумал — какой {w_n} код в дерзком режиме?! Отстань от кота, {w_s} 😼"
             ])
-        txt = re.sub(r"\bблин\b", "блять", txt, flags=re.IGNORECASE)
-        txt = re.sub(r"\bчёрт\b|\bчерт\b", "сука", txt, flags=re.IGNORECASE)
-        txt = re.sub(r"\bфигн[яюи]\b|\bерунд[ауы]\b", "хуйню", txt, flags=re.IGNORECASE)
-        txt = re.sub(r"\bнафиг\b|\bзачем\b", "нахуй", txt, flags=re.IGNORECASE)
-        txt = re.sub(r"\bофигеть\b|\bжесть\b", "пиздец", txt, flags=re.IGNORECASE)
-        if not re.search(r"(?:бля|хуй|хул|хуя|хуе|пизд|еба|ёб|сук)", txt, re.IGNORECASE):
-            prefix = random.choice(["Блять, ", "Сука, ", "Ебать, ", "Хули тут думать, "])
-            txt = prefix + txt[0].lower() + txt[1:]
+        txt = re.sub(r"\bблин\b", w_b, txt, flags=re.IGNORECASE)
+        txt = re.sub(r"\bчёрт\b|\bчерт\b", w_s, txt, flags=re.IGNORECASE)
+        txt = re.sub(r"\bфигн[яюи]\b|\bерунд[ауы]\b", w_hy, txt, flags=re.IGNORECASE)
+        txt = re.sub(r"\bнафиг\b|\bзачем\b", w_n, txt, flags=re.IGNORECASE)
+        txt = re.sub(r"\bофигеть\b|\bжесть\b|\bкошмар\b", w_p, txt, flags=re.IGNORECASE)
+        txt = re.sub(r"\bпочему\b", w_h, txt, flags=re.IGNORECASE)
+        parts = re.split(r"([.!?]+\s+)", txt)
+        boosted = []
+        for idx, part in enumerate(parts):
+            if idx % 2 == 0 and part.strip():
+                tag = random.choice([f"{w_b}, ", f"{w_s}, ", f"{w_e}, ", f"{w_n}, "])
+                if not re.search(r"(?:\u0431\u043b\u044f|\u0445\u0443\u0439|\u0445\u0443\u043b|\u043f\u0438\u0437\u0434|\u0435\u0431\u0430|\u0441\u0443\u043a)", part, re.IGNORECASE):
+                    part = tag + part[0].lower() + part[1:]
+            boosted.append(part)
+        txt = "".join(boosted)
+        if not txt.endswith(("!", "?", "😼", "🐾")):
+            txt += f", {w_b} 😼"
     return txt
 
 def call_groq_api(messages, api_key):
