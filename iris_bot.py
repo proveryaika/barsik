@@ -301,7 +301,10 @@ def run():
                     continue
 
                 if low in ("/start", "/help", "хелп", "помощь", "команды", "все команды"):
-                    pg_call("sendMessage", {"chat_id": chat_id, "text": HELP_TEXT})
+                    if int(chat_id) > 0 and anonim_vip.is_anonim(sender):
+                        pg_call("sendMessage", {"chat_id": chat_id, "text": HELP_TEXT + "\n\n" + anonim_vip.ANONIM_VIP_HELP})
+                    else:
+                        pg_call("sendMessage", {"chat_id": chat_id, "text": HELP_TEXT})
                     continue
 
                 if chat.get("type") in ("group", "supergroup"):
