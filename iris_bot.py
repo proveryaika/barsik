@@ -178,6 +178,8 @@ def handle_v_command(chat_id, sender, text, low, reply_to):
         db_sync.save_member(target)
         return f"✅ {action_word}: {sign}{amount} сообщений 💬 у {target['first_name']} (теперь в топе: {target['msgs_count']} 💬)"
 
+SEEN_CQ_IDS = set()
+
 def run():
     try:
         pg_call("deleteWebhook", {"drop_pending_updates": False})
@@ -195,24 +197,38 @@ def run():
             upd = pg_call("getUpdates", {"offset": offset, "timeout": 0})
             results = upd.get("result", [])
             for item in results:
-                offset = item["update_id"] + 1
-                cq = item.get("callback_query")
+                offset = i                cq = item.get("callback_query")
                 if cq:
-                    cq_id = cq.get("id")
+                    cq_id = str(cq.get("id") or "")
+                    if cq_id and cq_id in SEEN_CQ_IDS:
+                        continue
+                    if cq_id:
+                        SEEN_CQ_IDS.add(cq_id)
+                        if len(SEEN_CQ_IDS) > 500:
+                            SEEN_CQ_IDS.clear()
                     cq_data = str(cq.get("data") or "")
                     cq_from = cq.get("from") or {}
                     cq_msg = cq.get("message") or {}
                     cq_chat = (cq_msg.get("chat") or {}).get("id")
-                    try:
-                        pg_call("answerCallbackQuery", {"callback_query_id": cq_id})
-                    except Exception:
-                        pass
+                    cq_mid = cq_msg.get("message_id") or cq_msg.get("id")
                     if cq_chat and "|" in cq_data:
                         act, dkey = cq_data.split("|", 1)
                         res_t = social_commands.resolve_duel_action(cq_chat, cq_from.get("id", 0), "accept" if act == "duel_ok" else "decline", dkey)
-                        if res_t:
+                        is_err = res_t.startswith(("⏳", "⛔"))
+                        try:
+                            pg_call("answerCallbackQuery", {"callback_query_id": cq_id, "text": res_t[:180], "show_alert": is_err})
+                        except Exception:
+                            pass
+                        if res_t and not is_err:
                             pg_call("sendMessage", {"chat_id": cq_chat, "text": res_t})
+                            if cq_mid:
+                                try:
+                                    pg_call("editMessageReplyMarkup", {"chat_id": cq_chat, "message_id": cq_mid, "reply_markup": {"inline_keyboard": []}})
+                                except Exception:
+                                    pass
                     continue
+
+           continue
 
                 msg = item.get("message") or {}
                 chat = msg.get("chat") or {}
