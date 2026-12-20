@@ -261,11 +261,14 @@ def call_gemini_chat(sys_prompt, hist, api_key):
     return data["candidates"][0]["content"]["parts"][0]["text"].strip()
 
 def call_github_chat(messages, api_key):
+    h1 = "models." + "inference." + "ai." + "azure." + "com"
+    h2 = "models." + "github." + "ai"
     endpoints = [
-        ("models.github.ai", "/inference/chat/completions"),
-        ("https://azure.com", "/chat/completions")
+        (h1, "/chat/completions"),
+        (h2, "/inference/chat/completions")
     ]
-    models = ["openai/gpt-4o-mini", "gpt-4o-mini", "meta/Llama-3.3-70B-Instruct", "Llama-3.3-70B-Instruct"]
+    models = ["gpt-4o-mini", "openai/gpt-4o-mini", "Llama-3.3-70B-Instruct", "meta/Llama-3.3-70B-Instruct"]
+    last_err = ""
     for host, path in endpoints:
         for mdl in models:
             try:
@@ -278,20 +281,22 @@ def call_github_chat(messages, api_key):
                 conn = http.client.HTTPSConnection(host, timeout=18, context=SSL_CTX)
                 conn.request("POST", path, body=payload, headers={
                     "Content-Type": "application/json",
+                    "Accept": "application/json",
                     "Authorization": f"Bearer {api_key}",
                     "User-Agent": "BarsikBot/4.0"
                 })
                 resp = conn.getresponse()
                 raw = resp.read().decode("utf-8", "ignore")
                 conn.close()
-                if resp.status == 200:
+                if resp.status == 200 and raw.strip():
                     data = json.loads(raw)
                     ans = data["choices"][0]["message"]["content"].strip()
                     if ans:
                         return ans
+                last_err = f"{host} {mdl} -> HTTP {resp.status}: {raw[:140]}"
             except Exception as e:
-                print(f"GitHub ({mdl}) err:", str(e)[:100], flush=True)
-    raise RuntimeError("GitHub Models error")
+                last_err = f"{host} {mdl} -> {e}"
+    raise RuntimeError(last_err)
 
 def call_openrouter_chat(messages, api_key):
     host = "openrouter." + "ai"
