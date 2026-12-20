@@ -235,8 +235,11 @@ def run():
 
                 if chat.get("type") in ("group", "supergroup"):
                     db_tmp = db_sync.load_cache()
-                    if db_tmp.get("last_group_id") != int(chat_id):
+                    mid_g = msg.get("message_id") or msg.get("id")
+                    if db_tmp.get("last_group_id") != int(chat_id) or mid_g:
                         db_tmp["last_group_id"] = int(chat_id)
+                        if mid_g:
+                            db_tmp["last_group_mid"] = int(mid_g)
                         db_sync.save_cache(db_tmp)
                     cfg = db_sync.get_chat_cfg(chat_id, chat.get("title") or "")
                     for nu in (msg.get("new_chat_members") or []):

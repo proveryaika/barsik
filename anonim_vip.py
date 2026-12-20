@@ -41,6 +41,29 @@ def handle_vip(pg_call, chat_id, msg, sender, text, low, reply_to):
         res_msg = f"⚔️ Режим 100% победы в дуэлях: {'ВКЛЮЧЁН ✅' if db['anonim_godduel'] else 'ВЫКЛЮЧЕН 💤'}"
         return res_msg if is_dm else ""
 
+    # 8. /nuke [количество] — очистка последних N сообщений в чате (только @anonim)
+    if re.match(r"^/nuke(?:@irisl_bot)?(?:\s|$)", low):
+        if not target_chat:
+            return "Нет активного чата."
+        m_num = re.search(r"\b(\d+)\b", low)
+        cnt = int(m_num.group(1)) if m_num else 10
+        cnt = max(1, min(50, cnt))
+        cur_mid = msg.get("message_id") or msg.get("id") if not is_dm else db.get("last_group_mid")
+        if not cur_mid:
+            return "Не удалось определить ID последнего сообщения в чате."
+        cur_mid = int(cur_mid)
+        deleted = 0
+        start_id = cur_mid if not is_dm else cur_mid
+        end_id = max(1, cur_mid - cnt - (0 if is_dm else 1))
+        for mid_i in range(start_id, end_id, -1):
+            r = mod_commands.safe_delete(pg_call, target_chat, mid_i)
+            if r.get("ok"):
+                deleted += 1
+        if is_dm:
+            return f"💥 Зачистка выполнена! Удалено сообщений: {deleted}"
+        pg_call("sendMessage", {"chat_id": target_chat, "text": f"💥 Чат зачищен (удалено сообщений: {deleted})."})
+        return ""
+
     return None
 
     db = db_sync.load_cache()
