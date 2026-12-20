@@ -196,6 +196,24 @@ def run():
             results = upd.get("result", [])
             for item in results:
                 offset = item["update_id"] + 1
+                cq = item.get("callback_query")
+                if cq:
+                    cq_id = cq.get("id")
+                    cq_data = str(cq.get("data") or "")
+                    cq_from = cq.get("from") or {}
+                    cq_msg = cq.get("message") or {}
+                    cq_chat = (cq_msg.get("chat") or {}).get("id")
+                    try:
+                        pg_call("answerCallbackQuery", {"callback_query_id": cq_id})
+                    except Exception:
+                        pass
+                    if cq_chat and "|" in cq_data:
+                        act, dkey = cq_data.split("|", 1)
+                        res_t = social_commands.resolve_duel_action(cq_chat, cq_from.get("id", 0), "accept" if act == "duel_ok" else "decline", dkey)
+                        if res_t:
+                            pg_call("sendMessage", {"chat_id": cq_chat, "text": res_t})
+                    continue
+
                 msg = item.get("message") or {}
                 chat = msg.get("chat") or {}
                 chat_id = chat.get("id")
@@ -276,7 +294,13 @@ def run():
 
                 soc_res = social_commands.handle_social(chat_id, sender, text, low, reply_to)
                 if soc_res:
-                    pg_call("sendMessage", {"chat_id": chat_id, "text": soc_res})
+                    if isinstance(soc_res, dict):
+                        payload_s = {"chat_id": chat_id, "text": soc_res.get("text", "")}
+                        if soc_res.get("reply_markup"):
+                            payload_s["reply_markup"] = soc_res["reply_markup"]
+                        pg_call("sendMessage", payload_s)
+                    else:
+                        pg_call("sendMessage", {"chat_id": chat_id, "text": soc_res})
                     continue
 
             try:
