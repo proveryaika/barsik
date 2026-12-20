@@ -201,6 +201,7 @@ def run():
                 if not text and not media_obj:
                     continue
 
+                print("INCOMING:", chat_id, chat.get("type"), repr(text), flush=True)
                 sender_id = sender.get("id")
                 sender_name = sender.get("first_name") or "друг"
                 low = text.lower()
@@ -301,6 +302,17 @@ def run():
                             continue
                         pg_call("sendMessage", {"chat_id": int(tgid) if str(tgid).lstrip("-").isdigit() else tgid, "text": stxt})
                         pg_call("sendMessage", {"chat_id": chat_id, "text": f"✅ Отправлено в «{known_groups.get(str(tgid), tgid)}»: {stxt}"})
+                        continue
+
+                    if low.startswith("/chatmode"):
+                        cm = re.sub(r"^/chatmode(?:@barsik_chat_bot)?\s*", "", low).strip()
+                        if cm not in ("all", "auto"):
+                            pg_call("sendMessage", {"chat_id": chat_id, "text": "Выбери: `/chatmode all` (отвечать на КАЖДОЕ сообщение в чате) или `/chatmode auto` (умный режим: вопросы + половина сообщений) 🐾"})
+                            continue
+                        st["chatmode"] = cm
+                        if owner_target_chat:
+                            get_chat_state(owner_target_chat)["chatmode"] = cm
+                        pg_call("sendMessage", {"chat_id": chat_id, "text": f"💬 Режим общения в чате: **{cm.upper()}** ✅"})
                         continue
 
                     if low.startswith("/mood"):
@@ -501,7 +513,15 @@ def run():
                         continue
 
                 in_dlg = (now < st.get("dialog_until", 0) and st.get("last_user") == sender_id)
-                if mentions_barsik or is_reply_to_bot or chat.get("type") == "private" or in_dlg:
+                is_q_or_hi = ("?" in text) or any(w in low for w in ("привет", "здаров", "ку", "хай", "кот", "барс", "помоги", "скажи", "кто", "что", "как", "почему", "зачем"))
+                cmode = st.get("chatmode", "auto")
+                should_reply = (
+                    mentions_barsik or is_reply_to_bot or chat.get("type") == "private" or in_dlg
+                    or (cmode == "all")
+                    or (is_q_or_hi and random.random() < 0.75)
+                    or (random.random() < 0.45)
+                )
+                if should_reply:
                     st["dialog_until"] = now + (600 if owner_flag else 240)
                     st["last_user"] = sender_id
                     try:
