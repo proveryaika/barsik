@@ -10,6 +10,9 @@ _conn = None
 
 def pg_call(method, data=None):
     global _conn
+    if data and isinstance(data.get("text"), str):
+        data = dict(data)
+        data["text"] = data["text"].replace("**", "").replace("`", "")
     body = json.dumps(data or {}).encode("utf-8")
     headers = {"Content-Type": "application/json", "Connection": "keep-alive"}
     for attempt in range(2):

@@ -154,13 +154,15 @@ def handle_social(chat_id, sender, text, low, reply_to):
                 target = found
         rname = mod_commands.RANK_NAMES.get(target.get("rank", 0), "Участник")
         marry_str = f"💍 В браке с **{target['partner_name']}**" if target.get("partner_id") else "💔 Не в браке"
+        clan_str = f"🏰 Клан: {target['clan']}" if target.get("clan") else "🏰 Клан: нет"
+        bio_str = f"\n📝 О себе: {target['bio']}" if target.get("bio") else ""
         return (
-            f"🪪 **Профиль участника — {display_name(target)}**\n"
-            f"• Должность: **{rname}** (ранг {target.get('rank', 0)})\n"
-            f"• Репутация: **{target.get('rep', 0)} ❤️**\n"
-            f"• Сообщений в чате: **{target.get('msgs_count', 0)} 💬**\n"
-            f"• Варны: **{target.get('warns', 0)}**\n"
-            f"• Отношения: {marry_str}"
+            f"🪪 Профиль участника — {display_name(target)}\n"
+            f"• Должность: {rname} (ранг {target.get('rank', 0)})\n"
+            f"• Репутация: {target.get('rep', 0)} ❤️ | Мешок: {target.get('iris', 0)} 🍬\n"
+            f"• Сообщений в чате: {target.get('msgs_count', 0)} 💬 | Варны: {target.get('warns', 0)}\n"
+            f"• Отношения: {marry_str}\n"
+            f"• {clan_str}{bio_str}"
         )
 
     # 7. Топы чата (топ / топ реп)

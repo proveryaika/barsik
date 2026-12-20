@@ -18,8 +18,12 @@ def resolve_target(chat_id, text_arg, reply_to):
     clean_arg = text_arg.strip().lstrip("@").lower()
     if clean_arg:
         for m in db_sync.list_chat_members(chat_id):
-            if m.get("username") == clean_arg or str(m.get("user_id")) == clean_arg:
+            if m.get("username") == clean_arg or str(m.get("user_id")) == clean_arg or m.get("first_name", "").lower() == clean_arg:
                 return m
+        db = db_sync.load_cache()
+        for m in db.get("members", {}).values():
+            if m.get("username") == clean_arg or str(m.get("user_id")) == clean_arg or m.get("first_name", "").lower() == clean_arg:
+                return db_sync.get_member(chat_id, m["user_id"], m.get("first_name") or "Участник", m.get("username") or "")
     return None
 
 def handle_moderation(pg_call, chat_id, msg, sender, text, low, reply_to):
@@ -71,15 +75,14 @@ def handle_moderation(pg_call, chat_id, msg, sender, text, low, reply_to):
         members.sort(key=lambda x: x["rank"], reverse=True)
         lines = [f"• **{m['first_name']}** — {RANK_NAMES.get(m['rank'], m['rank'])} (ранг {m['rank']})" for m in members]
         return "👮 **Состав администрации чата:**\n\n" + "\n".join(lines)
-    m_rank = re.match(r"^(?:повысить|/rank)(?:\s+(\d))?(?:\s+(@?\S+))?$", low)
-    if m_rank:
+    if low.startswith(("повысить", "/rank")):
         if not db_sync.is_creator(uid, sender.get("username") or ""):
             return "⛔ Назначать и повышать модераторов могут только @anonim и @creator."
-        lvl = int(m_rank.group(1)) if m_rank.group(1) else 1
-        lvl = max(1, min(5, lvl))
-        if lvl >= actor["rank"] and not db_sync.is_creator(uid, sender.get("username") or ""):
-            return "⛔ Нельзя выдать ранг выше или равный своему."
-        target = resolve_target(chat_id, m_rank.group(2) or "", reply_to)
+        rest = re.sub(r"^(?:повысить|/rank)\s*", "", low).strip()
+        m_lvl = re.search(r"\b([1-5])\b", rest)
+        lvl = int(m_lvl.group(1)) if m_lvl else 1
+        u_arg = re.sub(r"\b[1-5]\b", "", rest).strip()
+        target = resolve_target(chat_id, u_arg, reply_to)
         if not target:
             return "Укажи участника реплаем или через `@username`: `повысить 3 @user`"
         target["rank"] = lvl
@@ -110,6 +113,11 @@ def handle_moderation(pg_call, chat_id, msg, sender, text, low, reply_to):
             except Exception as e:
                 return f"Не смог удалить (проверь права админа у бота): {e}"
         return "Ответь этой командой на сообщение, которое нужно удалить."
+
+    if low in ("варны", "мои варны", "/warns") or low.startswith("варны "):
+        arg = re.sub(r"^(?:варны|мои варны|/warns)\s*", "", low).strip()
+        target = resolve_target(chat_id, arg, reply_to) or actor
+        return f"⚠️ Предупреждения {target['first_name']}: {target.get('warns', 0)}/{cfg.get('max_warns', 3)}"
 
     if low.startswith("варн") or low.startswith("/warn"):
         if actor["rank"] < 1:
