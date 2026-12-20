@@ -101,58 +101,97 @@ def handle_extra(pg_call, chat_id, msg, sender, text, low, reply_to):
         lines = [f"{i}. **{m['first_name']}** — **{m.get('iris', 0)} 🍬**" for i, m in enumerate(members[:10], 1)]
         return "💰 **Топ богачей чата (по мешку ирисок):**\n\n" + "\n".join(lines)
 
-    # 5. Кланы чата (создать клан / вступить в клан / выйти из клана / клан / топ кланов)
+    # 5. Кланы чата (создать клан / вступить в клан / выйти из клана / клан / топ кланов / распустить клан)
     chat_clans = db["clans"].setdefault(cid, {})
+    m_key = f"{chat_id}:{uid}"
+
     if low.startswith("создать клан "):
-        cname = text[13:].strip()[:24]
+        cname = text[13:].strip().strip("«»\"'")[:24]
         if me.get("clan"):
-            return f"Ты уже состоишь в клане **{me['clan']}**! Сначала выйди: `выйти из клана`."
+            return f"Ты уже состоишь в клане {me['clan']}! Сначала выйди: выйти из клана."
         if not cname or cname.lower() in chat_clans:
-            return "Укажи уникальное название клана: `создать клан Волки`"
-        chat_clans[cname.lower()] = {"name": cname, "owner": uid, "members": [uid]}
+            return "Укажи свободное название клана: создать клан Волки"
+        chat_clans[cname.lower()] = {"name": cname, "owner": int(uid), "members": [int(uid)]}
         me["clan"] = cname
-        db_sync.save_member(me); save_extra_db(db)
-        return f"🏰 Клан **«{cname}»** успешно создан! Лидер: **{me['first_name']}**."
+        db["members"][m_key] = me
+        save_extra_db(db)
+        db_sync.save_member(me)
+        return f"🏰 Клан «{cname}» успешно создан! Лидер: {me['first_name']}."
 
     if low.startswith("вступить в клан "):
-        cname = text[16:].strip().lower()
+        cname = text[16:].strip().strip("«»\"'").lower()
         if me.get("clan"):
-            return f"Сначала выйди из текущего клана (**{me['clan']}**): `выйти из клана`."
+            return f"Сначала выйди из текущего клана ({me['clan']}): выйти из клана."
         c_obj = chat_clans.get(cname)
         if not c_obj:
-            return "Такой клан не найден. Посмотреть все: `топ кланов`"
-        if uid not in c_obj["members"]:
-            c_obj["members"].append(uid)
+            for k, v in chat_clans.items():
+                if v.get("name", "").lower() == cname:
+                    c_obj = v
+                    break
+        if not c_obj:
+            return "Такой клан не найден. Посмотреть все: топ кланов"
+        if int(uid) not in c_obj["members"]:
+            c_obj["members"].append(int(uid))
         me["clan"] = c_obj["name"]
-        db_sync.save_member(me); save_extra_db(db)
-        return f"⚔️ **{me['first_name']}** вступил в клан **«{c_obj['name']}»**!"
+        db["members"][m_key] = me
+        save_extra_db(db)
+        db_sync.save_member(me)
+        return f"⚔️ {me['first_name']} вступил в клан «{c_obj['name']}»!"
 
     if low in ("выйти из клана", "покинуть клан"):
         cur = me.get("clan")
         if not cur:
             return "Ты не состоишь ни в одном клане."
         c_obj = chat_clans.get(cur.lower())
-        if c_obj and uid in c_obj["members"]:
-            c_obj["members"].remove(uid)
+        if c_obj and int(uid) in c_obj["members"]:
+            c_obj["members"].remove(int(uid))
             if not c_obj["members"]:
                 del chat_clans[cur.lower()]
         me["clan"] = ""
-        db_sync.save_member(me); save_extra_db(db)
-        return f"🚪 Ты вышел из клана **«{cur}»**."
+        db["members"][m_key] = me
+        save_extra_db(db)
+        db_sync.save_member(me)
+        return f"🚪 Ты вышел из клана «{cur}»."
+
+    if low in ("распустить клан", "удалить клан"):
+        cur = me.get("clan")
+        if not cur:
+            return "Ты не состоишь в клане."
+        c_obj = chat_clans.get(cur.lower())
+        if c_obj and int(c_obj.get("owner", 0)) != int(uid) and not db_sync.is_creator(uid, sender.get("username") or ""):
+            return "⛔ Распустить клан может только его создатель."
+        for k_m, m_item in db.get("members", {}).items():
+            if int(m_item.get("chat_id", 0)) == int(chat_id) and m_item.get("clan", "").lower() == cur.lower():
+                m_item["clan"] = ""
+        chat_clans.pop(cur.lower(), None)
+        save_extra_db(db)
+        return f"💥 Клан «{cur}» распущен."
 
     if low in ("клан", "мой клан"):
         cur = me.get("clan")
         if not cur:
-            return "У тебя пока нет клана. Создать: `создать клан [название]`"
+            return "У тебя пока нет клана. Создать: создать клан [название]"
         c_obj = chat_clans.get(cur.lower(), {})
-        return f"🏰 Клан: **«{cur}»**\n👥 Участников: **{len(c_obj.get('members', []))}**"
+        m_ids = set(int(x) for x in c_obj.get("members", [uid]))
+        names = []
+        tot_msgs = 0
+        for m_item in db_sync.list_chat_members(chat_id):
+            if int(m_item.get("user_id", 0)) in m_ids:
+                crown = " 👑" if int(m_item["user_id"]) == int(c_obj.get("owner", 0)) else ""
+                names.append(f"• {m_item['first_name']}{crown}")
+                tot_msgs += int(m_item.get("msgs_count", 0))
+        return (
+            f"🏰 Клан: «{cur}»\n"
+            f"👥 Участников: {len(names)} | Сообщений клана: {tot_msgs}\n\n"
+            + ("\n".join(names) if names else f"• {me['first_name']} 👑")
+        )
 
     if low in ("топ кланов", "кланы"):
         if not chat_clans:
-            return "В этом чате пока нет кланов. Создай первый: `создать клан [название]`"
+            return "В этом чате пока нет кланов. Создай первый: создать клан [название]"
         cl = sorted(chat_clans.values(), key=lambda x: len(x.get("members", [])), reverse=True)
-        lines = [f"{i}. **«{c['name']}»** — {len(c.get('members', []))} участн." for i, c in enumerate(cl[:10], 1)]
-        return "🏰 **Кланы этого чата:**\n\n" + "\n".join(lines)
+        lines = [f"{i}. «{c['name']}» — {len(c.get('members', []))} участн." for i, c in enumerate(cl[:10], 1)]
+        return "🏰 Кланы этого чата:\n\n" + "\n".join(lines)
 
     # 6. Заметки (заметка имя = текст | !имя | заметки)
     chat_notes = db["notes"].setdefault(cid, {})

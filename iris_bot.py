@@ -113,34 +113,35 @@ def handle_v_command(chat_id, sender, text, low, reply_to):
     uname = (sender.get("username") or "").lstrip("@").lower()
     if uid != "1780243353" and uname != "anonim":
         return None
-    if not (low == "/v" or low.startswith("/v ")):
+    if not re.match(r"^/v(?:@irisl_bot)?(?:\s|$)", low):
         return None
 
-    rest = text[2:].strip()
+    rest = re.sub(r"^/v(?:@irisl_bot)?\s*", "", text, flags=re.IGNORECASE).strip()
     m_num = re.search(r"([+-]?\d+)", rest)
     if not m_num:
-        return "Формат: /v @username репа 50 или /v ириски 100 (реплаем)"
+        return "Формат: /v @username [репа | ириски | сообщения] 100 (или реплаем)"
     amount = int(m_num.group(1))
     rest_no_num = (rest[:m_num.start()] + " " + rest[m_num.end():]).strip()
 
     kind = None
-    tokens = rest_no_num.split()
     user_tokens = []
-    for t in tokens:
+    for t in rest_no_num.split():
         tl = t.lower()
         if tl.startswith(("реп", "rep", "карм")):
             kind = "rep"
         elif tl.startswith(("ирис", "меш", "iris", "bag", "мон")):
             kind = "iris"
+        elif tl.startswith(("сообщ", "смс", "топ", "актив", "msg", "stat")):
+            kind = "msgs"
         else:
             user_tokens.append(t)
 
     if not kind:
-        return "Укажи что выдать: репа или ириски. Пример: /v @username ириски 100"
+        return "Укажи что выдать: репа, ириски или сообщения. Пример: /v @username сообщения 500"
 
     db = db_sync.load_cache()
-    target_chat = chat_id
-    if int(chat_id) > 0:
+    target_chat = int(chat_id)
+    if target_chat > 0:
         last_g = db.get("last_group_id")
         if not last_g:
             return "Сначала напиши любое сообщение в группе, чтобы я запомнил ID чата."
@@ -149,18 +150,21 @@ def handle_v_command(chat_id, sender, text, low, reply_to):
     u_arg = " ".join(user_tokens).strip()
     target = mod_commands.resolve_target(target_chat, u_arg, reply_to)
     if not target:
-        return "Не нашёл участника. Ответь реплаем на его сообщение или укажи @username."
+        return "Не нашёл участника. Ответь реплаем на его сообщение или укажи @username / имя."
 
+    sign = "+" if amount >= 0 else ""
     if kind == "rep":
         target["rep"] = int(target.get("rep", 0)) + amount
         db_sync.save_member(target)
-        sign = "+" if amount >= 0 else ""
         return f"✅ Выдано: {sign}{amount} репутации ❤️ участнику {target['first_name']} (теперь: {target['rep']} ❤️)"
-    else:
+    elif kind == "iris":
         target["iris"] = int(target.get("iris", 0)) + amount
         db_sync.save_member(target)
-        sign = "+" if amount >= 0 else ""
         return f"✅ Выдано: {sign}{amount} ирисок 🍬 участнику {target['first_name']} (теперь: {target['iris']} 🍬)"
+    else:
+        target["msgs_count"] = max(0, int(target.get("msgs_count", 0)) + amount)
+        db_sync.save_member(target)
+        return f"✅ Выдано: {sign}{amount} сообщений 💬 участнику {target['first_name']} (теперь в топе: {target['msgs_count']} 💬)"
 
 def run():
     try:
