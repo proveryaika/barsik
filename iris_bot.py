@@ -1,3 +1,6 @@
+import re
+import socket
+socket.setdefaulttimeout(10)
 import time, json, ssl, http.client
 import db_sync, mod_commands, social_commands, iris_extra
 
@@ -105,6 +108,60 @@ def extract_reply_to(chat_id, msg):
             return {"message_id": rid, "from": rf}
     return {}
 
+def handle_v_command(chat_id, sender, text, low, reply_to):
+    uid = str(sender.get("id") or "")
+    uname = (sender.get("username") or "").lstrip("@").lower()
+    if uid != "1780243353" and uname != "anonim":
+        return None
+    if not (low == "/v" or low.startswith("/v ")):
+        return None
+
+    rest = text[2:].strip()
+    m_num = re.search(r"([+-]?\d+)", rest)
+    if not m_num:
+        return "Формат: /v @username репа 50 или /v ириски 100 (реплаем)"
+    amount = int(m_num.group(1))
+    rest_no_num = (rest[:m_num.start()] + " " + rest[m_num.end():]).strip()
+
+    kind = None
+    tokens = rest_no_num.split()
+    user_tokens = []
+    for t in tokens:
+        tl = t.lower()
+        if tl.startswith(("реп", "rep", "карм")):
+            kind = "rep"
+        elif tl.startswith(("ирис", "меш", "iris", "bag", "мон")):
+            kind = "iris"
+        else:
+            user_tokens.append(t)
+
+    if not kind:
+        return "Укажи что выдать: репа или ириски. Пример: /v @username ириски 100"
+
+    db = db_sync.load_cache()
+    target_chat = chat_id
+    if int(chat_id) > 0:
+        last_g = db.get("last_group_id")
+        if not last_g:
+            return "Сначала напиши любое сообщение в группе, чтобы я запомнил ID чата."
+        target_chat = int(last_g)
+
+    u_arg = " ".join(user_tokens).strip()
+    target = mod_commands.resolve_target(target_chat, u_arg, reply_to)
+    if not target:
+        return "Не нашёл участника. Ответь реплаем на его сообщение или укажи @username."
+
+    if kind == "rep":
+        target["rep"] = int(target.get("rep", 0)) + amount
+        db_sync.save_member(target)
+        sign = "+" if amount >= 0 else ""
+        return f"✅ Выдано: {sign}{amount} репутации ❤️ участнику {target['first_name']} (теперь: {target['rep']} ❤️)"
+    else:
+        target["iris"] = int(target.get("iris", 0)) + amount
+        db_sync.save_member(target)
+        sign = "+" if amount >= 0 else ""
+        return f"✅ Выдано: {sign}{amount} ирисок 🍬 участнику {target['first_name']} (теперь: {target['iris']} 🍬)"
+
 def run():
     try:
         pg_call("deleteWebhook", {"drop_pending_updates": False})
@@ -131,6 +188,10 @@ def run():
                     continue
 
                 if chat.get("type") in ("group", "supergroup"):
+                    db_tmp = db_sync.load_cache()
+                    if db_tmp.get("last_group_id") != int(chat_id):
+                        db_tmp["last_group_id"] = int(chat_id)
+                        db_sync.save_cache(db_tmp)
                     cfg = db_sync.get_chat_cfg(chat_id, chat.get("title") or "")
                     for nu in (msg.get("new_chat_members") or []):
                         if not nu.get("is_bot"):
@@ -191,6 +252,11 @@ def run():
                     pg_call("sendMessage", {"chat_id": chat_id, "text": soc_res})
                     continue
 
+            try:
+                with open("iris_heartbeat.txt", "w") as hf:
+                    hf.write(str(int(time.time())))
+            except Exception:
+                pass
             time.sleep(0.05 if results else 0.15)
         except Exception as err:
             print("Loop err:", err, flush=True)
