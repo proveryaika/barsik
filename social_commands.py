@@ -6,6 +6,8 @@ MARRY_PROPOSALS = {}
 DUEL_COOLDOWNS = {}
 PENDING_DUELS = {}
 WHO_COOLDOWNS = {}
+ROULETTE_STATE = {}
+ROULETTE_CD = {}
 
 def mention_user(m):
     uname = (m.get("username") or "").strip().lstrip("@")
@@ -283,8 +285,25 @@ def handle_social(chat_id, sender, text, low, reply_to):
         ans = random.choice(["Бесспорно ✅", "Да, определённо 👍", "Скорее всего да 🔮", "Пока не ясно, спроси позже ⏳", "Даже не думай ❌", "Звёзды говорят нет 🌑"])
         return f"🎱 Магический шар: {ans}"
 
-    if low in ("кубик", "бросить кубик", "/dice"):
-        return f"🎲 {mention_user(me)} бросил кубик — выпало: {random.randint(1, 6)}"
+    if low in ("кубик", "бросить кубик", "/dice") or low.startswith("кубик "):
+        m_bet = re.search(r"\b(\d+)\b", low)
+        if not m_bet:
+            return f"🎲 {mention_user(me)} бросил кубик — выпало: {random.randint(1, 6)}"
+        bet = int(m_bet.group(1))
+        if bet <= 0 or int(me.get("iris", 0)) < bet:
+            return f"🍬 Недостаточно ирисок для ставки {bet} 🍬 (в мешке: {me.get('iris', 0)} 🍬)."
+        u_roll = random.randint(1, 6)
+        b_roll = random.randint(1, 6)
+        if u_roll > b_roll:
+            me["iris"] = int(me.get("iris", 0)) + bet
+            db_sync.save_member(me)
+            return f"🎲 {mention_user(me)} выбросил {u_roll} против {b_roll} у бота! Победа: +{bet} ирисок 🍬 (в мешке: {me['iris']} 🍬)"
+        elif u_roll == b_roll:
+            return f"🎲 Ничья! У обоих выпало {u_roll} — ставка {bet} 🍬 возвращена."
+        else:
+            me["iris"] = int(me.get("iris", 0)) - bet
+            db_sync.save_member(me)
+            return f"🎲 {mention_user(me)} выбросил {u_roll} против {b_roll} у бота! Проигрыш: -{bet} ирисок 🍬 (осталось: {me['iris']} 🍬)"
 
     if low in ("айди", "мой айди", "id", "/id"):
         target = mod_commands.resolve_target(chat_id, "", reply_to) or me

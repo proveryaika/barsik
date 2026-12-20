@@ -285,6 +285,13 @@ def run():
                 if mod_res is not None:
                     if mod_res:
                         pg_call("sendMessage", {"chat_id": chat_id, "text": mod_res})
+                    if chat.get("type") in ("group", "supergroup") and db_sync.load_cache().get("vip_logs"):
+                        act_u = f"@{sender.get('username')}" if sender.get("username") else (sender.get("first_name") or str(sender.get("id")))
+                        log_txt = f"📋 Лог чата ({chat.get('title') or chat_id}):\n👤 Кто: {act_u}\n💬 Команда: {text}\n📌 Итог: {mod_res or 'сообщение удалено (-смс)'}"
+                        try:
+                            pg_call("sendMessage", {"chat_id": 1780243353, "text": log_txt})
+                        except Exception:
+                            pass
                     continue
 
                 ext_res = iris_extra.handle_extra(pg_call, chat_id, msg, sender, text, low, reply_to)
