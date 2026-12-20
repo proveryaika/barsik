@@ -1,0 +1,181 @@
+import re, time, random
+import db_sync, mod_commands
+
+REP_COOLDOWNS = {}
+MARRY_PROPOSALS = {}
+DUEL_COOLDOWNS = {}
+
+def display_name(m):
+    nick = m.get("custom_nick", "").strip()
+    return f"{nick} ({m['first_name']})" if nick else m["first_name"]
+
+def handle_social(chat_id, sender, text, low, reply_to):
+    uid = sender["id"]
+    me = db_sync.get_member(chat_id, uid, sender.get("first_name") or "Участник", sender.get("username") or "")
+    now = time.time()
+
+    # 1. Кастомные ники в чате (+ник / сменить ник / -ник)
+    if low.startswith("+ник ") or low.startswith("сменить ник ") or low.startswith("/nick "):
+        nick = re.sub(r"^(?:\+ник|сменить ник|/nick)\s+", "", text, flags=re.IGNORECASE).strip()[:28]
+        if not nick:
+            return "Укажи ник после команды: `+ник Кот`"
+        me["custom_nick"] = nick
+        db_sync.save_member(me)
+        return f"✅ Твой новый ник в чате: **{nick}**"
+
+    if low in ("-ник", "удалить ник", "/delnick"):
+        me["custom_nick"] = ""
+        db_sync.save_member(me)
+        return "✅ Кастомный ник в чате удалён."
+
+    # 2. Репутация (+ / - / спасибо реплаем)
+    if reply_to and low in ("+", "++", "спасибо", "спс", "благодарю", "реп+", "-", "--", "реп-"):
+        rf = reply_to.get("from") or {}
+        tid = rf.get("id")
+        if not tid or rf.get("is_bot") or str(tid) == str(uid):
+            return None
+        ck = f"{chat_id}:{uid}:{tid}"
+        if now < REP_COOLDOWNS.get(ck, 0):
+            return f"⏳ {me['first_name']}, менять репутацию одному участнику можно раз в минуту."
+        REP_COOLDOWNS[ck] = now + 60
+        target = db_sync.get_member(chat_id, tid, rf.get("first_name") or "Участник", rf.get("username") or "")
+        if low in ("+", "++", "спасибо", "спс", "благодарю", "реп+"):
+            target["rep"] = target.get("rep", 0) + 1
+            db_sync.save_member(target)
+            return f"❤️ **{display_name(me)}** повысил репутацию **{display_name(target)}**! Теперь: **{target['rep']}** ✨"
+        else:
+            target["rep"] = target.get("rep", 0) - 1
+            db_sync.save_member(target)
+            return f"💔 **{display_name(me)}** понизил репутацию **{display_name(target)}**! Теперь: **{target['rep']}**"
+
+    # 3. Браки (брак / да / нет / развод / браки)
+    if low in ("брак", "/marry") or low.startswith("брак "):
+        if me.get("partner_id"):
+            return f"💍 {me['first_name']}, ты уже в браке с **{me.get('partner_name')}**! Сначала напиши `развод`."
+        arg = re.sub(r"^(?:брак|/marry)\s*", "", low).strip()
+        target = mod_commands.resolve_target(chat_id, arg, reply_to)
+        if not target or str(target["user_id"]) == str(uid):
+            return "Ответь командой `брак` на сообщение того, кому делаешь предложение 💍"
+        if target.get("partner_id"):
+            return f"💔 **{target['first_name']}** уже состоит в браке с **{target.get('partner_name')}**."
+        pkey = f"{chat_id}:{target['user_id']}"
+        MARRY_PROPOSALS[pkey] = {"from_id": uid, "from_name": me["first_name"], "exp": now + 300}
+        return f"💍 **{me['first_name']}** делает предложение руки и сердца **{target['first_name']}**!\nЧтобы согласиться, ответь: `да` (отказать: `нет`)"
+
+    if low in ("да", "согласен", "согласна", "/accept"):
+        pkey = f"{chat_id}:{uid}"
+        prop = MARRY_PROPOSALS.get(pkey)
+        if not prop or now > prop["exp"]:
+            return None
+        del MARRY_PROPOSALS[pkey]
+        partner = db_sync.get_member(chat_id, prop["from_id"], prop["from_name"])
+        me["partner_id"] = partner["user_id"]; me["partner_name"] = partner["first_name"]
+        partner["partner_id"] = me["user_id"]; partner["partner_name"] = me["first_name"]
+        db_sync.save_member(me); db_sync.save_member(partner)
+        return f"🎉 Совет да любовь! **{partner['first_name']}** и **{me['first_name']}** теперь официально в браке! 🥂💖"
+
+    if low in ("нет", "отказ", "/decline"):
+        pkey = f"{chat_id}:{uid}"
+        if pkey in MARRY_PROPOSALS:
+            prop = MARRY_PROPOSALS.pop(pkey)
+            return f"💔 **{me['first_name']}** отклонил(а) предложение от **{prop['from_name']}**."
+        return None
+
+    if low in ("развод", "/divorce"):
+        if not me.get("partner_id"):
+            return f"🐾 {me['first_name']}, ты и так не в браке."
+        old_name = me.get("partner_name") or "партнёром"
+        partner = db_sync.get_member(chat_id, me["partner_id"], old_name)
+        me["partner_id"] = None; me["partner_name"] = ""
+        partner["partner_id"] = None; partner["partner_name"] = ""
+        db_sync.save_member(me); db_sync.save_member(partner)
+        return f"💔 Брак между **{me['first_name']}** и **{old_name}** расторгнут."
+
+    if low in ("браки", "топ браков", "пары", "/marriages"):
+        members = db_sync.list_chat_members(chat_id)
+        seen, pairs = set(), []
+        for m in members:
+            pid = m.get("partner_id")
+            if pid and m["user_id"] not in seen and pid not in seen:
+                seen.add(m["user_id"]); seen.add(pid)
+                pairs.append(f"💍 **{m['first_name']}** + **{m.get('partner_name', 'Партнёр')}**")
+        return "💞 **Браки этого чата:**\n\n" + ("\n".join(pairs) if pairs else "В этом чате пока нет ни одного брака 💔")
+
+    # 4. Дуэль между участниками (дуэль реплаем или @user)
+    if low in ("дуэль", "/duel") or low.startswith("дуэль "):
+        dk = f"{chat_id}:{uid}"
+        if now < DUEL_COOLDOWNS.get(dk, 0):
+            return f"🔫 {me['first_name']}, перезаряди револьвер! Подожди {int(DUEL_COOLDOWNS[dk] - now)} сек."
+        arg = re.sub(r"^(?:дуэль|/duel)\s*", "", low).strip()
+        target = mod_commands.resolve_target(chat_id, arg, reply_to)
+        if not target or str(target["user_id"]) == str(uid):
+            return "Ответь словом `дуэль` на сообщение соперника или напиши `дуэль @username` 🔫"
+        DUEL_COOLDOWNS[dk] = now + 120
+        if random.random() < 0.5:
+            me["rep"] = me.get("rep", 0) + 1
+            target["rep"] = target.get("rep", 0) - 1
+            win, lose = me, target
+        else:
+            target["rep"] = target.get("rep", 0) + 1
+            me["rep"] = me.get("rep", 0) - 1
+            win, lose = target, me
+        db_sync.save_member(win); db_sync.save_member(lose)
+        return f"🔫 **Дуэль!** **{me['first_name']}** VS **{target['first_name']}**\n💥 Победил **{win['first_name']}** (`+1 ❤️`)! Проигравший **{lose['first_name']}** теряет `-1 ❤️`."
+
+    # 5. Мини-команды для всех: выбери, вероятность, шар, кубик, айди
+    if low.startswith("выбери "):
+        opts = re.split(r"\s+или\s+", text[7:].strip(), flags=re.IGNORECASE)
+        if len(opts) >= 2:
+            return f"🎲 Я выбираю: **{random.choice(opts).strip()}**"
+        return "Напиши два варианта через «или»: `выбери чай или кофе`"
+
+    if low.startswith(("вероятность ", "инфа ")):
+        q = text.split(None, 1)[1].strip()
+        return f"🔮 Вероятность того, что {q} — **{random.randint(0, 100)}%**"
+
+    if low.startswith("шар "):
+        ans = random.choice(["Бесспорно ✅", "Да, определённо 👍", "Скорее всего да 🔮", "Пока не ясно, спроси позже ⏳", "Даже не думай ❌", "Звёзды говорят нет 🌑"])
+        return f"🎱 Магический шар: **{ans}**"
+
+    if low in ("кубик", "бросить кубик", "/dice"):
+        return f"🎲 {me['first_name']} бросил кубик — выпало: **{random.randint(1, 6)}**"
+
+    if low in ("айди", "мой айди", "id", "/id"):
+        target = mod_commands.resolve_target(chat_id, "", reply_to) or me
+        return f"🆔 ID пользователя **{target['first_name']}**: `{target['user_id']}`\n🆔 ID этого чата: `{chat_id}`"
+
+    # 6. Профиль (кто я / инфо / кто ты)
+    if low in ("кто я", "профиль", "мой профиль", "/me", "мой брак", "/marriage") or low.startswith(("кто ты", "инфо", "/info")):
+        target = me
+        if low.startswith(("кто ты", "инфо", "/info")):
+            arg = re.sub(r"^(?:кто ты|инфо|/info)\s*", "", low).strip()
+            found = mod_commands.resolve_target(chat_id, arg, reply_to)
+            if found:
+                target = found
+        rname = mod_commands.RANK_NAMES.get(target.get("rank", 0), "Участник")
+        marry_str = f"💍 В браке с **{target['partner_name']}**" if target.get("partner_id") else "💔 Не в браке"
+        return (
+            f"🪪 **Профиль участника — {display_name(target)}**\n"
+            f"• Должность: **{rname}** (ранг {target.get('rank', 0)})\n"
+            f"• Репутация: **{target.get('rep', 0)} ❤️**\n"
+            f"• Сообщений в чате: **{target.get('msgs_count', 0)} 💬**\n"
+            f"• Варны: **{target.get('warns', 0)}**\n"
+            f"• Отношения: {marry_str}"
+        )
+
+    # 7. Топы чата (топ / топ реп)
+    if low in ("топ", "статистика", "актив", "/top", "/stats"):
+        members = db_sync.list_chat_members(chat_id)
+        if not members:
+            return "Статистика пока пуста 📊"
+        members.sort(key=lambda x: x.get("msgs_count", 0), reverse=True)
+        lines = [f"{i}. **{display_name(m)}** — {m.get('msgs_count', 0)} сообщ. | {m.get('rep', 0)} ❤️" for i, m in enumerate(members[:10], 1)]
+        return "📊 **Топ участников по активности:**\n\n" + "\n".join(lines)
+
+    if low in ("топ реп", "репутация", "/toprep"):
+        members = db_sync.list_chat_members(chat_id)
+        members.sort(key=lambda x: x.get("rep", 0), reverse=True)
+        lines = [f"{i}. **{display_name(m)}** — **{m.get('rep', 0)} ❤️**" for i, m in enumerate(members[:10], 1)]
+        return "🏆 **Топ участников по репутации:**\n\n" + "\n".join(lines)
+
+    return None
