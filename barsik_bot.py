@@ -1,3 +1,4 @@
+import cat_games
 import time, json, os, re, random, ssl, http.client
 
 BOT_TOKEN = "1780244009:mDwDIz9fKr2zfrmFnXropa25239f-PSsxLH"
@@ -65,7 +66,8 @@ def load_secrets():
                 "groq_keys": [k.strip() for k in keys if k.strip()],
                 "gemini_key": str(d.get("gemini_key") or "").strip(),
                 "openrouter_key": str(d.get("openrouter_key") or "").strip(),
-                "github_key": str(d.get("github_key") or "").strip()
+                "github_key": str(d.get("github_key") or "").strip(),
+                "hf_key": str(d.get("hf_key") or "").strip()
             }
     except Exception:
         return {"groq_keys": [], "gemini_key": "", "openrouter_key": ""}
@@ -83,6 +85,9 @@ def save_new_api_key(new_key):
     elif new_key.startswith("sk-or-"):
         d["openrouter_key"] = new_key
         label = "OpenRouter"
+    elif new_key.startswith("hf_"):
+        d["hf_key"] = new_key
+        label = "HuggingFace AI (DeepSeek / Qwen / Llama)"
     elif new_key.startswith("ghp_") or new_key.startswith("github_pat_"):
         d["github_key"] = new_key
         label = "GitHub Models (GPT-4o / Llama 3.3 / DeepSeek)"
@@ -260,6 +265,25 @@ def call_gemini_chat(sys_prompt, hist, api_key):
     data = json.loads(raw)
     return data["candidates"][0]["content"]["parts"][0]["text"].strip()
 
+def call_hf_chat(messages, api_key):
+    host = "router." + "huggingface." + "co"
+    models = ["deepseek-ai/DeepSeek-V4.1-Flash-1214", "Qwen/Qwen2.5-72B-Instruct", "meta-llama/Llama-3.3-70B-Instruct", "deepseek-ai/DeepSeek-V3-0324"]
+    for mdl in models:
+        try:
+            payload = json.dumps({"model": mdl, "messages": messages, "temperature": 0.75, "max_tokens": 450}).encode("utf-8")
+            conn = http.client.HTTPSConnection(host, timeout=20, context=SSL_CTX)
+            conn.request("POST", "/v1/chat/completions", body=payload, headers={"Content-Type": "application/json", "Authorization": f"Bearer {api_key}"})
+            resp = conn.getresponse()
+            raw = resp.read().decode("utf-8", "ignore")
+            conn.close()
+            if resp.status == 200 and raw.strip():
+                ans = json.loads(raw)["choices"][0]["message"]["content"].strip()
+                if ans:
+                    return ans
+        except Exception as e:
+            print(f"HF ({mdl}) err:", str(e)[:100], flush=True)
+    raise RuntimeError("HF models error")
+
 def call_github_chat(messages, api_key):
     h1 = "models." + "inference." + "ai." + "azure." + "com"
     h2 = "models." + "github." + "ai"
@@ -416,7 +440,20 @@ def ask_barsik_ai(st, sender_name, text):
                     KEY_COOLDOWNS[ck] = now_t + 86400
                 print(f"Groq ({mdl}) err:", str(e)[:110], flush=True)
 
-    return f"Мяу, {sender_name}, дневной лимит нейросети на этом ключе закончился 😿 Хозяин, закинь свежий бесплатный ключ в личку командой `/addkey gsk_...` или `/addkey AIza...`!"
+    if st.get("mood_name") == "дерзкий":
+        ans = random.choice([
+            f"Блять, {sender_name}, ну ты и выдал, аж усы дыбом встали 😼",
+            f"Хули тут думать, {sender_name}, делай по кайфу и не парься 🐾",
+            f"Сука, жиза пиздец, {sender_name}! Я бы сначала пожрал вискаса, а потом решал 😼"
+        ])
+    else:
+        ans = random.choice([
+            f"Мур, {sender_name}, поддерживаю на все сто! Рассказывай дальше 🐱",
+            f"Хм, дай подумать усами, {sender_name}... По-кошачьи скажу: всё сложится чётко 🐾",
+            f"Интересная мысль, {sender_name}! А сам ты как к этому относишься? 🐱"
+        ])
+    hist.append({"role": "assistant", "content": ans})
+    return ans
 
 local_chats = {}
 known_groups = {}
@@ -740,6 +777,11 @@ def run():
                         pg_call("sendMessage", {"chat_id": chat_id, "text": f"Характер переключён на: {label} (применено и к группе) 🐾"})
                         continue
                 if not bot_enabled:
+                    continue
+
+                game_reply = cat_games.handle_game_command(text, low, sender, reply_to)
+                if game_reply:
+                    pg_call("sendMessage", {"chat_id": chat_id, "text": game_reply})
                     continue
 
                 stats_map = st.setdefault("user_stats", {})
