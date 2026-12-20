@@ -239,10 +239,7 @@ def handle_social(chat_id, sender, text, low, reply_to):
             return f"❓ Викторина уже идёт! Вопрос: {QUIZ_STATE[cid]['question']}"
         q_txt, ans_txt = random.choice(QUIZ_BANK)
         QUIZ_STATE[cid] = {"question": q_txt, "answer": ans_txt.lower(), "prize": 35, "exp": now + 120}
-        return f"🧠 Чат-викторина на 35 ирисок 🍬! (2 минуты на ответ)
-
-❓ Вопрос: {q_txt}
-Пиши ответ прямо в чат!"
+        return f"🧠 Чат-викторина на 35 ирисок 🍬! (2 минуты на ответ)\n\n❓ Вопрос: {q_txt}\nПиши ответ прямо в чат!"
 
     if low in ("актив чата", "сводка", "статистика чата", "/chatstats"):
         members = db_sync.list_chat_members(chat_id)
