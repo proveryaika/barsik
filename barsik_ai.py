@@ -12,10 +12,18 @@ def load_secrets():
 def save_new_api_key(nk):
     nk = nk.strip()
     d = load_secrets()
-    d["custom_key"] = nk
+    keys = list(d.get("groq_keys") or [])
+    if nk.startswith("gsk_"):
+        if nk not in keys:
+            keys.insert(0, nk)
+        d["groq_keys"] = keys
+        lbl = f"Groq AI (ключей в пуле: {len(keys)})"
+    else:
+        d["custom_key"] = nk
+        lbl = "API ключ"
     with open("secret.json", "w", encoding="utf-8") as f:
         json.dump(d, f, ensure_ascii=False, indent=2)
-    return "API ключ сохранён"
+    return lbl
 
 def build_sys_prompt(st):
     mood = st.get("mood_name", "база")
@@ -41,6 +49,34 @@ def build_sys_prompt(st):
     else:
         base += "\nОтвечай на русском языке."
     return base
+
+def call_groq_api(messages, api_key):
+    host = "api." + "groq." + "com"
+    c = http.client.HTTPSConnection(host, timeout=10, context=SSL_CTX)
+    c.request("GET", "/openai/v1/models", headers={"Authorization": f"Bearer {api_key}"})
+    mdata = json.loads(c.getresponse().read().decode("utf-8", "ignore"))
+    c.close()
+    all_m = [m["id"] for m in mdata.get("data", []) if not any(x in m["id"] for x in ("whisper", "guard", "tts", "orpheus", "playai"))]
+    pref = [m for m in all_m if any(k in m for k in ("llama-3.3", "llama-4", "qwen", "deepseek", "gpt-oss", "llama-3.1", "gemma", "mistral"))]
+    models = pref + [m for m in all_m if m not in pref]
+    for mdl in models[:6]:
+        try:
+            payload = json.dumps({"model": mdl, "messages": messages, "temperature": 0.75, "max_tokens": 450}).encode("utf-8")
+            conn = http.client.HTTPSConnection(host, timeout=16, context=SSL_CTX)
+            conn.request("POST", "/openai/v1/chat/completions", body=payload, headers={
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {api_key}"
+            })
+            resp = conn.getresponse()
+            raw = resp.read().decode("utf-8", "ignore").strip()
+            conn.close()
+            if resp.status == 200 and raw:
+                ans = json.loads(raw)["choices"][0]["message"]["content"].strip()
+                if ans:
+                    return ans
+        except Exception as e:
+            print(f"Groq ({mdl}) err:", str(e)[:100], flush=True)
+    raise RuntimeError("Groq models busy")
 
 def call_pollinations(messages):
     host = "text." + "pollinations." + "ai"
@@ -83,8 +119,23 @@ def ask_barsik(st, sender_name, text, owner_flag=False):
     sys_full = build_sys_prompt(st)
     messages = [{"role": "system", "content": sys_full}] + hist
 
+    sec = load_secrets()
+    gkeys = list(sec.get("groq_keys") or [])
+    if sec.get("groq_key") and sec["groq_key"] not in gkeys:
+        gkeys.append(sec["groq_key"])
+
+    reply = ""
+    for gk in gkeys:
+        try:
+            reply = call_groq_api(messages, gk)
+            if reply:
+                break
+        except Exception as e:
+            print("Groq key err:", e, flush=True)
+
     try:
-        reply = call_pollinations(messages)
+        if not reply:
+            reply = call_pollinations(messages)
         reply = re.sub(r"^(?:Барсик|Кот Барсик)\s*:\s*", "", reply, flags=re.IGNORECASE).strip()
         if reply and len(reply) > 1:
             if st.get("mood_name") == "дерзкий" and not st.get("lang"):
