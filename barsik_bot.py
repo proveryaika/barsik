@@ -448,3 +448,356 @@ def run():
 
 if __name__ == "__main__":
     run()
+def run():
+    global owner_target_chat, bot_enabled
+    try:
+        pg_call("deleteWebhook", {"drop_pending_updates": False})
+    except Exception:
+        pass
+    offset, bot_id = 0, None
+    try:
+        me = pg_call("getMe").get("result", {})
+        bot_id = me.get("id")
+        print(f"Бот @{me.get('username')} (ID: {bot_id}) успешно запущен!", flush=True)
+    except Exception as e:
+        print("getMe warn:", e, flush=True)
+
+    while True:
+        try:
+            upd = pg_call("getUpdates", {"offset": offset, "timeout": 0})
+            results = upd.get("result", [])
+            for item in results:
+                offset = item["update_id"] + 1
+                mc = item.get("my_chat_member")
+                if mc:
+                    co = mc.get("chat") or {}
+                    cid = co.get("id")
+                    if cid and co.get("type") in ("group", "supergroup"):
+                        known_groups[str(cid)] = co.get("title") or f"Чат {cid}"
+                        if not owner_target_chat:
+                            owner_target_chat = str(cid)
+                        if (mc.get("new_chat_member") or {}).get("status") in ("member", "administrator"):
+                            pg_call("sendMessage", {"chat_id": cid, "text": "Мяу всем! Я Барсик 🐱 Пишите `/tail` (хвост), `/battle` (битва) или просто болтайте со мной!"})
+                    continue
+
+                msg = item.get("message") or {}
+                chat = msg.get("chat") or {}
+                chat_id = chat.get("id")
+                sender = msg.get("from") or {}
+                if not chat_id or sender.get("is_bot"):
+                    continue
+
+                if chat.get("type") in ("group", "supergroup"):
+                    known_groups[str(chat_id)] = chat.get("title") or f"Чат {chat_id}"
+                    if not owner_target_chat:
+                        owner_target_chat = str(chat_id)
+
+                text = str(msg.get("text") or msg.get("caption") or "").strip()
+                media_obj = msg.get("audio") or msg.get("document") or msg.get("voice") or msg.get("video")
+                if not text and not media_obj:
+                    continue
+
+                sender_id = sender.get("id")
+                sender_name = sender.get("first_name") or "друг"
+                low = text.lower()
+                reply_to = msg.get("reply_to_message") or {}
+                is_reply_to_bot = (bot_id and (reply_to.get("from") or {}).get("id") == bot_id)
+                mentions_barsik = ("барсик" in low) or ("barsik" in low) or low.startswith("/barsik") or low.startswith("/b")
+
+                st = get_chat_state(chat_id)
+                recent = st.setdefault("recent_msgs", [])
+                if text and not text.startswith("/"):
+                    recent.append({"id": str(sender_id), "uname": str(sender.get("username") or "").lstrip("@").lower(), "name": sender_name, "text": text})
+                    if len(recent) > 25:
+                        del recent[:-25]
+
+                now = time.time()
+                owner_flag = is_owner_user(sender)
+                ignored = st.setdefault("ignored", set())
+                suname = str(sender.get("username") or "").lstrip("@").lower()
+                if not owner_flag and (str(sender_id) in ignored or (suname and suname in ignored)):
+                    continue
+
+                if owner_flag:
+                    pending_title = st.get("pending_track_title")
+                    if media_obj and (pending_title or low.startswith("/track") or low.startswith("/song")):
+                        tt = re.sub(r"^/(?:track|song)(?:@barsik_chat_bot)?\s*", "", text, flags=re.IGNORECASE).strip() or pending_title
+                        if not tt:
+                            pg_call("sendMessage", {"chat_id": chat_id, "text": "Напиши: `/track Исполнитель - Название` 🎵"})
+                            continue
+                        st["pending_track_title"] = None
+                        pg_call("sendMessage", {"chat_id": chat_id, "text": f"🎧 Собираю трек «{tt}» (320 kbps + ID3-теги)..."})
+                        op = None
+                        try:
+                            op, cfn = build_profile_track(media_obj["file_id"], tt)
+                            r = pg_send_file("sendDocument", chat_id, "document", op, cfn, "audio/mpeg")
+                            pg_call("sendMessage", {"chat_id": chat_id, "text": f"✅ Готово! Трек **{cfn}** можно добавлять в профиль 🎶" if r.get("ok") else f"Ошибка: {r}"})
+                        except Exception as te:
+                            pg_call("sendMessage", {"chat_id": chat_id, "text": f"Ошибка сборки трека 😿 {te}"})
+                        finally:
+                            if op and os.path.exists(op):
+                                try:
+                                    os.remove(op)
+                                except Exception:
+                                    pass
+                        continue
+
+                    if low.startswith("/track") or low.startswith("/song"):
+                        tn = re.sub(r"^/(?:track|song)(?:@barsik_chat_bot)?\s*", "", text, flags=re.IGNORECASE).strip()
+                        if not tn:
+                            pg_call("sendMessage", {"chat_id": chat_id, "text": "Напиши: `/track Исполнитель - Название песни`, затем скинь файл 🎵"})
+                            continue
+                        st["pending_track_title"] = tn
+                        pg_call("sendMessage", {"chat_id": chat_id, "text": f"🎵 Название «{tn}» запомнил! Теперь закинь аудио или видео файл 🐾"})
+                        continue
+
+                    if low.startswith("/off"):
+                        bot_enabled = False
+                        pg_call("sendMessage", {"chat_id": chat_id, "text": "💤 Барсик выключен. Команды `/say` и `/on` работают, хозяин @anonim!"})
+                        continue
+
+                    if low.startswith("/on"):
+                        bot_enabled = True
+                        pg_call("sendMessage", {"chat_id": chat_id, "text": "☀️ Мяу! Барсик проснулся и снова в строю, хозяин @anonim! 🐱"})
+                        continue
+
+                    if low.startswith("/chats"):
+                        if not known_groups:
+                            pg_call("sendMessage", {"chat_id": chat_id, "text": "Пока не вижу групп. Напиши что-нибудь в группе с Барсиком 🐾"})
+                            continue
+                        gl = [f"{i}. {gt} (ID: {gid}){' ✅' if str(owner_target_chat) == str(gid) else ''}" for i, (gid, gt) in enumerate(known_groups.items(), 1)]
+                        pg_call("sendMessage", {"chat_id": chat_id, "text": "📋 Чаты Барсика:\n" + "\n".join(gl) + "\n\nВыбрать: `/chat 1`"})
+                        continue
+
+                    if low.startswith("/chat "):
+                        arg = text[6:].strip()
+                        gi = list(known_groups.items())
+                        cid_sel = gi[int(arg) - 1][0] if (arg.isdigit() and 1 <= int(arg) <= len(gi)) else (arg if (arg in known_groups or arg.lstrip("-").isdigit()) else None)
+                        if cid_sel:
+                            known_groups.setdefault(cid_sel, f"Чат {cid_sel}")
+                            owner_target_chat = cid_sel
+                            pg_call("sendMessage", {"chat_id": chat_id, "text": f"🎯 Целевой чат: {known_groups[cid_sel]} ({cid_sel})"})
+                        else:
+                            pg_call("sendMessage", {"chat_id": chat_id, "text": "Не нашёл такой чат. Список: `/chats` 🐾"})
+                        continue
+
+                    if low.startswith("/say"):
+                        if chat.get("type") != "private":
+                            try:
+                                pg_call("deleteMessage", {"chat_id": chat_id, "message_id": msg["message_id"]})
+                            except Exception:
+                                pass
+                            pg_call("sendMessage", {"chat_id": OWNER_ID, "text": "Хозяин, `/say` пиши мне сюда в личку 🐱"})
+                            continue
+                        stxt = re.sub(r"^/say(?:@barsik_chat_bot)?\s*", "", text, flags=re.IGNORECASE).strip()
+                        tgid = owner_target_chat or (next(iter(known_groups)) if known_groups else None)
+                        if not stxt or not tgid:
+                            pg_call("sendMessage", {"chat_id": chat_id, "text": "Напиши `/say текст` (и убедись, что группа есть в `/chats`) 🐾"})
+                            continue
+                        pg_call("sendMessage", {"chat_id": int(tgid) if str(tgid).lstrip("-").isdigit() else tgid, "text": stxt})
+                        pg_call("sendMessage", {"chat_id": chat_id, "text": f"✅ Отправлено в «{known_groups.get(str(tgid), tgid)}»: {stxt}"})
+                        continue
+
+                    if low.startswith("/mood"):
+                        ma = re.sub(r"^/mood(?:@barsik_chat_bot)?\s*", "", low).strip().replace("ё", "е")
+                        lbs = {"добрый": "Ласковый мурлыка 😻", "дерзкий": "Дерзкий уличный кот 😼", "ученый": "Учёный профессор 🎓", "база": "Стандартный Барсик 🐱"}
+                        if ma not in lbs:
+                            pg_call("sendMessage", {"chat_id": chat_id, "text": "Выбери: `/mood добрый`, `/mood дерзкий`, `/mood ученый` или `/mood база` 🐾"})
+                            continue
+                        st["mood_name"] = ma
+                        st["history"] = []
+                        if owner_target_chat:
+                            gst = get_chat_state(owner_target_chat)
+                            gst["mood_name"] = ma
+                            gst["history"] = []
+                        pg_call("sendMessage", {"chat_id": chat_id, "text": f"Характер переключён на: **{lbs[ma]}** 🐾"})
+                        continue
+                    if low.startswith("/language") or low.startswith("/lang"):
+                        la = re.sub(r"^/(?:language|lang)(?:@barsik_chat_bot)?\s*", "", text, flags=re.IGNORECASE).strip()
+                        if not la:
+                            pg_call("sendMessage", {"chat_id": chat_id, "text": f"🌍 Язык сейчас: **{st.get('lang') or 'русский'}**\nПример: `/language немецкий` | Сброс: `/language русский`"})
+                            continue
+                        val = "" if la.lower() in ("русский", "ru", "сброс", "база", "off") else la
+                        st["lang"] = val
+                        st["history"] = []
+                        if owner_target_chat:
+                            gst = get_chat_state(owner_target_chat)
+                            gst["lang"] = val
+                            gst["history"] = []
+                        pg_call("sendMessage", {"chat_id": chat_id, "text": f"🌍 Язык переключён на: **{val or 'русский'}**!"})
+                        continue
+
+                    if low.startswith("/roast"):
+                        tgid = owner_target_chat if (chat.get("type") == "private" and owner_target_chat) else chat_id
+                        tst = get_chat_state(tgid)
+                        arg = re.sub(r"^/roast(?:@barsik_chat_bot)?\s*", "", low).strip().lstrip("@")
+                        if not arg and reply_to:
+                            rf = reply_to.get("from") or {}
+                            arg = str(rf.get("username") or rf.get("id") or "").lstrip("@").lower()
+                        rec = tst.get("recent_msgs", [])
+                        ul = [m["text"] for m in rec if arg and (m["uname"] == arg or m["id"] == arg or m["name"].lower() == arg)]
+                        tl = f"@{arg}" if arg else (rec[-1]["name"] if rec else "участника")
+                        if not ul and rec:
+                            ul = [rec[-1]["text"]]
+                        ans = barsik_ai.ask_barsik(tst, "ХОЗЯИН @anonim", f"Сделай смешную стендап-прожарку для {tl} по фразам: {' | '.join(ul[-6:])}", True)
+                        pg_call("sendMessage", {"chat_id": tgid, "text": f"🔥 Прожарка для {tl}:\n\n{ans}"})
+                        continue
+
+                    if low.startswith("/judge"):
+                        tgid = owner_target_chat if (chat.get("type") == "private" and owner_target_chat) else chat_id
+                        tst = get_chat_state(tgid)
+                        rec = tst.get("recent_msgs", [])[-15:]
+                        dump = "\n".join(f"{m['name']}: {m['text']}" for m in rec)
+                        ans = barsik_ai.ask_barsik(tst, "ХОЗЯИН @anonim", f"Разбери спор по фактам и скажи кто прав:\n{dump}", True)
+                        pg_call("sendMessage", {"chat_id": tgid, "text": f"⚖️ Вердикт Барсика:\n\n{ans}"})
+                        continue
+
+                    if low.startswith("/ignore") or low.startswith("/unignore"):
+                        is_u = low.startswith("/unignore")
+                        arg = re.sub(r"^/(?:un)?ignore(?:@barsik_chat_bot)?\s*", "", low).strip().lstrip("@")
+                        if not arg and reply_to:
+                            rf = reply_to.get("from") or {}
+                            arg = str(rf.get("username") or rf.get("id") or "").lstrip("@").lower()
+                        if not arg:
+                            pg_call("sendMessage", {"chat_id": chat_id, "text": f"В игноре: {', '.join(ignored) if ignored else 'пусто'} 🐾"})
+                            continue
+                        if is_u or arg in ignored:
+                            ignored.discard(arg)
+                            pg_call("sendMessage", {"chat_id": chat_id, "text": f"Снял игнор с @{arg} 🐱"})
+                        else:
+                            ignored.add(arg)
+                            pg_call("sendMessage", {"chat_id": chat_id, "text": f"Игнорирую @{arg} 😼"})
+                        continue
+
+                    if low.startswith("/addkey"):
+                        nk = re.sub(r"^/addkey(?:@barsik_chat_bot)?\s*", "", text, flags=re.IGNORECASE).strip()
+                        if nk:
+                            barsik_ai.save_new_api_key(nk)
+                            pg_call("sendMessage", {"chat_id": chat_id, "text": "✅ Ключ сохранён!"})
+                        continue
+
+                    if low.startswith("/status"):
+                        pg_call("sendMessage", {"chat_id": chat_id, "text": f"🐾 Статус Барсика:\n• Состояние: {'включён ✅' if bot_enabled else 'выключен 💤'}\n• Режим: {st.get('mood_name', 'база')} | Язык: {st.get('lang') or 'русский'}\n• Групп: {len(known_groups)}"})
+                        continue
+
+                    if low.startswith("/reset"):
+                        st.update({"history": [], "active": False, "used": set(), "need": "", "score": 0, "guess_num": None})
+                        pg_call("sendMessage", {"chat_id": chat_id, "text": "Память и игры очищены, хозяин @anonim! 🐱"})
+                        continue
+
+                    if low.startswith("/leave"):
+                        pg_call("sendMessage", {"chat_id": chat_id, "text": "Слушаюсь, хозяин @anonim! Ухожу 🐾"})
+                        pg_call("leaveChat", {"chat_id": chat_id})
+                        continue
+                if not bot_enabled or not text:
+                    continue
+
+                gr = cat_games.handle_game_command(text, low, sender, reply_to)
+                if gr:
+                    pg_call("sendMessage", {"chat_id": chat_id, "text": gr})
+                    continue
+
+                smap = st.setdefault("user_stats", {})
+                us = smap.setdefault(str(sender_id), {"name": sender_name, "msgs": 0})
+                us["name"] = sender_name
+                us["msgs"] += 1
+
+                if low.startswith("/stats"):
+                    top = sorted(smap.values(), key=lambda x: x["msgs"], reverse=True)[:7]
+                    pg_call("sendMessage", {"chat_id": chat_id, "text": "📊 Активность чата:\n" + "\n".join(f"{i+1}. {u['name']} — {u['msgs']}" for i, u in enumerate(top))})
+                    continue
+
+                if low.startswith("/start"):
+                    st["dialog_until"] = now + 240
+                    st["last_user"] = sender_id
+                    pg_call("sendMessage", {"chat_id": chat_id, "text": "Мяу! Я Барсик 🐱 Пиши `/tail` (хвост), `/battle` (кошачья битва), `/shop` (магазин), `/top` (топ) или просто общайся со мной!"})
+                    continue
+
+                if low.startswith("/guess") or (mentions_barsik and "угадай число" in low):
+                    st["guess_num"] = random.randint(1, 100)
+                    st["guess_tries"] = 0
+                    pg_call("sendMessage", {"chat_id": chat_id, "text": f"Загадал число от 1 до 100! 🎲 Пиши вариант, {sender_name}"})
+                    continue
+
+                if st.get("guess_num"):
+                    if "стоп число" in low:
+                        st["guess_num"] = None
+                        pg_call("sendMessage", {"chat_id": chat_id, "text": "Закрыли угадайку 🐾"})
+                        continue
+                    if re.fullmatch(r"\d{1,3}", text.strip()):
+                        num = int(text.strip())
+                        st["guess_tries"] = st.get("guess_tries", 0) + 1
+                        sec = st["guess_num"]
+                        if num == sec:
+                            tr = st["guess_tries"]
+                            st["guess_num"] = None
+                            pg_call("sendMessage", {"chat_id": chat_id, "text": f"В точку, {sender_name}! 🎉 Это {sec}! Угадал с {tr}-й попытки 🏆"})
+                        else:
+                            pg_call("sendMessage", {"chat_id": chat_id, "text": f"Моё число {'БОЛЬШЕ' if num < sec else 'МЕНЬШЕ'}, чем {num}"})
+                        continue
+
+                if st["active"] and any(w in low for w in ("стоп игра", "хватит играть", "/stop", "сдаюсь")):
+                    sc = st["score"]
+                    st.update({"active": False, "used": set(), "need": "", "score": 0})
+                    pg_call("sendMessage", {"chat_id": chat_id, "text": f"Заканчиваем! Счёт: {sc} 🏆"})
+                    continue
+
+                if low.startswith("/play") or (mentions_barsik and any(w in low for w in ("поиграем", "играть", "в города"))):
+                    fc = random.choice(CITIES)
+                    nd = last_valid_letter(fc)
+                    st.update({"active": True, "used": {normalize_city(fc)}, "need": nd, "score": 1})
+                    pg_call("sendMessage", {"chat_id": chat_id, "text": f"Погнали в «Города»! 🏙 Я начинаю: {fc}. Тебе на «{nd.upper()}»!"})
+                    continue
+
+                if st["active"]:
+                    cr = re.sub(r"^/c(?:@barsik_chat_bot)?\s*", "", low)
+                    cand = normalize_city(cr)
+                    if cand and len(cand.split()) <= 3 and "?" not in text and not mentions_barsik:
+                        if cand not in CITY_MAP:
+                            pg_call("sendMessage", {"chat_id": chat_id, "text": f"Города «{cr.strip()}» не знаю 🐱 Назови на «{st['need'].upper()}»"})
+                            continue
+                        rc = CITY_MAP[cand]
+                        if st["need"] and not cand.startswith(st["need"]):
+                            pg_call("sendMessage", {"chat_id": chat_id, "text": f"Нужен город на «{st['need'].upper()}» 🐾"})
+                            continue
+                        if cand in st["used"]:
+                            pg_call("sendMessage", {"chat_id": chat_id, "text": f"{rc} уже был! Назови другой 🐱"})
+                            continue
+                        st["used"].add(cand)
+                        st["score"] += 1
+                        nl = last_valid_letter(rc)
+                        opts = [c for c in CITIES if normalize_city(c).startswith(nl) and normalize_city(c) not in st["used"]]
+                        if not opts:
+                            sc = st["score"]
+                            st.update({"active": False, "used": set(), "need": "", "score": 0})
+                            pg_call("sendMessage", {"chat_id": chat_id, "text": f"Сдаюсь! Ты победил (счёт: {sc}) 🏆"})
+                            continue
+                        bc = random.choice(opts)
+                        st["used"].add(normalize_city(bc))
+                        st["score"] += 1
+                        st["need"] = last_valid_letter(bc)
+                        pg_call("sendMessage", {"chat_id": chat_id, "text": f"Принято: {rc} ✅ Мой город: {bc} (счёт: {st['score']}). Тебе на «{st['need'].upper()}» 🐾"})
+                        continue
+
+                in_dlg = (now < st.get("dialog_until", 0) and st.get("last_user") == sender_id)
+                if mentions_barsik or is_reply_to_bot or chat.get("type") == "private" or in_dlg:
+                    st["dialog_until"] = now + (600 if owner_flag else 240)
+                    st["last_user"] = sender_id
+                    try:
+                        pg_call("sendChatAction", {"chat_id": chat_id, "action": "typing"})
+                    except Exception:
+                        pass
+                    ans = barsik_ai.ask_barsik(st, sender_name, text, owner_flag)
+                    pg_call("sendMessage", {"chat_id": chat_id, "text": ans})
+                    continue
+
+                if random.random() < 0.05:
+                    pg_call("sendMessage", {"chat_id": chat_id, "text": "мяу"})
+
+            time.sleep(0.05 if results else 0.15)
+        except Exception as err:
+            print("Loop err:", err, flush=True)
+            time.sleep(1)
+
+if __name__ == "__main__":
+    run()
