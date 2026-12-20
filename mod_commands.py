@@ -10,6 +10,27 @@ RANK_NAMES = {
     5: "Создатель чата 👑"
 }
 
+def safe_delete(pg_call, chat_id, msg_id):
+    if not msg_id:
+        return {"ok": False}
+    cands = [chat_id]
+    try:
+        ci = int(chat_id)
+        if ci < -1000000000000:
+            raw_id = abs(ci) - 1000000000000
+            cands.extend([raw_id, -raw_id])
+        elif ci < 0:
+            cands.append(abs(ci))
+    except Exception:
+        pass
+    last_r = {"ok": False}
+    for c in cands:
+        r = pg_call("deleteMessage", {"chat_id": c, "message_id": msg_id)
+        if r.get("ok"):
+            return r
+        last_r = r
+    return last_r
+
 def resolve_target(chat_id, text_arg, reply_to):
     if reply_to:
         rf = reply_to.get("from") or {}
@@ -21,7 +42,7 @@ def resolve_target(chat_id, text_arg, reply_to):
             if m.get("username") == clean_arg or str(m.get("user_id")) == clean_arg or m.get("first_name", "").lower() == clean_arg:
                 return m
         db = db_sync.load_cache()
-        for m in db.get("members", {}).values():
+        for m in db.get("members", {).values():
             if m.get("username") == clean_arg or str(m.get("user_id")) == clean_arg or m.get("first_name", "").lower() == clean_arg:
                 return db_sync.get_member(chat_id, m["user_id"], m.get("first_name") or "Участник", m.get("username") or "")
     return None
@@ -35,15 +56,15 @@ def handle_moderation(pg_call, chat_id, msg, sender, text, low, reply_to):
 
     mid_cur = msg.get("message_id") or msg.get("id")
     if not is_boss and (actor.get("is_banned") or now < float(actor.get("muted_until", 0))):
-        r_del = pg_call("deleteMessage", {"chat_id": chat_id, "message_id": mid_cur})
+        r_del = safe_delete(pg_call, chat_id, mid_cur)
         print("DEL_MUTE:", chat_id, uid, r_del, flush=True)
         return ""
     if not is_boss and actor["rank"] == 0:
         if cfg.get("locked"):
-            pg_call("deleteMessage", {"chat_id": chat_id, "message_id": msg["message_id"]})
+            safe_delete(pg_call, chat_id, msg["message_id"])
             return ""
-        if cfg.get("antispam") and re.search(r"(?:https?://|t\.me/|peargram\.|@[a-zA-Z0-9_]{4,})", low):
-            pg_call("deleteMessage", {"chat_id": chat_id, "message_id": msg["message_id"]})
+        if cfg.get("antispam") and re.search(r"(?:https?://|t\.me/|peargram\.|@[a-zA-Z0-9_]{4,)", low):
+            safe_delete(pg_call, chat_id, msg["message_id"])
             return f"🛡 Антиспам: сообщение от {actor['first_name']} удалено (ссылки запрещены)."
 
     if low in ("правила", "/rules"):
@@ -92,7 +113,7 @@ def handle_moderation(pg_call, chat_id, msg, sender, text, low, reply_to):
         if not members:
             return "👮 В этом чате пока не назначены модераторы. Назначить: повысить 4 в ответ на сообщение."
         members.sort(key=lambda x: x["rank"], reverse=True)
-        lines = [f"• {m['first_name']} — {RANK_NAMES.get(m['rank'], m['rank'])} (ранг {m['rank']})" for m in members]
+        lines = [f"• {m['first_name']} — {RANK_NAMES.get(m['rank'], m['rank'])} (ранг {m['rank'])" for m in members]
         return "👮 Состав администрации чата:\n\n" + "\n".join(lines)
 
     if low.startswith(("повысить", "/rank")):
@@ -107,7 +128,7 @@ def handle_moderation(pg_call, chat_id, msg, sender, text, low, reply_to):
             return "Укажи участника реплаем или через @username: повысить 3 @user"
         target["rank"] = lvl
         db_sync.save_member(target)
-        return f"🎖 {target['first_name']} назначен на должность: {RANK_NAMES[lvl]} (ранг {lvl})!"
+        return f"🎖 {target['first_name']} назначен на должность: {RANK_NAMES[lvl]} (ранг {lvl)!"
 
     if low.startswith(("понизить", "разжаловать", "снять", "/unrank")):
         if not is_boss:
@@ -123,8 +144,8 @@ def handle_moderation(pg_call, chat_id, msg, sender, text, low, reply_to):
         if actor["rank"] < 1 and not is_boss:
             return "⛔ Нужен ранг 1+."
         if reply_to and reply_to.get("message_id"):
-            pg_call("deleteMessage", {"chat_id": chat_id, "message_id": reply_to["message_id"]})
-            pg_call("deleteMessage", {"chat_id": chat_id, "message_id": msg["message_id"]})
+            safe_delete(pg_call, chat_id, reply_to["message_id"])
+            safe_delete(pg_call, chat_id, msg["message_id"])
             return ""
         return "Ответь этой командой на сообщение, которое нужно удалить."
 
@@ -150,9 +171,9 @@ def handle_moderation(pg_call, chat_id, msg, sender, text, low, reply_to):
             target["warns"] = 0
             target["is_banned"] = True
             db_sync.save_member(target)
-            return f"🚫 {target['first_name']} получил последний варн ({max_w}/{max_w}) и забанен (все его сообщения будут удаляться)!\nПричина: {reason}"
+            return f"🚫 {target['first_name']} получил последний варн ({max_w}/{max_w) и забанен (все его сообщения будут удаляться)!\nПричина: {reason}"
         db_sync.save_member(target)
-        return f"⚠️ {target['first_name']} получил предупреждение ({target['warns']}/{max_w}).\nПричина: {reason}"
+        return f"⚠️ {target['first_name']} получил предупреждение ({target['warns']}/{max_w).\nПричина: {reason}"
 
     if low.startswith("снять варн") or low.startswith("/unwarn"):
         if actor["rank"] < 1 and not is_boss:

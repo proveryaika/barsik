@@ -59,17 +59,38 @@ HELP_TEXT = (
     "• `+антиспам` / `-антиспам` / `закрыть чат` / `открыть чат` / `приветствие [текст]` / `установить правила [текст]`"
 )
 
-MSG_AUTHORS = {}
+def remember_msg_author(chat_id, mid, sender):
+    if not mid or not sender or not sender.get("id"):
+        return
+    db = db_sync.load_cache()
+    ma = db.setdefault("msg_authors", {})
+    ma[f"{chat_id}:{mid}"] = {
+        "id": sender["id"],
+        "first_name": sender.get("first_name") or "Участник",
+        "username": sender.get("username") or "",
+        "is_bot": bool(sender.get("is_bot"))
+    }
+    if len(ma) > 600:
+        for k in list(ma.keys())[:100]:
+            ma.pop(k, None)
+    db_sync.save_cache(db)
 
 def extract_reply_to(chat_id, msg):
     rt = msg.get("reply_to_message")
     if isinstance(rt, dict) and rt:
-        if not (rt.get("from") or {}).get("id"):
+        rf = rt.get("from") or rt.get("user") or rt.get("sender") or {}
+        if not rf.get("id"):
+            alt_uid = rt.get("from_id") or rt.get("sender_id") or rt.get("user_id")
+            if alt_uid:
+                rf = {"id": alt_uid, "first_name": rt.get("first_name") or "Участник", "username": rt.get("username") or ""}
+        if not rf.get("id"):
             mid = rt.get("message_id") or rt.get("id")
-            cached = MSG_AUTHORS.get(f"{chat_id}:{mid}") if mid else None
-            if cached:
-                rt = dict(rt)
-                rt["from"] = cached
+            if mid:
+                db = db_sync.load_cache()
+                rf = db.get("msg_authors", {}).get(f"{chat_id}:{mid}") or {}
+        if rf.get("id"):
+            rt = dict(rt)
+            rt["from"] = rf
         return rt
     rid = (
         msg.get("reply_to_msg_id")
@@ -78,9 +99,10 @@ def extract_reply_to(chat_id, msg):
         or (msg.get("reply_to") or {}).get("message_id")
     )
     if rid:
-        cached = MSG_AUTHORS.get(f"{chat_id}:{rid}")
-        if cached:
-            return {"message_id": rid, "from": cached}
+        db = db_sync.load_cache()
+        rf = db.get("msg_authors", {}).get(f"{chat_id}:{rid}")
+        if rf:
+            return {"message_id": rid, "from": rf}
     return {}
 
 def run():
@@ -131,10 +153,7 @@ def run():
                     continue
                 print("IRIS_IN:", chat_id, sender.get("username"), repr(text), "KEYS:", list(msg.keys()), flush=True)
                 mid_cur = msg.get("message_id") or msg.get("id")
-                if mid_cur and sender.get("id"):
-                    MSG_AUTHORS[f"{chat_id}:{mid_cur}"] = sender
-                    if len(MSG_AUTHORS) > 2000:
-                        MSG_AUTHORS.pop(next(iter(MSG_AUTHORS)))
+                remember_msg_author(chat_id, mid_cur, sender)
                 reply_to = extract_reply_to(chat_id, msg)
 
                 if db_sync.is_creator(sender.get("id"), sender.get("username") or "") and low.startswith("/setdbkey "):
@@ -143,7 +162,7 @@ def run():
                     pg_call("sendMessage", {"chat_id": chat_id, "text": "✅ Ключ Supabase сохранён! Синхронизация активна."})
                     continue
 
-                if low in ("пинг", "ping", "бот", "ирис"):
+                if low in ("пинг", "ping", "бот", "ирис", "ирис на месте"):
                     pg_call("sendMessage", {"chat_id": chat_id, "text": "✅ На месте! Все модули работают."})
                     continue
 

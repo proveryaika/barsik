@@ -152,7 +152,14 @@ def handle_social(chat_id, sender, text, low, reply_to):
         db_sync.save_member(me)
         return res
 
-    # 5. Мини-команды для всех: выбери, вероятность, шар, кубик, айди
+    # 5. Мини-команды для всех: ирис кто ..., выбери, вероятность, шар, кубик, айди
+    if (low.startswith(("ирис кто ", "кто ")) and low not in ("кто я", "кто ты", "кто админ") and not low.startswith("кто ты ")):
+        q = re.sub(r"^(?:ирис\s+кто|кто)\s+", "", text, flags=re.IGNORECASE).strip().rstrip("?")
+        members = db_sync.list_chat_members(chat_id)
+        if members and q:
+            chosen = random.choice(members)
+            return f"🔮 Я думаю, что {q} — это {display_name(chosen)}!"
+
     if low.startswith("выбери "):
         opts = re.split(r"\s+или\s+", text[7:].strip(), flags=re.IGNORECASE)
         if len(opts) >= 2:
