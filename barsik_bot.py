@@ -258,12 +258,12 @@ def run():
 
                     if low.startswith("/off"):
                         bot_enabled = False
-                        pg_call("sendMessage", {"chat_id": chat_id, "text": "💤 Барсик выключен. Команды `/say` и `/on` работают, хозяин @anonim!"})
+                        pg_call("sendMessage", {"chat_id": chat_id, "text": "💤 Барсик выключен. Команды `/say` и `/on` работают, бро!"})
                         continue
 
                     if low.startswith("/on"):
                         bot_enabled = True
-                        pg_call("sendMessage", {"chat_id": chat_id, "text": "☀️ Мяу! Барсик проснулся и снова в строю, хозяин @anonim! 🐱"})
+                        pg_call("sendMessage", {"chat_id": chat_id, "text": "☀️ Мяу! Барсик проснулся и снова в строю, бро! 🐱"})
                         continue
 
                     if low.startswith("/chats"):
@@ -293,7 +293,7 @@ def run():
                                 pg_call("deleteMessage", {"chat_id": chat_id, "message_id": msg["message_id"]})
                             except Exception:
                                 pass
-                            pg_call("sendMessage", {"chat_id": OWNER_ID, "text": "Хозяин, `/say` пиши мне сюда в личку 🐱"})
+                            pg_call("sendMessage", {"chat_id": OWNER_ID, "text": "Бро, `/say` пиши мне сюда в личку 🐱"})
                             continue
                         stxt = re.sub(r"^/say(?:@barsik_bot)?\s*", "", text, flags=re.IGNORECASE).strip()
                         tgid = owner_target_chat or (next(iter(known_groups)) if known_groups else None)
@@ -356,7 +356,7 @@ def run():
                         tl = f"@{arg}" if arg else (rec[-1]["name"] if rec else "участника")
                         if not ul and rec:
                             ul = [rec[-1]["text"]]
-                        ans = barsik_ai.ask_barsik(tst, "ХОЗЯИН @anonim", f"Сделай смешную стендап-прожарку для {tl} по фразам: {' | '.join(ul[-6:])}", True)
+                        ans = barsik_ai.ask_barsik(tst, "бро", f"Сделай смешную стендап-прожарку для {tl} по фразам: {' | '.join(ul[-6:])}", True)
                         pg_call("sendMessage", {"chat_id": tgid, "text": f"🔥 Прожарка для {tl}:\n\n{ans}"})
                         continue
 
@@ -365,7 +365,7 @@ def run():
                         tst = get_chat_state(tgid)
                         rec = tst.get("recent_msgs", [])[-15:]
                         dump = "\n".join(f"{m['name']}: {m['text']}" for m in rec)
-                        ans = barsik_ai.ask_barsik(tst, "ХОЗЯИН @anonim", f"Разбери спор по фактам и скажи кто прав:\n{dump}", True)
+                        ans = barsik_ai.ask_barsik(tst, "бро", f"Разбери спор по фактам и скажи кто прав:\n{dump}", True)
                         pg_call("sendMessage", {"chat_id": tgid, "text": f"⚖️ Вердикт Барсика:\n\n{ans}"})
                         continue
 
@@ -405,7 +405,7 @@ def run():
                         st.update({"history": [], "active": False, "used": set(), "need": "", "score": 0, "guess_num": None})
                         if owner_target_chat:
                             get_chat_state(owner_target_chat).update({"history": [], "active": False, "used": set(), "need": "", "score": 0, "guess_num": None})
-                        pg_call("sendMessage", {"chat_id": chat_id, "text": "Память и игры очищены (и в личке, и в группе), хозяин @anonim! 🐱"})
+                        pg_call("sendMessage", {"chat_id": chat_id, "text": "Память и игры очищены (и в личке, и в группе), бро! 🐱"})
                         continue
 
                     if low.startswith("/leave"):
@@ -413,7 +413,7 @@ def run():
                         if str(tgid) == str(OWNER_ID):
                             pg_call("sendMessage", {"chat_id": chat_id, "text": "Из лички выйти нельзя, выбери группу через `/chats` 🐾"})
                             continue
-                        pg_call("sendMessage", {"chat_id": tgid, "text": "Слушаюсь, хозяин @anonim! Ухожу 🐾"})
+                        pg_call("sendMessage", {"chat_id": tgid, "text": "Слушаюсь, бро! Ухожу 🐾"})
                         pg_call("leaveChat", {"chat_id": tgid})
                         known_groups.pop(str(tgid), None)
                         if str(owner_target_chat) == str(tgid):
