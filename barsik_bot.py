@@ -127,10 +127,29 @@ known_groups = {}
 owner_target_chat = None
 bot_enabled = True
 
+def load_groups_state():
+    global known_groups, owner_target_chat
+    try:
+        db = cat_games.load_db()
+        known_groups = dict(db.get("known_groups") or {})
+        owner_target_chat = db.get("owner_target_chat") or (next(iter(known_groups)) if known_groups else None)
+    except Exception:
+        pass
+
+def save_groups_state():
+    try:
+        db = cat_games.load_db()
+        db["known_groups"] = known_groups
+        db["owner_target_chat"] = owner_target_chat
+        cat_games.save_db(db)
+    except Exception:
+        pass
+
 def get_chat_state(cid):
     return local_chats.setdefault(str(cid), {"active": False, "used": set(), "need": "", "score": 0, "dialog_until": 0.0, "last_user": 0})
 def run():
     global owner_target_chat, bot_enabled
+    load_groups_state()
     try:
         pg_call("deleteWebhook", {"drop_pending_updates": False})
     except Exception:
@@ -169,9 +188,13 @@ def run():
                     continue
 
                 if chat.get("type") in ("group", "supergroup"):
-                    known_groups[str(chat_id)] = chat.get("title") or f"Чат {chat_id}"
-                    if not owner_target_chat:
-                        owner_target_chat = str(chat_id)
+                    old_t = known_groups.get(str(chat_id))
+                    new_t = chat.get("title") or f"Чат {chat_id}"
+                    if old_t != new_t or not owner_target_chat:
+                        known_groups[str(chat_id)] = new_t
+                        if not owner_target_chat:
+                            owner_target_chat = str(chat_id)
+                        save_groups_state()
 
                 text = str(msg.get("text") or msg.get("caption") or "").strip()
                 media_obj = msg.get("audio") or msg.get("document") or msg.get("voice") or msg.get("video")
@@ -257,6 +280,7 @@ def run():
                         if cid_sel:
                             known_groups.setdefault(cid_sel, f"Чат {cid_sel}")
                             owner_target_chat = cid_sel
+                            save_groups_state()
                             pg_call("sendMessage", {"chat_id": chat_id, "text": f"🎯 Целевой чат: {known_groups[cid_sel]} ({cid_sel})"})
                         else:
                             pg_call("sendMessage", {"chat_id": chat_id, "text": "Не нашёл такой чат. Список: `/chats` 🐾"})
@@ -335,19 +359,23 @@ def run():
 
                     if low.startswith("/ignore") or low.startswith("/unignore"):
                         is_u = low.startswith("/unignore")
+                        tgid = owner_target_chat if (chat.get("type") == "private" and owner_target_chat) else chat_id
+                        t_ign = get_chat_state(tgid).setdefault("ignored", set())
                         arg = re.sub(r"^/(?:un)?ignore(?:@barsik_chat_bot)?\s*", "", low).strip().lstrip("@")
                         if not arg and reply_to:
                             rf = reply_to.get("from") or {}
                             arg = str(rf.get("username") or rf.get("id") or "").lstrip("@").lower()
                         if not arg:
-                            pg_call("sendMessage", {"chat_id": chat_id, "text": f"В игноре: {', '.join(ignored) if ignored else 'пусто'} 🐾"})
+                            pg_call("sendMessage", {"chat_id": chat_id, "text": f"В игноре целевого чата: {', '.join(t_ign) if t_ign else 'пусто'} 🐾"})
                             continue
-                        if is_u or arg in ignored:
+                        if is_u or arg in t_ign:
+                            t_ign.discard(arg)
                             ignored.discard(arg)
                             pg_call("sendMessage", {"chat_id": chat_id, "text": f"Снял игнор с @{arg} 🐱"})
                         else:
+                            t_ign.add(arg)
                             ignored.add(arg)
-                            pg_call("sendMessage", {"chat_id": chat_id, "text": f"Игнорирую @{arg} 😼"})
+                            pg_call("sendMessage", {"chat_id": chat_id, "text": f"Игнорирую @{arg} в группе 😼"})
                         continue
 
                     if low.startswith("/addkey"):
@@ -363,12 +391,24 @@ def run():
 
                     if low.startswith("/reset"):
                         st.update({"history": [], "active": False, "used": set(), "need": "", "score": 0, "guess_num": None})
-                        pg_call("sendMessage", {"chat_id": chat_id, "text": "Память и игры очищены, хозяин @anonim! 🐱"})
+                        if owner_target_chat:
+                            get_chat_state(owner_target_chat).update({"history": [], "active": False, "used": set(), "need": "", "score": 0, "guess_num": None})
+                        pg_call("sendMessage", {"chat_id": chat_id, "text": "Память и игры очищены (и в личке, и в группе), хозяин @anonim! 🐱"})
                         continue
 
                     if low.startswith("/leave"):
-                        pg_call("sendMessage", {"chat_id": chat_id, "text": "Слушаюсь, хозяин @anonim! Ухожу 🐾"})
-                        pg_call("leaveChat", {"chat_id": chat_id})
+                        tgid = owner_target_chat if (chat.get("type") == "private" and owner_target_chat) else chat_id
+                        if str(tgid) == str(OWNER_ID):
+                            pg_call("sendMessage", {"chat_id": chat_id, "text": "Из лички выйти нельзя, выбери группу через `/chats` 🐾"})
+                            continue
+                        pg_call("sendMessage", {"chat_id": tgid, "text": "Слушаюсь, хозяин @anonim! Ухожу 🐾"})
+                        pg_call("leaveChat", {"chat_id": tgid})
+                        known_groups.pop(str(tgid), None)
+                        if str(owner_target_chat) == str(tgid):
+                            owner_target_chat = next(iter(known_groups)) if known_groups else None
+                        save_groups_state()
+                        if chat.get("type") == "private":
+                            pg_call("sendMessage", {"chat_id": chat_id, "text": f"✅ Вышел из группы `{tgid}`"})
                         continue
                 if not bot_enabled or not text:
                     continue
