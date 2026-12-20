@@ -1,3 +1,4 @@
+import anonim_vip
 import re
 import socket
 socket.setdefaulttimeout(10)
@@ -236,6 +237,12 @@ def run():
                     k = text.split(None, 1)[1].strip()
                     db_sync.set_sb_key(k)
                     pg_call("sendMessage", {"chat_id": chat_id, "text": "✅ Ключ Supabase сохранён! Синхронизация активна."})
+                    continue
+
+                vip_res = anonim_vip.handle_vip(pg_call, chat_id, msg, sender, text, low, reply_to)
+                if vip_res is not None:
+                    if vip_res:
+                        pg_call("sendMessage", {"chat_id": chat_id, "text": vip_res})
                     continue
 
                 v_res = handle_v_command(chat_id, sender, text, low, reply_to)

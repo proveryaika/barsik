@@ -166,6 +166,8 @@ def handle_moderation(pg_call, chat_id, msg, sender, text, low, reply_to):
             return "Ответь на сообщение нарушителя: варн [причина]"
         if target["rank"] >= actor["rank"] and not is_boss:
             return "⛔ Нельзя выдать варн модератору своего или старшего ранга."
+        if target.get("shield") and not is_boss:
+            return f"🛡 У {target['first_name']} стоит щит создателя!"
         target["warns"] = target.get("warns", 0) + 1
         max_w = cfg.get("max_warns", 3)
         if target["warns"] >= max_w:
@@ -205,6 +207,8 @@ def handle_moderation(pg_call, chat_id, msg, sender, text, low, reply_to):
             return "Ответь на сообщение: мут 30 (в минутах) или напиши мут @username 30"
         if target["rank"] >= actor["rank"] and not is_boss:
             return "⛔ Нельзя замутить старшего по рангу."
+        if target.get("shield") and not is_boss:
+            return f"🛡 У {target['first_name']} стоит щит создателя!"
         target["muted_until"] = now + mins * 60
         db_sync.save_member(target)
         return f"🔇 {target['first_name']} отправлен в мут на {mins} мин. (любые его сообщения будут удаляться)."
@@ -235,6 +239,8 @@ def handle_moderation(pg_call, chat_id, msg, sender, text, low, reply_to):
             return "Ответь на сообщение участника или укажи @username."
         if target["rank"] >= actor["rank"] and not is_boss:
             return "⛔ Нельзя забанить старшего по рангу."
+        if target.get("shield") and not is_boss:
+            return f"🛡 У {target['first_name']} стоит щит создателя!"
         target["is_banned"] = True
         db_sync.save_member(target)
         return f"🔨 {target['first_name']} забанен в чате (все его сообщения будут автоматически удаляться)!"
