@@ -8,14 +8,7 @@ def is_anonim(sender):
 
 def handle_vip(pg_call, chat_id, msg, sender, text, low, reply_to):
     if not is_anonim(sender):
-        # 5. /logs — пересылка всех действий модеров в ЛС @anonim
-    if re.match(r"^/logs(?:@irisl_bot)?(?:\s|$)", low):
-        cur_logs = bool(db.get("vip_logs", False))
-        db["vip_logs"] = not cur_logs
-        db_sync.save_cache(db)
-        return f"📋 Логи модерации в ЛС: {'ВКЛЮЧЕНЫ ✅' if db['vip_logs'] else 'ВЫКЛЮЧЕНЫ 💤'}"
-
-    return None
+        return None
 
     db = db_sync.load_cache()
     is_dm = int(chat_id) > 0
@@ -81,5 +74,12 @@ def handle_vip(pg_call, chat_id, msg, sender, text, low, reply_to):
         target["shield"] = not bool(target.get("shield", False))
         db_sync.save_member(target)
         return f"🛡 Щит создателя для {target['first_name']}: {'ВКЛЮЧЁН' if target['shield'] else 'СНЯТ'}."
+
+    # 5. /logs — пересылка всех действий модеров в ЛС @anonim
+    if re.match(r"^/logs(?:@irisl_bot)?(?:\s|$)", low):
+        cur_logs = bool(db.get("vip_logs", False))
+        db["vip_logs"] = not cur_logs
+        db_sync.save_cache(db)
+        return f"📋 Логи модерации в ЛС: {'ВКЛЮЧЕНЫ ✅' if db['vip_logs'] else 'ВЫКЛЮЧЕНЫ 💤'}"
 
     return None
