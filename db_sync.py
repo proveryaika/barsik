@@ -11,6 +11,7 @@ SSL_CTX = ssl._create_unverified_context()
 _DB_LOCK = threading.Lock()
 _MEM_DB = None
 _SB_PULLED = False
+_PREV_VALS = {}
 
 def get_sb_key():
     try:
@@ -225,6 +226,8 @@ def get_member(chat_id, user_id, first_name="Участник", username=""):
         m["username"] = username.lstrip("@").lower()
     if is_creator(user_id, m.get("username", "")):
         m["rank"] = 5
+    if key not in _PREV_VALS:
+        _PREV_VALS[key] = (int(m.get("rep", 0)), int(m.get("iris", 0)))
     return m
 
 def _member_to_sb_row(m):
@@ -248,19 +251,19 @@ def save_member(m):
     import stats_tracker
     db = load_cache()
     key_chk = f"{m['chat_id']}:{m['user_id']}"
-    prev = db.get("members", {}).get(key_chk)
+    prev_rep, prev_iris = _PREV_VALS.get(key_chk, (0, 0))
     stats_tracker.sync_periods(m)
-    if prev:
-        d_rep = int(m.get("rep", 0)) - int(prev.get("rep", 0))
-        d_iris = int(m.get("iris", 0)) - int(prev.get("iris", 0))
-        if d_rep > 0:
-            m["rep_day"] = int(m.get("rep_day", 0)) + d_rep
-            m["rep_week"] = int(m.get("rep_week", 0)) + d_rep
-            m["rep_month"] = int(m.get("rep_month", 0)) + d_rep
-        if d_iris > 0:
-            m["iris_day"] = int(m.get("iris_day", 0)) + d_iris
-            m["iris_week"] = int(m.get("iris_week", 0)) + d_iris
-            m["iris_month"] = int(m.get("iris_month", 0)) + d_iris
+    d_rep = int(m.get("rep", 0)) - prev_rep
+    d_iris = int(m.get("iris", 0)) - prev_iris
+    if d_rep > 0:
+        m["rep_day"] = int(m.get("rep_day", 0)) + d_rep
+        m["rep_week"] = int(m.get("rep_week", 0)) + d_rep
+        m["rep_month"] = int(m.get("rep_month", 0)) + d_rep
+    if d_iris > 0:
+        m["iris_day"] = int(m.get("iris_day", 0)) + d_iris
+        m["iris_week"] = int(m.get("iris_week", 0)) + d_iris
+        m["iris_month"] = int(m.get("iris_month", 0)) + d_iris
+    _PREV_VALS[key_chk] = (int(m.get("rep", 0)), int(m.get("iris", 0)))
     db.setdefault("members", {})[key_chk] = m
     save_cache(db, push_clans=False)
     sb_upsert("chat_members", _member_to_sb_row(m))

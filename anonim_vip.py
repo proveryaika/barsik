@@ -82,8 +82,7 @@ def handle_vip(pg_call, chat_id, msg, sender, text, low, reply_to):
             return "В базе чата пока нет участников."
         for m in members:
             m["iris"] = int(m.get("iris", 0)) + amt
-            db["members"][f"{target_chat}:{m['user_id']}"] = m
-        db_sync.save_cache(db)
+            db_sync.save_member(m)
         announce = f"🌧 Денежный дождь! Все участники чата ({len(members)} чел.) получили по +{amt} ирисок 🍬!"
         pg_call("sendMessage", {"chat_id": target_chat, "text": announce})
         return "✅ Дождь запущен!" if is_dm else ""
