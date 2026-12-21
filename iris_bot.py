@@ -12,6 +12,7 @@ BOT_PATH = f"/bot{BOT_TOKEN}"
 SSL_CTX = ssl._create_unverified_context()
 _TLS = threading.local()
 SEEN_CQ_IDS = set()
+_LAST_HOUR_POST = None
 
 def pg_call(method, data=None):
     if data and isinstance(data.get("text"), str):
@@ -372,6 +373,22 @@ def run():
                     else:
                         pg_call("sendMessage", {"chat_id": chat_id, "text": soc_res})
                     continue
+
+            try:
+                lt_now = time.localtime()
+                if lt_now.tm_min == 0:
+                    hr_key = time.strftime("%Y-%m-%d %H", lt_now)
+                    global _LAST_HOUR_POST
+                    if _LAST_HOUR_POST != hr_key:
+                        _LAST_HOUR_POST = hr_key
+                        g_id = db_sync.load_cache().get("last_group_id")
+                        if g_id:
+                            threading.Thread(
+                                target=lambda cid_h=int(g_id): pg_call("sendMessage", {"chat_id": cid_h, "text": "Форум PearGram - https://peargram-forum.duckdns.org/"}),
+                                daemon=True
+                            ).start()
+            except Exception:
+                pass
 
             try:
                 with open("iris_heartbeat.txt", "w") as hf:
