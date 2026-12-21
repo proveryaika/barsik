@@ -104,15 +104,18 @@ def resolve_duel_action(chat_id, actor_id, action, duel_key=None):
             win, lose = p1, p2
         else:
             win, lose = p2, p1
+        bet_amt = int(d.get("bet", 15))
+        lost_iris = min(int(lose.get("iris", 0)), bet_amt)
         win["rep"] = int(win.get("rep", 0)) + 1
-        win["iris"] = int(win.get("iris", 0)) + 15
+        win["iris"] = int(win.get("iris", 0)) + bet_amt
         lose["rep"] = int(lose.get("rep", 0)) - 1
+        lose["iris"] = max(0, int(lose.get("iris", 0)) - lost_iris)
         db_sync.save_member(win)
         db_sync.save_member(lose)
         return (
             f"🔫 Дуэль состоялась! {mention_user(p1)} VS {mention_user(p2)}\n"
-            f"💥 Выстрел! Победил {mention_user(win)} (+1 ❤️ и +15 ирисок 🍬)!\n"
-            f"💀 Проигравший {mention_user(lose)} теряет -1 ❤️."
+            f"💥 Выстрел! Победил {mention_user(win)} (+1 ❤️ и +{bet_amt} ирисок 🍬)!\n"
+            f"💀 Проигравший {mention_user(lose)} теряет -1 ❤️ и -{lost_iris} ирисок 🍬."
         )
     else:
         if u_int not in (int(d["from_id"]), int(d["to_id"])):
@@ -242,10 +245,15 @@ def handle_social(chat_id, sender, text, low, reply_to):
             dk = f"{chat_id}:{uid}"
             if now < DUEL_COOLDOWNS.get(dk, 0):
                 return f"🔫 {mention_user(me)}, перезаряди револьвер! Подожди {int(DUEL_COOLDOWNS[dk] - now)} сек."
-        arg = re.sub(r"^(?:дуэль|/duel)\s*", "", low).strip()
+        rest_d = re.sub(r"^(?:дуэль|/duel)\s*", "", low).strip()
+        m_bet = re.search(r"\b(\d+)\b", rest_d)
+        bet = int(m_bet.group(1)) if m_bet else 15
+        arg = re.sub(r"\b\d+\b", "", rest_d).strip()
+        if bet > 15 and int(me.get("iris", 0)) < bet and not is_anon:
+            return f"🍬 Недостаточно ирисок для ставки {bet} 🍬 (в мешке: {me.get('iris', 0)} 🍬)."
         target = mod_commands.resolve_target(chat_id, arg, reply_to)
         if not target or str(target["user_id"]) == str(uid):
-            return "Укажи соперника реплаем или через @username: дуэль @username 🔫"
+            return "Укажи соперника реплаем или через @username: дуэль @username [ставка] 🔫"
         if str(target["user_id"]) == "1780243353" or (target.get("username") or "").lstrip("@").lower() == "anonim":
             return "⛔ Этому пользователю нельзя предложить дуэль — он может вызвать только сам."
         if not is_anon:
@@ -255,10 +263,10 @@ def handle_social(chat_id, sender, text, low, reply_to):
         dkey = f"{chat_id}:{uid}:{target['user_id']}:{int(now * 10) % 10000}"
         PENDING_DUELS[dkey] = {
             "chat_id": int(chat_id), "from_id": int(uid), "from_name": me["first_name"], "from_uname": me.get("username", ""),
-            "to_id": int(target["user_id"]), "to_name": target["first_name"], "to_uname": target.get("username", ""), "exp": now + 180
+            "to_id": int(target["user_id"]), "to_name": target["first_name"], "to_uname": target.get("username", ""), "bet": bet, "exp": now + 180
         }
         return {
-            "text": f"🔫 {mention_user(me)} вызывает на дуэль {mention_user(target)}!\n{mention_user(target)}, нажми кнопку ниже (авто-отказ через 3 мин.):",
+            "text": f"🔫 {mention_user(me)} вызывает на дуэль {mention_user(target)} (ставка: {bet} 🍬)!\n{mention_user(target)}, нажми кнопку ниже (авто-отказ через 3 мин.):",
             "reply_markup": {"inline_keyboard": [[{"text": "✅ Подтвердить", "callback_data": f"duel_ok|{dkey}"}, {"text": "❌ Отказаться", "callback_data": f"duel_no|{dkey}"}]]}
         }
     if low in ("русская рулетка", "рулетка", "выстрел", "спустить курок", "/rr"):
