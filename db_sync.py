@@ -142,7 +142,22 @@ def get_member(chat_id, user_id, first_name="Участник", username=""):
     return m
 
 def save_member(m):
+    import stats_tracker
     db = load_cache()
+    key_chk = f"{m['chat_id']}:{m['user_id']}"
+    prev = db.get("members", {}).get(key_chk)
+    stats_tracker.sync_periods(m)
+    if prev:
+        d_rep = int(m.get("rep", 0)) - int(prev.get("rep", 0))
+        d_iris = int(m.get("iris", 0)) - int(prev.get("iris", 0))
+        if d_rep > 0:
+            m["rep_day"] = int(m.get("rep_day", 0)) + d_rep
+            m["rep_week"] = int(m.get("rep_week", 0)) + d_rep
+            m["rep_month"] = int(m.get("rep_month", 0)) + d_rep
+        if d_iris > 0:
+            m["iris_day"] = int(m.get("iris_day", 0)) + d_iris
+            m["iris_week"] = int(m.get("iris_week", 0)) + d_iris
+            m["iris_month"] = int(m.get("iris_month", 0)) + d_iris
     key = f"{m['chat_id']}:{m['user_id']}"
     db.setdefault("members", {})[key] = m
     save_cache(db)

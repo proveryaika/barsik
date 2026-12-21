@@ -1,3 +1,4 @@
+import stats_tracker
 import re, socket
 socket.setdefaulttimeout(10)
 import time, json, ssl, http.client
@@ -341,9 +342,7 @@ def run():
                     if m_obj.get("week_key") != week_key:
                         m_obj["week_key"] = week_key
                         m_obj["msgs_week"] = 0
-                    m_obj["msgs_day"] = int(m_obj.get("msgs_day", 0)) + 1
-                    m_obj["msgs_week"] = int(m_obj.get("msgs_week", 0)) + 1
-                    m_obj["msgs_count"] = int(m_obj.get("msgs_count", 0)) + 1
+                    stats_tracker.add_stat(m_obj, "msgs", 1)
                     m_obj["last_seen"] = now_ts
                     db_sync.save_member(m_obj)
 
