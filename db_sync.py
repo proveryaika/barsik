@@ -1,7 +1,7 @@
 import json, os, time, ssl, http.client, threading
 
 SUPABASE_HOST = "xmmjbsguejbriymdosxi.supabase.co"
-DATA_DIR = "/data" if os.path.isdir("/data") else "."
+DATA_DIR = os.path.dirname(os.path.abspath(__file__))
 CACHE_FILE = os.path.join(DATA_DIR, "iris_cache.json")
 BACKUP_FILE = os.path.join(DATA_DIR, "iris_cache.bak.json")
 SAFE_FILE = os.path.join(DATA_DIR, "iris_cache.safe.json")
