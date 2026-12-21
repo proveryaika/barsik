@@ -9,7 +9,19 @@ BOT_PATH = f"/bot{BOT_TOKEN}"
 
 SSL_CTX = ssl._create_unverified_context()
 _conn = None
+_CACHED_IP = None
 SEEN_CQ_IDS = set()
+
+def resolve_pg_target():
+    global _CACHED_IP
+    try:
+        ip = socket.gethostbyname(PG_HOST)
+        if ip:
+            _CACHED_IP = ip
+            return ip
+    except Exception:
+        pass
+    return _CACHED_IP or PG_HOST
 
 def pg_call(method, data=None):
     global _conn
@@ -17,11 +29,12 @@ def pg_call(method, data=None):
         data = dict(data)
         data["text"] = data["text"].replace("**", "").replace("`", "")
     body = json.dumps(data or {}).encode("utf-8")
-    headers = {"Content-Type": "application/json", "Connection": "keep-alive"}
+    headers = {"Content-Type": "application/json", "Host": PG_HOST, "Connection": "keep-alive"}
     for attempt in range(2):
         try:
             if _conn is None:
-                _conn = http.client.HTTPSConnection(PG_HOST, timeout=8, context=SSL_CTX)
+                target_ip = resolve_pg_target()
+                _conn = http.client.HTTPSConnection(target_ip, timeout=8, context=SSL_CTX)
             _conn.request("POST", f"{BOT_PATH}/{method}", body=body, headers=headers)
             resp = _conn.getresponse()
             raw = resp.read().decode("utf-8", "ignore").strip()
@@ -375,8 +388,13 @@ def run():
                 pass
             time.sleep(0.05 if results else 0.15)
         except Exception as err:
+            try:
+                with open("iris_heartbeat.txt", "w") as hf:
+                    hf.write(str(int(time.time())))
+            except Exception:
+                pass
             print("Loop err:", err, flush=True)
-            time.sleep(1)
+            time.sleep(2)
 
 if __name__ == "__main__":
     run()
