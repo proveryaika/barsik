@@ -1,9 +1,10 @@
 import json, os, time, ssl, http.client, threading
 
 SUPABASE_HOST = "xmmjbsguejbriymdosxi.supabase.co"
-CACHE_FILE = "iris_cache.json"
-BACKUP_FILE = "iris_cache.bak.json"
-SECRET_FILE = "iris_secret.json"
+DATA_DIR = "/data" if os.path.isdir("/data") else "."
+CACHE_FILE = os.path.join(DATA_DIR, "iris_cache.json")
+BACKUP_FILE = os.path.join(DATA_DIR, "iris_cache.bak.json")
+SECRET_FILE = os.path.join(DATA_DIR, "iris_secret.json")
 SSL_CTX = ssl._create_unverified_context()
 _DB_LOCK = threading.Lock()
 _MEM_DB = None
