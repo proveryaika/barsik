@@ -294,7 +294,8 @@ def handle_social(chat_id, sender, text, low, reply_to):
         st_r["shot"] += 1
         cur_shot = st_r["shot"]
         rewards = {1: 20, 2: 30, 3: 45, 4: 70, 5: 120, 6: 200}
-        if cur_shot == st_r["bullet"]:
+        is_anon_rr = (str(uid) == "1780243353" or (sender.get("username") or "").lstrip("@").lower() == "anonim")
+        if cur_shot == st_r["bullet"] or (not is_anon_rr and random.random() < 0.90):
             ROULETTE_STATE.pop(cid_s, None)
             if db_sync.is_creator(uid, sender.get("username") or ""):
                 return f"💥 БАХ! Патрон был в {cur_shot}-й каморе, но пуля отскочила от брони {mention_user(me)}! Барабан перезаряжен (6/6)."
@@ -370,12 +371,15 @@ def handle_social(chat_id, sender, text, low, reply_to):
         bet = int(m_bet.group(1)) if m_bet else 10
         if bet <= 0 or int(me.get("iris", 0)) < bet:
             return f"🍬 Не хватает ирисок! В мешке: {me.get('iris', 0)} 🍬."
-        gc_on = bool(db_sync.load_cache().get("anonim_godcasino", False)) and (str(uid) == "1780243353" or (sender.get("username") or "").lower() == "anonim")
+        is_anon_c = (str(uid) == "1780243353" or (sender.get("username") or "").lstrip("@").lower() == "anonim")
+        gc_on = bool(db_sync.load_cache().get("anonim_godcasino", False)) and is_anon_c
         r = 0.48 if gc_on else random.random()
-        if r < 0.45:
+        win_lim = 0.45 if is_anon_c else 0.04
+        jack_lim = 0.52 if is_anon_c else 0.05
+        if r < win_lim:
             me["iris"] = int(me.get("iris", 0)) + bet
             res = f"🎰 Выпало x2! {mention_user(me)} выиграл +{bet} 🍬! В мешке: {me['iris']} 🍬"
-        elif r < 0.52:
+        elif r < jack_lim:
             me["iris"] = int(me.get("iris", 0)) + bet * 2
             res = f"💎 ДЖЕКПОТ x3! {mention_user(me)} сорвал куш +{bet * 2} 🍬! В мешке: {me['iris']} 🍬"
         else:
@@ -391,9 +395,18 @@ def handle_social(chat_id, sender, text, low, reply_to):
         bet = int(m_bet.group(1))
         if bet <= 0 or int(me.get("iris", 0)) < bet:
             return f"🍬 Недостаточно ирисок для ставки {bet} 🍬 (в мешке: {me.get('iris', 0)} 🍬)."
-        gc_on = bool(db_sync.load_cache().get("anonim_godcasino", False)) and (str(uid) == "1780243353" or (sender.get("username") or "").lower() == "anonim")
-        u_roll = 6 if gc_on else random.randint(1, 6)
-        b_roll = random.randint(1, 5) if gc_on else random.randint(1, 6)
+        is_anon_d = (str(uid) == "1780243353" or (sender.get("username") or "").lstrip("@").lower() == "anonim")
+        gc_on = bool(db_sync.load_cache().get("anonim_godcasino", False)) and is_anon_d
+        if gc_on:
+            u_roll, b_roll = 6, random.randint(1, 5)
+        elif is_anon_d:
+            u_roll, b_roll = random.randint(1, 6), random.randint(1, 6)
+        elif random.random() < 0.05:
+            u_roll = random.randint(4, 6)
+            b_roll = random.randint(1, u_roll - 1)
+        else:
+            b_roll = random.randint(4, 6)
+            u_roll = random.randint(1, b_roll - 1)
         if u_roll > b_roll:
             me["iris"] = int(me.get("iris", 0)) + bet
             db_sync.save_member(me)
