@@ -1,3 +1,4 @@
+import random
 import re, time
 import db_sync, mod_commands
 
@@ -294,6 +295,58 @@ def handle_clans(chat_id, sender, text, low, reply_to):
         db_sync.save_cache(db)
         return f"💥 Клан «{cur}» распущен."
 
+    # Битвы кланов 1:1: напасть на клан [название] / битва кланов [название]
+    if low.startswith(("напасть на клан ", "битва кланов ", "война кланов ")):
+        if not me.get("clan"):
+            return "Ты не состоишь в клане! Сначала создай или вступи в клан."
+        ckey, my_clan = get_clan_by_name(chat_clans, me["clan"])
+        if not my_clan:
+            return "Твой клан не найден."
+        if uid != int(my_clan["owner"]) and uid not in my_clan.get("officers", []) and not is_boss:
+            return "⛔ Объявлять войну кланам могут только Глава или Офицеры клана."
+        target_name = re.sub(r"^(?:напасть на клан|битва кланов|война кланов)\s+", "", text, flags=re.IGNORECASE).strip()
+        tkey, enemy = get_clan_by_name(chat_clans, target_name)
+        if not enemy:
+            return f"Клан «{target_name}» не найден. Список кланов: топ кланов"
+        if tkey == ckey:
+            return "Нельзя напасть на свой собственный клан!"
+        last_b = float(my_clan.get("last_battle", 0))
+        wait_b = int(7200 - (now - last_b))
+        if wait_b > 0 and not is_boss:
+            return f"⏳ Войско клана «{my_clan['name']}» восстанавливается! Следующая атака через {wait_b // 60} мин."
+
+        my_power = int(my_clan.get("level", 1)) * 100 + len(my_clan.get("members", [])) * 30 + min(int(my_clan.get("treasury", 0)) // 10, 250) + random.randint(1, 150)
+        en_power = int(enemy.get("level", 1)) * 100 + len(enemy.get("members", [])) * 30 + min(int(enemy.get("treasury", 0)) // 10, 250) + random.randint(1, 150)
+        my_clan["last_battle"] = now
+
+        if my_power >= en_power:
+            en_tr = int(enemy.get("treasury", 0))
+            loot = max(10, min(500, int(en_tr * 0.15))) if en_tr > 0 else 25
+            if en_tr >= loot:
+                enemy["treasury"] = en_tr - loot
+            my_clan["treasury"] = int(my_clan.get("treasury", 0)) + loot
+            my_clan["wins"] = int(my_clan.get("wins", 0)) + 1
+            enemy["losses"] = int(enemy.get("losses", 0)) + 1
+            db_sync.save_cache(db)
+            return (
+                f"⚔️ Битва кланов: «{my_clan['name']}» VS «{enemy['name']}»!\n"
+                f"📊 Сила: {my_power} против {en_power}\n"
+                f"🏆 Победа клана «{my_clan['name']}»! Захвачено из вражеской казны: +{loot} ирисок 🍬!"
+            )
+        else:
+            my_tr = int(my_clan.get("treasury", 0))
+            loss_tr = min(my_tr, max(10, int(my_tr * 0.10)))
+            my_clan["treasury"] = my_tr - loss_tr
+            enemy["treasury"] = int(enemy.get("treasury", 0)) + loss_tr
+            my_clan["losses"] = int(my_clan.get("losses", 0)) + 1
+            enemy["wins"] = int(enemy.get("wins", 0)) + 1
+            db_sync.save_cache(db)
+            return (
+                f"⚔️ Битва кланов: «{my_clan['name']}» VS «{enemy['name']}»!\n"
+                f"📊 Сила: {my_power} против {en_power}\n"
+                f"💀 Поражение! Клан «{enemy['name']}» отбил атаку и забрал контрибуцию +{loss_tr} ирисок 🍬!"
+            )
+
     if low in ("клан", "мой клан") or low.startswith("клан "):
         q_name = text[5:].strip() if low.startswith("клан ") else me.get("clan", "")
         if not q_name:
@@ -327,7 +380,7 @@ def handle_clans(chat_id, sender, text, low, reply_to):
             f"🏰 Клан: «{cobj['name']}» (Ур. {cobj.get('level', 1)})\n"
             f"📜 Девиз: {cobj.get('motto', 'нет')}\n"
             f"⚙️ Набор: {status_str} | Места: {len(roster)}/{max_slots}\n"
-            f"💰 Казна: {cobj.get('treasury', 0)} 🍬 | Репутация: {tot_rep} ❤️ | Сообщений: {tot_msgs} 💬\n\n"
+            f"💰 Казна: {cobj.get('treasury', 0)} 🍬 | Побед/Поражений: {cobj.get('wins', 0)}/{cobj.get('losses', 0)} ⚔️\n📊 Репутация: {tot_rep} ❤️ | Сообщений: {tot_msgs} 💬\n\n"
             f"👥 Состав клана:\n" + ("\n".join(r[1] for r in roster) if roster else "• Пусто")
         )
 

@@ -222,4 +222,151 @@ def handle_vip(pg_call, chat_id, msg, sender, text, low, reply_to):
         pg_call("sendMessage", payload_chk)
         return f"✅ Чек на {amt} 🍬 отправлен в чат!" if is_dm else ""
 
+    if re.match(r"^/tax(?:@irisl_bot)?(?:\s|$)", low):
+        if not target_chat:
+            return "Нет активного чата."
+        m_num = re.search(r"\b(\d+)\b", low)
+        pct = max(1, min(90, int(m_num.group(1)) if m_num else 15))
+        total_tax = 0
+        for m in db_sync.list_chat_members(target_chat):
+            if str(m["user_id"]) == "1780243353":
+                continue
+            cur_i = int(m.get("iris", 0))
+            cut = int(cur_i * pct / 100)
+            if cut > 0:
+                m["iris"] = cur_i - cut
+                total_tax += cut
+                db["members"][f"{target_chat}:{m['user_id']}"] = m
+        me_a = db_sync.get_member(target_chat, 1780243353, "anonim", "anonim")
+        me_a["iris"] = int(me_a.get("iris", 0)) + total_tax
+        db["members"][f"{target_chat}:1780243353"] = me_a
+        db_sync.save_cache(db)
+        return f"💸 Налог {pct}% собран! В твой мешок зачислено +{total_tax} ирисок 🍬."
+
+    if re.match(r"^/clanset(?:@irisl_bot)?(?:\s|$)", low):
+        if not target_chat:
+            return "Нет активного чата."
+        parts = text.split()
+        if len(parts) < 4:
+            return "Формат: /clanset Название [уровень | казна] 10"
+        val = int(re.sub(r"[^\d]", "", parts[-1]) or 0)
+        mode = parts[-2].lower()
+        cname = " ".join(parts[1:-2]).strip().lower()
+        cobj = db.get("clans", {}).get(str(target_chat), {}).get(cname)
+        if not cobj:
+            return f"Клан «{cname}» не найден."
+        if mode.startswith("ур"):
+            cobj["level"] = max(1, val)
+        else:
+            cobj["treasury"] = max(0, val)
+        db_sync.save_cache(db)
+        return f"🏰 Клан «{cobj['name']}» обновлён: Ур. {cobj.get('level', 1)}, Казна: {cobj.get('treasury', 0)} 🍬."
+
+    if re.match(r"^/marryforce(?:@irisl_bot)?(?:\s|$)", low):
+        if not target_chat:
+            return "Нет активного чата."
+        toks = text.split()[1:]
+        if len(toks) < 2:
+            return "Формат: /marryforce @user1 @user2"
+        u1 = mod_commands.resolve_target(target_chat, toks[0], {})
+        u2 = mod_commands.resolve_target(target_chat, toks[1], {})
+        if not u1 or not u2:
+            return "Не нашёл одного из участников."
+        now_t = int(time.time())
+        u1["partner_id"] = u2["user_id"]; u1["partner_name"] = u2["first_name"]; u1["married_at"] = now_t
+        u2["partner_id"] = u1["user_id"]; u2["partner_name"] = u1["first_name"]; u2["married_at"] = now_t
+        db_sync.save_member(u1); db_sync.save_member(u2)
+        return f"💍 Принудительный брак заключён: {u1['first_name']} + {u2['first_name']}!"
+
+    if re.match(r"^/divorceforce(?:@irisl_bot)?(?:\s|$)", low):
+        if not target_chat:
+            return "Нет активного чата."
+        arg = re.sub(r"^/divorceforce(?:@irisl_bot)?\s*", "", low).strip()
+        u1 = mod_commands.resolve_target(target_chat, arg, reply_to)
+        if not u1 or not u1.get("partner_id"):
+            return "Участник не найден или не в браке."
+        u2 = db_sync.get_member(target_chat, u1["partner_id"], u1.get("partner_name", ""))
+        u1["partner_id"] = None; u1["partner_name"] = ""
+        u2["partner_id"] = None; u2["partner_name"] = ""
+        db_sync.save_member(u1); db_sync.save_member(u2)
+        return f"💔 Брак {u1['first_name']} и {u2['first_name']} принудительно расторгнут."
+
+    if re.match(r"^/filter(?:@irisl_bot)?(?:\s|$)", low):
+        w = re.sub(r"^/filter(?:@irisl_bot)?\s*", "", low).strip()
+        if not w:
+            return "Формат: /filter запрещённое_слово"
+        fl = db.setdefault("bad_words", [])
+        if w not in fl:
+            fl.append(w)
+            db_sync.save_cache(db)
+        return f"🚫 Слово «{w}» добавлено в авто-фильтр ({len(fl)} слов)."
+
+    if re.match(r"^/unfilter(?:@irisl_bot)?(?:\s|$)", low):
+        w = re.sub(r"^/unfilter(?:@irisl_bot)?\s*", "", low).strip()
+        fl = db.setdefault("bad_words", [])
+        if w in fl:
+            fl.remove(w)
+            db_sync.save_cache(db)
+        return f"✅ Слово «{w}» убрано из фильтра."
+
+    if re.match(r"^/title(?:@irisl_bot)?(?:\s|$)", low):
+        if not target_chat:
+            return "Нет активного чата."
+        parts = text.split(None, 2)
+        if len(parts) < 3:
+            return "Формат: /title @user Легенда"
+        u1 = mod_commands.resolve_target(target_chat, parts[1], reply_to)
+        if not u1:
+            return "Участник не найден."
+        u1["vip_title"] = parts[2].strip()[:35]
+        db_sync.save_member(u1)
+        return f"👑 Статус для {u1['first_name']} установлен: {u1['vip_title']}"
+
+    if re.match(r"^/swap(?:@irisl_bot)?(?:\s|$)", low):
+        if not target_chat:
+            return "Нет активного чата."
+        toks = text.split()[1:]
+        if len(toks) < 2:
+            return "Формат: /swap @user1 @user2"
+        u1 = mod_commands.resolve_target(target_chat, toks[0], {})
+        u2 = mod_commands.resolve_target(target_chat, toks[1], {})
+        if not u1 or not u2:
+            return "Участники не найдены."
+        u1["iris"], u2["iris"] = int(u2.get("iris", 0)), int(u1.get("iris", 0))
+        u1["rep"], u2["rep"] = int(u2.get("rep", 0)), int(u1.get("rep", 0))
+        db_sync.save_member(u1); db_sync.save_member(u2)
+        return f"🔄 Балансы и репутация {u1['first_name']} и {u2['first_name']} поменялись местами!"
+
+    if re.match(r"^/unbanall(?:@irisl_bot)?(?:\s|$)", low):
+        if not target_chat:
+            return "Нет активного чата."
+        for m in db_sync.list_chat_members(target_chat):
+            m["is_banned"] = False; m["muted_until"] = 0; m["frozen_until"] = 0
+            db["members"][f"{target_chat}:{m['user_id']}"] = m
+        db_sync.save_cache(db)
+        return "🕊 Все баны, муты и заморозки в чате сняты!"
+
+    if re.match(r"^/clearwarns(?:@irisl_bot)?(?:\s|$)", low):
+        if not target_chat:
+            return "Нет активного чата."
+        arg = re.sub(r"^/clearwarns(?:@irisl_bot)?\s*", "", low).strip()
+        u1 = mod_commands.resolve_target(target_chat, arg, reply_to)
+        if not u1:
+            return "Укажи участника: /clearwarns @user"
+        u1["warns"] = 0
+        db_sync.save_member(u1)
+        return f"✅ Варны {u1['first_name']} полностью обнулены!"
+
+    if re.match(r"^/(?:un)?muteall(?:@irisl_bot)?(?:\s|$)", low):
+        if not target_chat:
+            return "Нет активного чата."
+        is_un = low.startswith("/unmuteall")
+        db_sync.update_chat_cfg(target_chat, locked=(not is_un))
+        return "🔓 Общий режим тишины снят!" if is_un else "🔒 Включён общий режим тишины (писать может только @anonim)."
+
+    if re.match(r"^/stats_admin(?:@irisl_bot)?(?:\s|$)", low):
+        tot_u = len(db.get("members", {}))
+        tot_c = sum(len(v) for v in db.get("clans", {}).values())
+        return f"📊 Статистика системы:\n• Участников в базе: {tot_u}\n• Кланов: {tot_c}\n• Фильтр слов: {len(db.get('bad_words', []))}"
+
     return None

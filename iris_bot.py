@@ -33,8 +33,7 @@ def pg_call(method, data=None):
     for attempt in range(2):
         try:
             if _conn is None:
-                target_ip = resolve_pg_target()
-                _conn = http.client.HTTPSConnection(target_ip, timeout=8, context=SSL_CTX)
+                _conn = http.client.HTTPSConnection(PG_HOST, timeout=8, context=SSL_CTX)
             _conn.request("POST", f"{BOT_PATH}/{method}", body=body, headers=headers)
             resp = _conn.getresponse()
             raw = resp.read().decode("utf-8", "ignore").strip()

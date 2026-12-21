@@ -458,6 +458,7 @@ def handle_social(chat_id, sender, text, low, reply_to):
         else:
             marry_str = "💔 Не в браке"
         clan_str = f"🏰 Клан: {target['clan']}" if target.get("clan") else "🏰 Клан: нет"
+        title_str = f"\n👑 Статус: {target['vip_title']}" if target.get("vip_title") else ""
         bio_str = f"\n📝 О себе: {target['bio']}" if target.get("bio") else ""
         fs_ts = int(target.get("first_seen") or time.time())
         ls_ts = int(target.get("last_seen") or time.time())
@@ -474,7 +475,7 @@ def handle_social(chat_id, sender, text, low, reply_to):
             f"• Актив (сутки | неделя | всего): {d_cnt} | {w_cnt} | {all_cnt}\n"
             f"• Репутация: {target.get('rep', 0)} ❤️ | Мешок: {target.get('iris', 0)} 🍬\n"
             f"• Варны: {target.get('warns', 0)} | {clan_str}\n"
-            f"• Отношения: {marry_str}{bio_str}"
+            f"• Отношения: {marry_str}{title_str}{bio_str}"
         )
 
     if low in ("топ", "статистика", "актив", "/top", "/stats"):

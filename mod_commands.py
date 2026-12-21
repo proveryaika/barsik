@@ -60,6 +60,11 @@ def handle_moderation(pg_call, chat_id, msg, sender, text, low, reply_to):
         print("DEL_MUTE:", chat_id, uid, r_del, flush=True)
         return ""
 
+    bad_words = db_sync.load_cache().get("bad_words", [])
+    if not is_boss and bad_words and any(bw in low for bw in bad_words):
+        safe_delete(pg_call, chat_id, mid_cur)
+        return ""
+
     if not is_boss and actor["rank"] == 0:
         if cfg.get("locked"):
             safe_delete(pg_call, chat_id, mid_cur)
