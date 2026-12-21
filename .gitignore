@@ -1,2 +1,6 @@
 barsik.log
 secret.json
+iris_cache*.json
+iris_secret.json
+iris.log
+iris_heartbeat.txt

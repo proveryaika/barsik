@@ -4,6 +4,7 @@ SUPABASE_HOST = "xmmjbsguejbriymdosxi.supabase.co"
 DATA_DIR = "/data" if os.path.isdir("/data") else "."
 CACHE_FILE = os.path.join(DATA_DIR, "iris_cache.json")
 BACKUP_FILE = os.path.join(DATA_DIR, "iris_cache.bak.json")
+SAFE_FILE = os.path.join(DATA_DIR, "iris_cache.safe.json")
 SECRET_FILE = os.path.join(DATA_DIR, "iris_secret.json")
 SSL_CTX = ssl._create_unverified_context()
 _DB_LOCK = threading.Lock()
@@ -25,7 +26,7 @@ def load_cache():
     with _DB_LOCK:
         if isinstance(_MEM_DB, dict) and (_MEM_DB.get("members") or _MEM_DB.get("settings")):
             return _MEM_DB
-        for path in (CACHE_FILE, BACKUP_FILE):
+        for path in (CACHE_FILE, BACKUP_FILE, SAFE_FILE):
             if os.path.exists(path):
                 try:
                     with open(path, "r", encoding="utf-8") as f:
@@ -48,8 +49,9 @@ def save_cache(data):
                 json.dump(data, f, ensure_ascii=False, indent=2)
             os.replace(tmp_file, CACHE_FILE)
             if data.get("members"):
-                with open(BACKUP_FILE, "w", encoding="utf-8") as bf:
-                    json.dump(data, bf, ensure_ascii=False, indent=2)
+                for bpath in (BACKUP_FILE, SAFE_FILE):
+                    with open(bpath, "w", encoding="utf-8") as bf:
+                        json.dump(data, bf, ensure_ascii=False, indent=2)
         except Exception:
             pass
 
