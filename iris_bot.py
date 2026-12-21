@@ -384,7 +384,7 @@ def run():
                         g_id = db_sync.load_cache().get("last_group_id")
                         if g_id:
                             threading.Thread(
-                                target=lambda cid_h=int(g_id): pg_call("sendMessage", {"chat_id": cid_h, "text": "Форум PearGram - https://peargram-forum.duckdns.org/"}),
+                                target=lambda cid_h=int(g_id): pg_call("sendMessage", {"chat_id": cid_h, "text": "Форум PearGram - @forum_bot", "entities": [{"type": "mention", "offset": 17, "length": 10}]}),
                                 daemon=True
                             ).start()
             except Exception:
