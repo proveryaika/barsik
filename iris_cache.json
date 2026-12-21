@@ -1,0 +1,4586 @@
+{
+  "settings": {
+    "-1000000000004": {
+      "chat_id": -1000000000004,
+      "title": "Chat -1000000000004",
+      "welcome_text": "Добро пожаловать в чат, {name}! 🐾",
+      "antispam": false,
+      "max_warns": 3,
+      "rules": "Правила чата пока не установлены. Задать: `установить правила [текст]`"
+    },
+    "1780243200": {
+      "chat_id": 1780243200,
+      "title": "Chat 1780243200",
+      "welcome_text": "Добро пожаловать в чат, {name}! 🐾",
+      "antispam": false,
+      "max_warns": 3,
+      "rules": "Правила чата пока не установлены. Задать: установить правила [текст]"
+    },
+    "1780243353": {
+      "chat_id": 1780243353,
+      "title": "Chat 1780243353",
+      "welcome_text": "Добро пожаловать в чат, {name}! 🐾",
+      "antispam": false,
+      "max_warns": 3,
+      "rules": "Правила чата пока не установлены. Задать: установить правила [текст]"
+    }
+  },
+  "members": {
+    "-1000000000004:1780244019": {
+      "chat_id": -1000000000004,
+      "user_id": 1780244019,
+      "username": "ghost_root",
+      "first_name": "🏴‍☠️ 𝐆𝐡𝐨𝐬𝐭𝐑𝐨𝐨𝐭 | I see you #html",
+      "rank": 0,
+      "warns": 0,
+      "rep": 0,
+      "msgs_count": 87,
+      "partner_id": null,
+      "partner_name": "",
+      "first_seen": 1797825718,
+      "day_key": "2026-12-21",
+      "msgs_day": 87,
+      "week_key": "2026-51",
+      "msgs_week": 87,
+      "last_seen": 1797839939,
+      "iris": 2
+    },
+    "-1000000000004:1780243256": {
+      "chat_id": -1000000000004,
+      "user_id": 1780243256,
+      "username": "dalutov",
+      "first_name": "далутов",
+      "rank": 0,
+      "warns": 0,
+      "rep": 1,
+      "msgs_count": 376,
+      "partner_id": 1780243200,
+      "partner_name": "креатор [🇬🇧]",
+      "first_seen": 1797825718,
+      "day_key": "2026-12-21",
+      "msgs_day": 376,
+      "week_key": "2026-51",
+      "msgs_week": 376,
+      "last_seen": 1797857956,
+      "muted_until": 1797840212.236916,
+      "iris": 3,
+      "married_at": 1797841932
+    },
+    "-1000000000004:1780243392": {
+      "chat_id": -1000000000004,
+      "user_id": 1780243392,
+      "username": "godbot",
+      "first_name": "MRKT",
+      "rank": 0,
+      "warns": 0,
+      "rep": 0,
+      "msgs_count": 32,
+      "partner_id": null,
+      "partner_name": "",
+      "first_seen": 1797825718,
+      "day_key": "2026-12-21",
+      "msgs_day": 32,
+      "week_key": "2026-51",
+      "msgs_week": 32,
+      "last_seen": 1797857976,
+      "iris": 2
+    },
+    "-1000000000004:1780243823": {
+      "chat_id": -1000000000004,
+      "user_id": 1780243823,
+      "username": "damage",
+      "first_name": "анон | клоун [🏴‍☠️]",
+      "rank": 0,
+      "warns": 0,
+      "rep": 0,
+      "msgs_count": 149,
+      "partner_id": null,
+      "partner_name": "",
+      "first_seen": 1797825719,
+      "day_key": "2026-12-21",
+      "msgs_day": 149,
+      "week_key": "2026-51",
+      "msgs_week": 149,
+      "last_seen": 1797849032,
+      "iris": 2
+    },
+    "-1000000000004:1780243479": {
+      "chat_id": -1000000000004,
+      "user_id": 1780243479,
+      "username": "kotik",
+      "first_name": "Kotik #killr👉♥️🇬🇧♥️👈",
+      "rank": 0,
+      "warns": 0,
+      "rep": -1,
+      "msgs_count": 57,
+      "partner_id": null,
+      "partner_name": "",
+      "first_seen": 1797825721,
+      "day_key": "2026-12-21",
+      "msgs_day": 102,
+      "week_key": "2026-51",
+      "msgs_week": 102,
+      "last_seen": 1797855358,
+      "iris": 2,
+      "last_farm": 1797825927.8348343,
+      "clan": "",
+      "clan_role": "",
+      "is_banned": true,
+      "muted_until": 0
+    },
+    "-1000000000004:1780243229": {
+      "chat_id": -1000000000004,
+      "user_id": 1780243229,
+      "username": "xelpov",
+      "first_name": "Хелпов hollow",
+      "rank": 0,
+      "warns": 0,
+      "rep": 1,
+      "msgs_count": 366,
+      "partner_id": null,
+      "partner_name": "",
+      "first_seen": 1797825721,
+      "day_key": "2026-12-21",
+      "msgs_day": 366,
+      "week_key": "2026-51",
+      "msgs_week": 366,
+      "last_seen": 1797857920,
+      "iris": 23,
+      "muted_until": 1797835129.6708255
+    },
+    "-1000000000004:1780243440": {
+      "chat_id": -1000000000004,
+      "user_id": 1780243440,
+      "username": "mvdrussian",
+      "first_name": "МВД России 🇷🇺",
+      "rank": 0,
+      "warns": 0,
+      "rep": 0,
+      "msgs_count": 11,
+      "partner_id": null,
+      "partner_name": "",
+      "first_seen": 1797825723,
+      "day_key": "2026-12-21",
+      "msgs_day": 11,
+      "week_key": "2026-51",
+      "msgs_week": 11,
+      "last_seen": 1797825729,
+      "iris": 2
+    },
+    "-1000000000004:1780243582": {
+      "chat_id": -1000000000004,
+      "user_id": 1780243582,
+      "username": "hanter",
+      "first_name": "🇲🇫Hanter Маньяк #смерть",
+      "rank": 0,
+      "warns": 0,
+      "rep": 0,
+      "msgs_count": 97,
+      "partner_id": null,
+      "partner_name": "",
+      "first_seen": 1797825731,
+      "day_key": "2026-12-21",
+      "msgs_day": 97,
+      "week_key": "2026-51",
+      "msgs_week": 97,
+      "last_seen": 1797858535,
+      "iris": 2,
+      "month_key": "2026-12",
+      "msgs_month": 4,
+      "rep_month": 0,
+      "iris_month": 0
+    },
+    "-1000000000004:1780243785": {
+      "chat_id": -1000000000004,
+      "user_id": 1780243785,
+      "username": "pearup",
+      "first_name": "PearUp #релеер",
+      "rank": 0,
+      "warns": 0,
+      "rep": 0,
+      "msgs_count": 32,
+      "partner_id": null,
+      "partner_name": "",
+      "first_seen": 1797825735,
+      "day_key": "2026-12-21",
+      "msgs_day": 32,
+      "week_key": "2026-51",
+      "msgs_week": 32,
+      "last_seen": 1797849869,
+      "iris": 2
+    },
+    "-1000000000004:1780243446": {
+      "chat_id": -1000000000004,
+      "user_id": 1780243446,
+      "username": "killmalidova",
+      "first_name": "🇩🇪Elizabeth screamer maniac grief'a #страх[🏴‍☠]",
+      "rank": 0,
+      "warns": 0,
+      "rep": 0,
+      "msgs_count": 132,
+      "partner_id": null,
+      "partner_name": "",
+      "first_seen": 1797825736,
+      "day_key": "2026-12-21",
+      "msgs_day": 132,
+      "week_key": "2026-51",
+      "msgs_week": 132,
+      "last_seen": 1797857880,
+      "muted_until": 1797831514.6570823,
+      "is_banned": true,
+      "iris": 36
+    },
+    "-1000000000004:1780243200": {
+      "chat_id": -1000000000004,
+      "user_id": 1780243200,
+      "username": "creator",
+      "first_name": "креатор [🇬🇧]",
+      "rank": 5,
+      "warns": 0,
+      "rep": 1,
+      "msgs_count": 476,
+      "partner_id": 1780243640,
+      "partner_name": "холкинова socium 🏴‍☠️",
+      "first_seen": 1797825736,
+      "day_key": "2026-12-21",
+      "msgs_day": 476,
+      "week_key": "2026-51",
+      "msgs_week": 476,
+      "last_seen": 1797857888,
+      "iris": 18,
+      "married_at": 1797841942
+    },
+    "-1000000000004:1780243353": {
+      "chat_id": -1000000000004,
+      "user_id": 1780243353,
+      "username": "anonim",
+      "first_name": "skebob",
+      "rank": 5,
+      "warns": 0,
+      "rep": -1,
+      "msgs_count": 103,
+      "partner_id": null,
+      "partner_name": "",
+      "first_seen": 1797825771,
+      "day_key": "2026-12-21",
+      "msgs_day": 103,
+      "week_key": "2026-51",
+      "msgs_week": 103,
+      "last_seen": 1797855449,
+      "iris": 47,
+      "last_farm": 1797825900.172482
+    },
+    "-1000000000004:1780243263": {
+      "chat_id": -1000000000004,
+      "user_id": 1780243263,
+      "username": "mazik",
+      "first_name": "🇩🇪Мазик",
+      "rank": 0,
+      "warns": 0,
+      "rep": -1,
+      "msgs_count": 224,
+      "partner_id": null,
+      "partner_name": "",
+      "first_seen": 1797826115,
+      "day_key": "2026-12-21",
+      "msgs_day": 224,
+      "week_key": "2026-51",
+      "msgs_week": 224,
+      "last_seen": 1797858533,
+      "iris": 90,
+      "month_key": "2026-12",
+      "msgs_month": 1,
+      "rep_month": 0,
+      "iris_month": 0
+    },
+    "-1000000000004:1780243222": {
+      "chat_id": -1000000000004,
+      "user_id": 1780243222,
+      "username": "telegram",
+      "first_name": "Сынище🤡",
+      "rank": 0,
+      "warns": 0,
+      "rep": 0,
+      "iris": 5,
+      "msgs_count": 85,
+      "partner_id": null,
+      "partner_name": "",
+      "first_seen": 1797826553,
+      "day_key": "2026-12-21",
+      "msgs_day": 85,
+      "week_key": "2026-51",
+      "msgs_week": 85,
+      "last_seen": 1797855328
+    },
+    "-1000000000004:1780243640": {
+      "chat_id": -1000000000004,
+      "user_id": 1780243640,
+      "username": "mainer",
+      "first_name": "холкинова socium 🏴‍☠️",
+      "rank": 0,
+      "warns": 0,
+      "rep": 1,
+      "iris": 22,
+      "msgs_count": 194,
+      "partner_id": 1780243200,
+      "partner_name": "креатор [🇬🇧]",
+      "first_seen": 1797829637,
+      "day_key": "2026-12-21",
+      "msgs_day": 194,
+      "week_key": "2026-51",
+      "msgs_week": 194,
+      "last_seen": 1797857922,
+      "married_at": 1797841942
+    },
+    "-1000000000004:1780244041": {
+      "chat_id": -1000000000004,
+      "user_id": 1780244041,
+      "username": "",
+      "first_name": "ff",
+      "rank": 0,
+      "warns": 0,
+      "rep": 1,
+      "iris": 2,
+      "msgs_count": 14,
+      "partner_id": null,
+      "partner_name": "",
+      "first_seen": 1797829651,
+      "day_key": "2026-12-21",
+      "msgs_day": 14,
+      "week_key": "2026-51",
+      "msgs_week": 14,
+      "last_seen": 1797858305,
+      "month_key": "2026-12",
+      "msgs_month": 2,
+      "rep_month": 0,
+      "iris_month": 0
+    },
+    "-1000000000004:1780243688": {
+      "chat_id": -1000000000004,
+      "user_id": 1780243688,
+      "username": "mikser",
+      "first_name": "Mikser",
+      "rank": 0,
+      "warns": 0,
+      "rep": 0,
+      "iris": 0,
+      "msgs_count": 79,
+      "partner_id": null,
+      "partner_name": "",
+      "first_seen": 1797829663,
+      "day_key": "2026-12-21",
+      "msgs_day": 79,
+      "week_key": "2026-51",
+      "msgs_week": 79,
+      "last_seen": 1797857990,
+      "last_rob": 1797849381.2564306
+    },
+    "-1000000000004:1780243327": {
+      "chat_id": -1000000000004,
+      "user_id": 1780243327,
+      "username": "betmen",
+      "first_name": "Бетмен Милеров #USA",
+      "rank": 0,
+      "warns": 0,
+      "rep": 0,
+      "iris": 2,
+      "msgs_count": 1,
+      "partner_id": null,
+      "partner_name": "",
+      "first_seen": 1797830302,
+      "day_key": "2026-12-21",
+      "msgs_day": 1,
+      "week_key": "2026-51",
+      "msgs_week": 1,
+      "last_seen": 1797830302
+    },
+    "-1000000000004:1780243528": {
+      "chat_id": -1000000000004,
+      "user_id": 1780243528,
+      "username": "elite777",
+      "first_name": "𝕯𝖗𝖆𝖌𝖔𝖓",
+      "rank": 0,
+      "warns": 0,
+      "rep": 1,
+      "iris": 2,
+      "msgs_count": 20,
+      "partner_id": null,
+      "partner_name": "",
+      "first_seen": 1797830488,
+      "day_key": "2026-12-21",
+      "msgs_day": 20,
+      "week_key": "2026-51",
+      "msgs_week": 20,
+      "last_seen": 1797858415,
+      "month_key": "2026-12",
+      "msgs_month": 2,
+      "rep_month": 0,
+      "iris_month": 0
+    },
+    "-1000000000004:1780243235": {
+      "chat_id": -1000000000004,
+      "user_id": 1780243235,
+      "username": "clown",
+      "first_name": "🇷🇺 Клоун маньяк || 51+ rep trollyak 🇨🇳",
+      "rank": 0,
+      "warns": 0,
+      "rep": 0,
+      "iris": 2,
+      "msgs_count": 219,
+      "partner_id": null,
+      "partner_name": "",
+      "first_seen": 1797831994,
+      "day_key": "2026-12-21",
+      "msgs_day": 219,
+      "week_key": "2026-51",
+      "msgs_week": 219,
+      "last_seen": 1797858355,
+      "month_key": "2026-12",
+      "msgs_month": 1,
+      "rep_month": 0,
+      "iris_month": 0
+    },
+    "-1000000000004:1780244005": {
+      "chat_id": -1000000000004,
+      "user_id": 1780244005,
+      "username": "rubupgifts",
+      "first_name": "RubUp Relayer",
+      "rank": 0,
+      "warns": 0,
+      "rep": 0,
+      "iris": 68,
+      "msgs_count": 29,
+      "partner_id": null,
+      "partner_name": "",
+      "first_seen": 1797833600,
+      "day_key": "2026-12-21",
+      "msgs_day": 29,
+      "week_key": "2026-51",
+      "msgs_week": 29,
+      "last_seen": 1797858005
+    },
+    "-1000000000004:1780243959": {
+      "chat_id": -1000000000004,
+      "user_id": 1780243959,
+      "username": "podik",
+      "first_name": "kyrator",
+      "rank": 0,
+      "warns": 0,
+      "rep": 0,
+      "iris": 2,
+      "msgs_count": 55,
+      "partner_id": null,
+      "partner_name": "",
+      "first_seen": 1797833711,
+      "day_key": "2026-12-21",
+      "msgs_day": 55,
+      "week_key": "2026-51",
+      "msgs_week": 55,
+      "last_seen": 1797839229
+    },
+    "-1000000000004:1780243630": {
+      "chat_id": -1000000000004,
+      "user_id": 1780243630,
+      "username": "govno7778",
+      "first_name": "Housendi",
+      "rank": 0,
+      "warns": 0,
+      "rep": 0,
+      "iris": 2,
+      "msgs_count": 4,
+      "partner_id": null,
+      "partner_name": "",
+      "first_seen": 1797834781,
+      "day_key": "2026-12-21",
+      "msgs_day": 4,
+      "week_key": "2026-51",
+      "msgs_week": 4,
+      "last_seen": 1797835892
+    },
+    "-1000000000004:1780243629": {
+      "chat_id": -1000000000004,
+      "user_id": 1780243629,
+      "username": "deletedaccount",
+      "first_name": "❄️Удаленный акаунт",
+      "rank": 0,
+      "warns": 0,
+      "rep": 0,
+      "iris": 2,
+      "msgs_count": 11,
+      "partner_id": null,
+      "partner_name": "",
+      "first_seen": 1797835218,
+      "day_key": "2026-12-21",
+      "msgs_day": 11,
+      "week_key": "2026-51",
+      "msgs_week": 11,
+      "last_seen": 1797835566
+    },
+    "-1000000000004:1780243567": {
+      "chat_id": -1000000000004,
+      "user_id": 1780243567,
+      "username": "niiiki",
+      "first_name": "Ники",
+      "rank": 0,
+      "warns": 0,
+      "rep": 0,
+      "iris": 2,
+      "msgs_count": 5,
+      "partner_id": null,
+      "partner_name": "",
+      "first_seen": 1797835477,
+      "day_key": "2026-12-21",
+      "msgs_day": 5,
+      "week_key": "2026-51",
+      "msgs_week": 5,
+      "last_seen": 1797835582
+    },
+    "-1000000000004:1780243954": {
+      "chat_id": -1000000000004,
+      "user_id": 1780243954,
+      "username": "pumba",
+      "first_name": "Puma",
+      "rank": 0,
+      "warns": 0,
+      "rep": 0,
+      "iris": 2,
+      "msgs_count": 31,
+      "partner_id": null,
+      "partner_name": "",
+      "first_seen": 1797835521,
+      "day_key": "2026-12-21",
+      "msgs_day": 31,
+      "week_key": "2026-51",
+      "msgs_week": 31,
+      "last_seen": 1797837145
+    },
+    "-1000000000004:1780243597": {
+      "chat_id": -1000000000004,
+      "user_id": 1780243597,
+      "username": "nixiiz",
+      "first_name": "🇨🇵moon #страх",
+      "rank": 0,
+      "warns": 0,
+      "rep": 0,
+      "iris": 2,
+      "msgs_count": 4,
+      "partner_id": null,
+      "partner_name": "",
+      "first_seen": 1797835861,
+      "day_key": "2026-12-21",
+      "msgs_day": 4,
+      "week_key": "2026-51",
+      "msgs_week": 4,
+      "last_seen": 1797839151
+    },
+    "-1000000000004:1780243565": {
+      "chat_id": -1000000000004,
+      "user_id": 1780243565,
+      "username": "",
+      "first_name": "🌹",
+      "rank": 0,
+      "warns": 0,
+      "rep": 0,
+      "iris": 2,
+      "msgs_count": 6,
+      "partner_id": null,
+      "partner_name": "",
+      "first_seen": 1797836646,
+      "day_key": "2026-12-21",
+      "msgs_day": 6,
+      "week_key": "2026-51",
+      "msgs_week": 6,
+      "last_seen": 1797850556
+    },
+    "-1000000000004:1780243704": {
+      "chat_id": -1000000000004,
+      "user_id": 1780243704,
+      "username": "baxlol_hollow",
+      "first_name": "Baxloli hollow🇩🇪",
+      "rank": 0,
+      "warns": 0,
+      "rep": 0,
+      "iris": 17,
+      "msgs_count": 39,
+      "partner_id": null,
+      "partner_name": "",
+      "first_seen": 1797836688,
+      "day_key": "2026-12-21",
+      "msgs_day": 39,
+      "week_key": "2026-51",
+      "msgs_week": 39,
+      "last_seen": 1797855368
+    },
+    "-1000000000004:1780244001": {
+      "chat_id": -1000000000004,
+      "user_id": 1780244001,
+      "username": "kalaos",
+      "first_name": "...",
+      "rank": 0,
+      "warns": 0,
+      "rep": 0,
+      "iris": 37,
+      "msgs_count": 109,
+      "partner_id": null,
+      "partner_name": "",
+      "first_seen": 1797836772,
+      "day_key": "2026-12-21",
+      "msgs_day": 109,
+      "week_key": "2026-51",
+      "msgs_week": 109,
+      "last_seen": 1797858370,
+      "month_key": "2026-12",
+      "msgs_month": 3,
+      "rep_month": 0,
+      "iris_month": 0
+    },
+    "-1000000000004:1780243437": {
+      "chat_id": -1000000000004,
+      "user_id": 1780243437,
+      "username": "whitecity",
+      "first_name": "хиворов",
+      "rank": 0,
+      "warns": 0,
+      "rep": 0,
+      "iris": 2,
+      "msgs_count": 36,
+      "partner_id": null,
+      "partner_name": "",
+      "first_seen": 1797836866,
+      "day_key": "2026-12-21",
+      "msgs_day": 36,
+      "week_key": "2026-51",
+      "msgs_week": 36,
+      "last_seen": 1797844892
+    },
+    "-1000000000004:1780243661": {
+      "chat_id": -1000000000004,
+      "user_id": 1780243661,
+      "username": "madlon",
+      "first_name": "Кошмар#маньяк",
+      "rank": 0,
+      "warns": 0,
+      "rep": 0,
+      "iris": 2,
+      "msgs_count": 93,
+      "partner_id": null,
+      "partner_name": "",
+      "first_seen": 1797838377,
+      "day_key": "2026-12-21",
+      "msgs_day": 93,
+      "week_key": "2026-51",
+      "msgs_week": 93,
+      "last_seen": 1797857931,
+      "muted_until": 1797842858.9764192
+    },
+    "1780243200:1780243200": {
+      "chat_id": 1780243200,
+      "user_id": 1780243200,
+      "username": "creator",
+      "first_name": "креатор [🇬🇧]",
+      "rank": 5,
+      "warns": 0,
+      "rep": 0,
+      "iris": 0,
+      "msgs_count": 0,
+      "partner_id": null,
+      "partner_name": ""
+    },
+    "-1000000000004:1780244016": {
+      "chat_id": -1000000000004,
+      "user_id": 1780244016,
+      "username": "",
+      "first_name": "Милианер",
+      "rank": 0,
+      "warns": 0,
+      "rep": 0,
+      "iris": 2,
+      "msgs_count": 13,
+      "partner_id": null,
+      "partner_name": "",
+      "first_seen": 1797839958,
+      "day_key": "2026-12-21",
+      "msgs_day": 13,
+      "week_key": "2026-51",
+      "msgs_week": 13,
+      "last_seen": 1797851226
+    },
+    "-1000000000004:1780243643": {
+      "chat_id": -1000000000004,
+      "user_id": 1780243643,
+      "username": "plush",
+      "first_name": "𝙑𝙤𝙧𝙩𝙚𝙭𝙭.𝙗𝙧𝙤𝙤🍐 #𝙢𝙞𝙣𝙚𝙧𝙖𝙡",
+      "rank": 0,
+      "warns": 0,
+      "rep": 0,
+      "iris": 2,
+      "msgs_count": 3,
+      "partner_id": null,
+      "partner_name": "",
+      "first_seen": 1797841264,
+      "day_key": "2026-12-21",
+      "msgs_day": 3,
+      "week_key": "2026-51",
+      "msgs_week": 3,
+      "last_seen": 1797849250
+    },
+    "-1000000000004:1780244057": {
+      "chat_id": -1000000000004,
+      "user_id": 1780244057,
+      "username": "sites",
+      "first_name": "NetReaper🇩🇪",
+      "rank": 0,
+      "warns": 0,
+      "rep": 0,
+      "iris": 2,
+      "msgs_count": 62,
+      "partner_id": null,
+      "partner_name": "",
+      "first_seen": 1797841367,
+      "day_key": "2026-12-21",
+      "msgs_day": 62,
+      "week_key": "2026-51",
+      "msgs_week": 62,
+      "last_seen": 1797853013
+    },
+    "-1000000000004:1780243504": {
+      "chat_id": -1000000000004,
+      "user_id": 1780243504,
+      "username": "resale",
+      "first_name": "Гриша",
+      "rank": 0,
+      "warns": 0,
+      "rep": 0,
+      "iris": 0,
+      "msgs_count": 2,
+      "partner_id": null,
+      "partner_name": "",
+      "first_seen": 1797841731,
+      "day_key": "2026-12-21",
+      "msgs_day": 2,
+      "week_key": "2026-51",
+      "msgs_week": 2,
+      "last_seen": 1797841748
+    },
+    "-1000000000004:1780243691": {
+      "chat_id": -1000000000004,
+      "user_id": 1780243691,
+      "username": "socialist",
+      "first_name": "Александр Социалист",
+      "rank": 0,
+      "warns": 0,
+      "rep": 0,
+      "iris": 0,
+      "msgs_count": 1,
+      "partner_id": null,
+      "partner_name": "",
+      "first_seen": 1797842905,
+      "day_key": "2026-12-21",
+      "msgs_day": 1,
+      "week_key": "2026-51",
+      "msgs_week": 1,
+      "last_seen": 1797842905
+    },
+    "-1000000000004:1780243751": {
+      "chat_id": -1000000000004,
+      "user_id": 1780243751,
+      "username": "toxic",
+      "first_name": "🇩🇪Durov🇩🇪",
+      "rank": 0,
+      "warns": 0,
+      "rep": 0,
+      "iris": 0,
+      "msgs_count": 159,
+      "partner_id": null,
+      "partner_name": "",
+      "first_seen": 1797844234,
+      "day_key": "2026-12-21",
+      "msgs_day": 159,
+      "week_key": "2026-51",
+      "msgs_week": 159,
+      "last_seen": 1797858179
+    },
+    "-1000000000004:1780243824": {
+      "chat_id": -1000000000004,
+      "user_id": 1780243824,
+      "username": "clover",
+      "first_name": "🇫🇷 se1hh[🏴‍☠]",
+      "rank": 0,
+      "warns": 0,
+      "rep": 0,
+      "iris": 0,
+      "msgs_count": 21,
+      "partner_id": null,
+      "partner_name": "",
+      "first_seen": 1797844300,
+      "day_key": "2026-12-21",
+      "msgs_day": 21,
+      "week_key": "2026-51",
+      "msgs_week": 21,
+      "last_seen": 1797847293
+    },
+    "-1000000000004:1780243498": {
+      "chat_id": -1000000000004,
+      "user_id": 1780243498,
+      "username": "",
+      "first_name": "Ліл",
+      "rank": 0,
+      "warns": 0,
+      "rep": 0,
+      "iris": 0,
+      "msgs_count": 2,
+      "partner_id": null,
+      "partner_name": "",
+      "first_seen": 1797844313,
+      "day_key": "2026-12-21",
+      "msgs_day": 2,
+      "week_key": "2026-51",
+      "msgs_week": 2,
+      "last_seen": 1797844316
+    },
+    "-1000000000004:1780243703": {
+      "chat_id": -1000000000004,
+      "user_id": 1780243703,
+      "username": "baxloli",
+      "first_name": "🇩🇪Baxloli hollow🇩🇪",
+      "rank": 0,
+      "warns": 0,
+      "rep": 0,
+      "iris": 0,
+      "msgs_count": 10,
+      "partner_id": null,
+      "partner_name": "",
+      "first_seen": 1797845395,
+      "day_key": "2026-12-21",
+      "msgs_day": 10,
+      "week_key": "2026-51",
+      "msgs_week": 10,
+      "last_seen": 1797855322
+    },
+    "-1000000000004:1780243309": {
+      "chat_id": -1000000000004,
+      "user_id": 1780243309,
+      "username": "zynqex",
+      "first_name": "ZYNQEX #адвокатикс",
+      "rank": 0,
+      "warns": 0,
+      "rep": 0,
+      "iris": 16,
+      "msgs_count": 70,
+      "partner_id": null,
+      "partner_name": "",
+      "first_seen": 1797845559,
+      "day_key": "2026-12-21",
+      "msgs_day": 70,
+      "week_key": "2026-51",
+      "msgs_week": 70,
+      "last_seen": 1797857918
+    },
+    "-1000000000004:1780243775": {
+      "chat_id": -1000000000004,
+      "user_id": 1780243775,
+      "username": "bruno",
+      "first_name": "🇩🇪брунокен | заяц❤️",
+      "rank": 0,
+      "warns": 0,
+      "rep": 1,
+      "iris": 0,
+      "msgs_count": 31,
+      "partner_id": null,
+      "partner_name": "",
+      "first_seen": 1797847119,
+      "day_key": "2026-12-21",
+      "msgs_day": 31,
+      "week_key": "2026-51",
+      "msgs_week": 31,
+      "last_seen": 1797857924
+    },
+    "-1000000000004:1780243231": {
+      "chat_id": -1000000000004,
+      "user_id": 1780243231,
+      "username": "aftter",
+      "first_name": "Loxssy #killer",
+      "rank": 0,
+      "warns": 0,
+      "rep": 0,
+      "iris": 0,
+      "msgs_count": 28,
+      "partner_id": null,
+      "partner_name": "",
+      "first_seen": 1797848151,
+      "day_key": "2026-12-21",
+      "msgs_day": 28,
+      "week_key": "2026-51",
+      "msgs_week": 28,
+      "last_seen": 1797855358
+    },
+    "-1000000000004:1780244062": {
+      "chat_id": -1000000000004,
+      "user_id": 1780244062,
+      "username": "podarok",
+      "first_name": "nlacs",
+      "rank": 0,
+      "warns": 0,
+      "rep": 0,
+      "iris": 5,
+      "msgs_count": 112,
+      "partner_id": null,
+      "partner_name": "",
+      "first_seen": 1797848316,
+      "day_key": "2026-12-21",
+      "msgs_day": 112,
+      "week_key": "2026-51",
+      "msgs_week": 112,
+      "last_seen": 1797858211,
+      "month_key": "2026-12",
+      "msgs_month": 2,
+      "rep_month": 0,
+      "iris_month": 0
+    },
+    "-1000000000004:1780244028": {
+      "chat_id": -1000000000004,
+      "user_id": 1780244028,
+      "username": "",
+      "first_name": "Миша",
+      "rank": 0,
+      "warns": 0,
+      "rep": 0,
+      "iris": 0,
+      "msgs_count": 13,
+      "partner_id": null,
+      "partner_name": "",
+      "first_seen": 1797848454,
+      "day_key": "2026-12-21",
+      "msgs_day": 13,
+      "week_key": "2026-51",
+      "msgs_week": 13,
+      "last_seen": 1797851100,
+      "muted_until": 1797850255.6280859
+    },
+    "-1000000000004:1780243537": {
+      "chat_id": -1000000000004,
+      "user_id": 1780243537,
+      "username": "monsoy",
+      "first_name": "Monsoy [🏴‍☠]",
+      "rank": 0,
+      "warns": 0,
+      "rep": 0,
+      "iris": 0,
+      "msgs_count": 39,
+      "partner_id": null,
+      "partner_name": "",
+      "first_seen": 1797848456,
+      "day_key": "2026-12-21",
+      "msgs_day": 39,
+      "week_key": "2026-51",
+      "msgs_week": 39,
+      "last_seen": 1797849294
+    },
+    "-1000000000004:1780244059": {
+      "chat_id": -1000000000004,
+      "user_id": 1780244059,
+      "username": "dimapenis",
+      "first_name": ".",
+      "rank": 0,
+      "warns": 0,
+      "rep": 0,
+      "iris": 0,
+      "msgs_count": 2,
+      "partner_id": null,
+      "partner_name": "",
+      "first_seen": 1797848722,
+      "day_key": "2026-12-21",
+      "msgs_day": 2,
+      "week_key": "2026-51",
+      "msgs_week": 2,
+      "last_seen": 1797849037
+    },
+    "1780243353:1780243353": {
+      "chat_id": 1780243353,
+      "user_id": 1780243353,
+      "username": "anonim",
+      "first_name": "skebob",
+      "rank": 5,
+      "warns": 0,
+      "rep": 0,
+      "iris": 0,
+      "msgs_count": 0,
+      "partner_id": null,
+      "partner_name": ""
+    },
+    "-1000000000004:1780243240": {
+      "chat_id": -1000000000004,
+      "user_id": 1780243240,
+      "username": "scamer",
+      "first_name": "🇩🇪 Desridi #ᴄмᴇᴘᴛь 🇩🇪",
+      "rank": 0,
+      "warns": 0,
+      "rep": 0,
+      "iris": 0,
+      "msgs_count": 16,
+      "partner_id": null,
+      "partner_name": "",
+      "first_seen": 1797849249,
+      "day_key": "2026-12-21",
+      "msgs_day": 16,
+      "week_key": "2026-51",
+      "msgs_week": 16,
+      "last_seen": 1797850185
+    },
+    "-1000000000004:1780243453": {
+      "chat_id": -1000000000004,
+      "user_id": 1780243453,
+      "username": "pawel",
+      "first_name": "Kandeks",
+      "rank": 0,
+      "warns": 0,
+      "rep": 0,
+      "iris": 0,
+      "msgs_count": 1,
+      "partner_id": null,
+      "partner_name": "",
+      "first_seen": 1797849480,
+      "day_key": "2026-12-21",
+      "msgs_day": 1,
+      "week_key": "2026-51",
+      "msgs_week": 1,
+      "last_seen": 1797849480
+    },
+    "-1000000000004:1780243259": {
+      "chat_id": -1000000000004,
+      "user_id": 1780243259,
+      "username": "major",
+      "first_name": "Nolik",
+      "rank": 0,
+      "warns": 0,
+      "rep": 0,
+      "iris": 0,
+      "msgs_count": 1,
+      "partner_id": null,
+      "partner_name": "",
+      "first_seen": 1797849558,
+      "day_key": "2026-12-21",
+      "msgs_day": 1,
+      "week_key": "2026-51",
+      "msgs_week": 1,
+      "last_seen": 1797849558
+    },
+    "-1000000000004:1780243662": {
+      "chat_id": -1000000000004,
+      "user_id": 1780243662,
+      "username": "tytyty",
+      "first_name": "🇫🇷𝐪𝐰𝐢𝐳𝐳𝐲🪽",
+      "rank": 0,
+      "warns": 0,
+      "rep": 0,
+      "iris": 0,
+      "msgs_count": 23,
+      "partner_id": null,
+      "partner_name": "",
+      "first_seen": 1797849848,
+      "day_key": "2026-12-21",
+      "msgs_day": 23,
+      "week_key": "2026-51",
+      "msgs_week": 23,
+      "last_seen": 1797855372
+    },
+    "-1000000000004:1780243489": {
+      "chat_id": -1000000000004,
+      "user_id": 1780243489,
+      "username": "exteragram",
+      "first_name": "Ꮪᴀnᴛᴀ_ʍᴀrᴛini💵💸",
+      "rank": 0,
+      "warns": 0,
+      "rep": 0,
+      "iris": 0,
+      "msgs_count": 2,
+      "partner_id": null,
+      "partner_name": "",
+      "first_seen": 1797849956,
+      "day_key": "2026-12-21",
+      "msgs_day": 2,
+      "week_key": "2026-51",
+      "msgs_week": 2,
+      "last_seen": 1797850382
+    },
+    "-1000000000004:1780243757": {
+      "chat_id": -1000000000004,
+      "user_id": 1780243757,
+      "username": "",
+      "first_name": ".",
+      "rank": 0,
+      "warns": 0,
+      "rep": 0,
+      "iris": 0,
+      "msgs_count": 12,
+      "partner_id": null,
+      "partner_name": "",
+      "first_seen": 1797850372,
+      "day_key": "2026-12-21",
+      "msgs_day": 12,
+      "week_key": "2026-51",
+      "msgs_week": 12,
+      "last_seen": 1797855359
+    },
+    "-1000000000004:1780244063": {
+      "chat_id": -1000000000004,
+      "user_id": 1780244063,
+      "username": "fragm",
+      "first_name": "Danil",
+      "rank": 0,
+      "warns": 0,
+      "rep": 0,
+      "iris": 0,
+      "msgs_count": 37,
+      "partner_id": null,
+      "partner_name": "",
+      "first_seen": 1797850543,
+      "day_key": "2026-12-21",
+      "msgs_day": 37,
+      "week_key": "2026-51",
+      "msgs_week": 37,
+      "last_seen": 1797852506
+    },
+    "-1000000000004:1780243934": {
+      "chat_id": -1000000000004,
+      "user_id": 1780243934,
+      "username": "ddoss",
+      "first_name": "Евгений Вавилонов",
+      "rank": 0,
+      "warns": 0,
+      "rep": 0,
+      "iris": 0,
+      "msgs_count": 2,
+      "partner_id": null,
+      "partner_name": "",
+      "first_seen": 1797850638,
+      "day_key": "2026-12-21",
+      "msgs_day": 2,
+      "week_key": "2026-51",
+      "msgs_week": 2,
+      "last_seen": 1797850639
+    },
+    "-1000000000004:1780243665": {
+      "chat_id": -1000000000004,
+      "user_id": 1780243665,
+      "username": "jigger",
+      "first_name": "JIGGER 🇩🇪",
+      "rank": 0,
+      "warns": 0,
+      "rep": 0,
+      "iris": 0,
+      "msgs_count": 2,
+      "partner_id": null,
+      "partner_name": "",
+      "first_seen": 1797851373,
+      "day_key": "2026-12-21",
+      "msgs_day": 2,
+      "week_key": "2026-51",
+      "msgs_week": 2,
+      "last_seen": 1797851383
+    },
+    "-1000000000004:1780243992": {
+      "chat_id": -1000000000004,
+      "user_id": 1780243992,
+      "username": "fostik",
+      "first_name": "бомжик #бомжачий",
+      "rank": 0,
+      "warns": 0,
+      "rep": 0,
+      "iris": 0,
+      "msgs_count": 7,
+      "partner_id": null,
+      "partner_name": "",
+      "first_seen": 1797852221,
+      "day_key": "2026-12-21",
+      "msgs_day": 7,
+      "week_key": "2026-51",
+      "msgs_week": 7,
+      "last_seen": 1797858499,
+      "month_key": "2026-12",
+      "msgs_month": 3,
+      "rep_month": 0,
+      "iris_month": 0
+    },
+    "-1000000000004:1780243905": {
+      "chat_id": -1000000000004,
+      "user_id": 1780243905,
+      "username": "gogakilloff",
+      "first_name": "Gogakill",
+      "rank": 0,
+      "warns": 0,
+      "rep": 0,
+      "iris": 0,
+      "msgs_count": 1,
+      "partner_id": null,
+      "partner_name": "",
+      "first_seen": 1797854022,
+      "day_key": "2026-12-21",
+      "msgs_day": 1,
+      "week_key": "2026-51",
+      "msgs_week": 1,
+      "last_seen": 1797854022
+    },
+    "-1000000000004:1780243278": {
+      "chat_id": -1000000000004,
+      "user_id": 1780243278,
+      "username": "sorry",
+      "first_name": "🇫🇷#темный",
+      "rank": 0,
+      "warns": 0,
+      "rep": 0,
+      "iris": 0,
+      "msgs_count": 25,
+      "partner_id": null,
+      "partner_name": "",
+      "first_seen": 1797855346,
+      "day_key": "2026-12-21",
+      "msgs_day": 25,
+      "week_key": "2026-51",
+      "msgs_week": 25,
+      "last_seen": 1797857883
+    },
+    "-1000000000004:1780243456": {
+      "chat_id": -1000000000004,
+      "user_id": 1780243456,
+      "username": "legenda",
+      "first_name": "#попзвезда 🇬🇧",
+      "rank": 0,
+      "warns": 0,
+      "rep": 0,
+      "iris": 0,
+      "msgs_count": 60,
+      "partner_id": null,
+      "partner_name": "",
+      "first_seen": 1797855352,
+      "day_key": "2026-12-21",
+      "msgs_day": 60,
+      "week_key": "2026-51",
+      "msgs_week": 60,
+      "last_seen": 1797857942
+    },
+    "-1000000000004:1780243347": {
+      "chat_id": -1000000000004,
+      "user_id": 1780243347,
+      "username": "eblanix",
+      "first_name": "Казино @eblanix",
+      "rank": 0,
+      "warns": 0,
+      "rep": 0,
+      "iris": 0,
+      "msgs_count": 5,
+      "partner_id": null,
+      "partner_name": "",
+      "first_seen": 1797857856,
+      "day_key": "2026-12-21",
+      "msgs_day": 5,
+      "week_key": "2026-51",
+      "msgs_week": 5,
+      "last_seen": 1797857865
+    },
+    "-1000000000004:1780243343": {
+      "chat_id": -1000000000004,
+      "user_id": 1780243343,
+      "username": "infinix",
+      "first_name": "𝐏𝐑𝐈𝐒𝐓𝐈𝐊ツ",
+      "rank": 0,
+      "warns": 0,
+      "rep": 0,
+      "iris": 0,
+      "msgs_count": 11,
+      "partner_id": null,
+      "partner_name": "",
+      "first_seen": 1797857872,
+      "day_key": "2026-12-21",
+      "msgs_day": 11,
+      "week_key": "2026-51",
+      "msgs_week": 11,
+      "last_seen": 1797857906
+    },
+    "-1000000000004:1780243223": {
+      "chat_id": -1000000000004,
+      "user_id": 1780243223,
+      "username": "stephan",
+      "first_name": "🇩🇪User Grief Screamer",
+      "rank": 0,
+      "warns": 0,
+      "rep": 0,
+      "iris": 0,
+      "msgs_count": 15,
+      "partner_id": null,
+      "partner_name": "",
+      "first_seen": 1797857889,
+      "day_key": "2026-12-21",
+      "msgs_day": 15,
+      "week_key": "2026-51",
+      "msgs_week": 15,
+      "last_seen": 1797857901
+    },
+    "-1000000000004:1780243816": {
+      "chat_id": -1000000000004,
+      "user_id": 1780243816,
+      "username": "amigochan",
+      "first_name": "амиго",
+      "rank": 0,
+      "warns": 0,
+      "rep": 0,
+      "iris": 0,
+      "msgs_count": 2,
+      "partner_id": null,
+      "partner_name": "",
+      "first_seen": 1797858177,
+      "day_key": "2026-12-21",
+      "msgs_day": 2,
+      "week_key": "2026-51",
+      "msgs_week": 2,
+      "last_seen": 1797858180
+    },
+    "-1000000000004:1780243862": {
+      "chat_id": -1000000000004,
+      "user_id": 1780243862,
+      "username": "sadness",
+      "first_name": "🇬🇧Wolf",
+      "rank": 0,
+      "warns": 0,
+      "rep": 0,
+      "iris": 0,
+      "msgs_count": 1,
+      "partner_id": null,
+      "partner_name": "",
+      "first_seen": 1797858552,
+      "day_key": "2026-12-21",
+      "msgs_day": 1,
+      "week_key": "2026-51",
+      "msgs_week": 1,
+      "month_key": "2026-12",
+      "msgs_month": 1,
+      "rep_month": 0,
+      "iris_month": 0,
+      "last_seen": 1797858552
+    }
+  },
+  "last_group_id": -1000000000004,
+  "last_group_mid": 176811,
+  "msg_authors": {
+    "-1000000000004:176204": {
+      "id": 1780243256,
+      "first_name": "далутов",
+      "username": "dalutov",
+      "is_bot": false
+    },
+    "-1000000000004:176205": {
+      "id": 1780243688,
+      "first_name": "Mikser",
+      "username": "Mikser",
+      "is_bot": false
+    },
+    "-1000000000004:176206": {
+      "id": 1780243200,
+      "first_name": "креатор [🇬🇧]",
+      "username": "creator",
+      "is_bot": false
+    },
+    "-1000000000004:176207": {
+      "id": 1780243688,
+      "first_name": "Mikser",
+      "username": "Mikser",
+      "is_bot": false
+    },
+    "-1000000000004:176208": {
+      "id": 1780243200,
+      "first_name": "креатор [🇬🇧]",
+      "username": "creator",
+      "is_bot": false
+    },
+    "-1000000000004:176209": {
+      "id": 1780243256,
+      "first_name": "далутов",
+      "username": "dalutov",
+      "is_bot": false
+    },
+    "-1000000000004:176210": {
+      "id": 1780243200,
+      "first_name": "креатор [🇬🇧]",
+      "username": "creator",
+      "is_bot": false
+    },
+    "-1000000000004:176211": {
+      "id": 1780243256,
+      "first_name": "далутов",
+      "username": "dalutov",
+      "is_bot": false
+    },
+    "-1000000000004:176212": {
+      "id": 1780243256,
+      "first_name": "далутов",
+      "username": "dalutov",
+      "is_bot": false
+    },
+    "-1000000000004:176213": {
+      "id": 1780243662,
+      "first_name": "🇫🇷𝐪𝐰𝐢𝐳𝐳𝐲🪽",
+      "username": "Tytyty",
+      "is_bot": false
+    },
+    "-1000000000004:176214": {
+      "id": 1780243256,
+      "first_name": "далутов",
+      "username": "dalutov",
+      "is_bot": false
+    },
+    "-1000000000004:176215": {
+      "id": 1780243263,
+      "first_name": "🇩🇪Мазик",
+      "username": "Mazik",
+      "is_bot": false
+    },
+    "-1000000000004:176216": {
+      "id": 1780243231,
+      "first_name": "Loxssy #killer",
+      "username": "aftter",
+      "is_bot": false
+    },
+    "-1000000000004:176217": {
+      "id": 1780243688,
+      "first_name": "Mikser",
+      "username": "Mikser",
+      "is_bot": false
+    },
+    "-1000000000004:176218": {
+      "id": 1780243256,
+      "first_name": "далутов",
+      "username": "dalutov",
+      "is_bot": false
+    },
+    "-1000000000004:176219": {
+      "id": 1780243231,
+      "first_name": "Loxssy #killer",
+      "username": "aftter",
+      "is_bot": false
+    },
+    "-1000000000004:176220": {
+      "id": 1780243256,
+      "first_name": "далутов",
+      "username": "dalutov",
+      "is_bot": false
+    },
+    "-1000000000004:176221": {
+      "id": 1780243231,
+      "first_name": "Loxssy #killer",
+      "username": "aftter",
+      "is_bot": false
+    },
+    "-1000000000004:176222": {
+      "id": 1780243231,
+      "first_name": "Loxssy #killer",
+      "username": "aftter",
+      "is_bot": false
+    },
+    "-1000000000004:176223": {
+      "id": 1780243688,
+      "first_name": "Mikser",
+      "username": "Mikser",
+      "is_bot": false
+    },
+    "-1000000000004:176224": {
+      "id": 1780243231,
+      "first_name": "Loxssy #killer",
+      "username": "aftter",
+      "is_bot": false
+    },
+    "-1000000000004:176225": {
+      "id": 1780243662,
+      "first_name": "🇫🇷𝐪𝐰𝐢𝐳𝐳𝐲🪽",
+      "username": "Tytyty",
+      "is_bot": false
+    },
+    "-1000000000004:176226": {
+      "id": 1780243278,
+      "first_name": "#темный",
+      "username": "sorry",
+      "is_bot": false
+    },
+    "-1000000000004:176227": {
+      "id": 1780243688,
+      "first_name": "Mikser",
+      "username": "Mikser",
+      "is_bot": false
+    },
+    "-1000000000004:176228": {
+      "id": 1780243231,
+      "first_name": "Loxssy #killer",
+      "username": "aftter",
+      "is_bot": false
+    },
+    "-1000000000004:176229": {
+      "id": 1780243231,
+      "first_name": "Loxssy #killer",
+      "username": "aftter",
+      "is_bot": false
+    },
+    "-1000000000004:176230": {
+      "id": 1780243446,
+      "first_name": "🇩🇪Elizabeth screamer maniac grief'a #страх[🏴‍☠]",
+      "username": "killmalidova",
+      "is_bot": false
+    },
+    "-1000000000004:176231": {
+      "id": 1780243479,
+      "first_name": "Kotik #killr👉♥️🇬🇧♥️👈",
+      "username": "KOTIK",
+      "is_bot": false
+    },
+    "-1000000000004:176232": {
+      "id": 1780243263,
+      "first_name": "🇩🇪Мазик",
+      "username": "Mazik",
+      "is_bot": false
+    },
+    "-1000000000004:176233": {
+      "id": 1780243479,
+      "first_name": "Kotik #killr👉♥️🇬🇧♥️👈",
+      "username": "KOTIK",
+      "is_bot": false
+    },
+    "-1000000000004:176234": {
+      "id": 1780243479,
+      "first_name": "Kotik #killr👉♥️🇬🇧♥️👈",
+      "username": "KOTIK",
+      "is_bot": false
+    },
+    "-1000000000004:176235": {
+      "id": 1780243662,
+      "first_name": "🇫🇷𝐪𝐰𝐢𝐳𝐳𝐲🪽",
+      "username": "Tytyty",
+      "is_bot": false
+    },
+    "-1000000000004:176236": {
+      "id": 1780243231,
+      "first_name": "Loxssy #killer",
+      "username": "aftter",
+      "is_bot": false
+    },
+    "-1000000000004:176237": {
+      "id": 1780243231,
+      "first_name": "Loxssy #killer",
+      "username": "aftter",
+      "is_bot": false
+    },
+    "-1000000000004:176238": {
+      "id": 1780243479,
+      "first_name": "Kotik #killr👉♥️🇬🇧♥️👈",
+      "username": "KOTIK",
+      "is_bot": false
+    },
+    "-1000000000004:176239": {
+      "id": 1780243263,
+      "first_name": "🇩🇪Мазик",
+      "username": "Mazik",
+      "is_bot": false
+    },
+    "-1000000000004:176241": {
+      "id": 1780243662,
+      "first_name": "🇫🇷𝐪𝐰𝐢𝐳𝐳𝐲🪽",
+      "username": "Tytyty",
+      "is_bot": false
+    },
+    "-1000000000004:176243": {
+      "id": 1780243479,
+      "first_name": "Kotik #killr👉♥️🇬🇧♥️👈",
+      "username": "KOTIK",
+      "is_bot": false
+    },
+    "-1000000000004:176244": {
+      "id": 1780243662,
+      "first_name": "🇫🇷𝐪𝐰𝐢𝐳𝐳𝐲🪽",
+      "username": "Tytyty",
+      "is_bot": false
+    },
+    "-1000000000004:176245": {
+      "id": 1780243456,
+      "first_name": "#попзвезда 🇬🇧",
+      "username": "legenda",
+      "is_bot": false
+    },
+    "-1000000000004:176246": {
+      "id": 1780243662,
+      "first_name": "🇫🇷𝐪𝐰𝐢𝐳𝐳𝐲🪽",
+      "username": "Tytyty",
+      "is_bot": false
+    },
+    "-1000000000004:176247": {
+      "id": 1780243456,
+      "first_name": "#попзвезда 🇬🇧",
+      "username": "legenda",
+      "is_bot": false
+    },
+    "-1000000000004:176248": {
+      "id": 1780243688,
+      "first_name": "Mikser",
+      "username": "Mikser",
+      "is_bot": false
+    },
+    "-1000000000004:176249": {
+      "id": 1780243688,
+      "first_name": "Mikser",
+      "username": "Mikser",
+      "is_bot": false
+    },
+    "-1000000000004:176250": {
+      "id": 1780243456,
+      "first_name": "#попзвезда 🇬🇧",
+      "username": "legenda",
+      "is_bot": false
+    },
+    "-1000000000004:176251": {
+      "id": 1780243456,
+      "first_name": "#попзвезда 🇬🇧",
+      "username": "legenda",
+      "is_bot": false
+    },
+    "-1000000000004:176252": {
+      "id": 1780243662,
+      "first_name": "🇫🇷𝐪𝐰𝐢𝐳𝐳𝐲🪽",
+      "username": "Tytyty",
+      "is_bot": false
+    },
+    "-1000000000004:176253": {
+      "id": 1780243688,
+      "first_name": "Mikser",
+      "username": "Mikser",
+      "is_bot": false
+    },
+    "-1000000000004:176254": {
+      "id": 1780243456,
+      "first_name": "#попзвезда 🇬🇧",
+      "username": "legenda",
+      "is_bot": false
+    },
+    "-1000000000004:176255": {
+      "id": 1780243662,
+      "first_name": "🇫🇷𝐪𝐰𝐢𝐳𝐳𝐲🪽",
+      "username": "Tytyty",
+      "is_bot": false
+    },
+    "-1000000000004:176256": {
+      "id": 1780243231,
+      "first_name": "Loxssy #killer",
+      "username": "aftter",
+      "is_bot": false
+    },
+    "-1000000000004:176257": {
+      "id": 1780243582,
+      "first_name": "🇲🇫Hanter Маньяк #смерть",
+      "username": "Hanter",
+      "is_bot": false
+    },
+    "-1000000000004:176260": {
+      "id": 1780243688,
+      "first_name": "Mikser",
+      "username": "Mikser",
+      "is_bot": false
+    },
+    "-1000000000004:176261": {
+      "id": 1780243688,
+      "first_name": "Mikser",
+      "username": "Mikser",
+      "is_bot": false
+    },
+    "-1000000000004:176262": {
+      "id": 1780243640,
+      "first_name": "холкинова socium 🏴‍☠️",
+      "username": "mainer",
+      "is_bot": false
+    },
+    "-1000000000004:176263": {
+      "id": 1780243640,
+      "first_name": "холкинова socium 🏴‍☠️",
+      "username": "mainer",
+      "is_bot": false
+    },
+    "-1000000000004:176264": {
+      "id": 1780243479,
+      "first_name": "Kotik #killr👉♥️🇬🇧♥️👈",
+      "username": "KOTIK",
+      "is_bot": false
+    },
+    "-1000000000004:176265": {
+      "id": 1780243200,
+      "first_name": "креатор [🇬🇧]",
+      "username": "creator",
+      "is_bot": false
+    },
+    "-1000000000004:176267": {
+      "id": 1780243479,
+      "first_name": "Kotik #killr👉♥️🇬🇧♥️👈",
+      "username": "KOTIK",
+      "is_bot": false
+    },
+    "-1000000000004:176268": {
+      "id": 1780243200,
+      "first_name": "креатор [🇬🇧]",
+      "username": "creator",
+      "is_bot": false
+    },
+    "-1000000000004:176269": {
+      "id": 1780243582,
+      "first_name": "🇲🇫Hanter Маньяк #смерть",
+      "username": "Hanter",
+      "is_bot": false
+    },
+    "-1000000000004:176270": {
+      "id": 1780243231,
+      "first_name": "Loxssy #killer",
+      "username": "aftter",
+      "is_bot": false
+    },
+    "-1000000000004:176271": {
+      "id": 1780243640,
+      "first_name": "холкинова socium 🏴‍☠️",
+      "username": "mainer",
+      "is_bot": false
+    },
+    "-1000000000004:176272": {
+      "id": 1780243479,
+      "first_name": "Kotik #killr👉♥️🇬🇧♥️👈",
+      "username": "KOTIK",
+      "is_bot": false
+    },
+    "-1000000000004:176273": {
+      "id": 1780243640,
+      "first_name": "холкинова socium 🏴‍☠️",
+      "username": "mainer",
+      "is_bot": false
+    },
+    "-1000000000004:176274": {
+      "id": 1780243640,
+      "first_name": "холкинова socium 🏴‍☠️",
+      "username": "mainer",
+      "is_bot": false
+    },
+    "-1000000000004:176275": {
+      "id": 1780243757,
+      "first_name": ".",
+      "username": "",
+      "is_bot": false
+    },
+    "-1000000000004:176276": {
+      "id": 1780243582,
+      "first_name": "🇲🇫Hanter Маньяк #смерть",
+      "username": "Hanter",
+      "is_bot": false
+    },
+    "-1000000000004:176277": {
+      "id": 1780243662,
+      "first_name": "🇫🇷𝐪𝐰𝐢𝐳𝐳𝐲🪽",
+      "username": "Tytyty",
+      "is_bot": false
+    },
+    "-1000000000004:176278": {
+      "id": 1780243662,
+      "first_name": "🇫🇷𝐪𝐰𝐢𝐳𝐳𝐲🪽",
+      "username": "Tytyty",
+      "is_bot": false
+    },
+    "-1000000000004:176280": {
+      "id": 1780243200,
+      "first_name": "креатор [🇬🇧]",
+      "username": "creator",
+      "is_bot": false
+    },
+    "-1000000000004:176281": {
+      "id": 1780243662,
+      "first_name": "🇫🇷𝐪𝐰𝐢𝐳𝐳𝐲🪽",
+      "username": "Tytyty",
+      "is_bot": false
+    },
+    "-1000000000004:176282": {
+      "id": 1780243200,
+      "first_name": "креатор [🇬🇧]",
+      "username": "creator",
+      "is_bot": false
+    },
+    "-1000000000004:176283": {
+      "id": 1780243456,
+      "first_name": "#попзвезда 🇬🇧",
+      "username": "legenda",
+      "is_bot": false
+    },
+    "-1000000000004:176284": {
+      "id": 1780243200,
+      "first_name": "креатор [🇬🇧]",
+      "username": "creator",
+      "is_bot": false
+    },
+    "-1000000000004:176285": {
+      "id": 1780243456,
+      "first_name": "#попзвезда 🇬🇧",
+      "username": "legenda",
+      "is_bot": false
+    },
+    "-1000000000004:176286": {
+      "id": 1780243200,
+      "first_name": "креатор [🇬🇧]",
+      "username": "creator",
+      "is_bot": false
+    },
+    "-1000000000004:176287": {
+      "id": 1780243662,
+      "first_name": "🇫🇷𝐪𝐰𝐢𝐳𝐳𝐲🪽",
+      "username": "Tytyty",
+      "is_bot": false
+    },
+    "-1000000000004:176288": {
+      "id": 1780243278,
+      "first_name": "#темный",
+      "username": "sorry",
+      "is_bot": false
+    },
+    "-1000000000004:176289": {
+      "id": 1780243456,
+      "first_name": "#попзвезда 🇬🇧",
+      "username": "legenda",
+      "is_bot": false
+    },
+    "-1000000000004:176291": {
+      "id": 1780243278,
+      "first_name": "#темный",
+      "username": "sorry",
+      "is_bot": false
+    },
+    "-1000000000004:176292": {
+      "id": 1780243662,
+      "first_name": "🇫🇷𝐪𝐰𝐢𝐳𝐳𝐲🪽",
+      "username": "Tytyty",
+      "is_bot": false
+    },
+    "-1000000000004:176293": {
+      "id": 1780243582,
+      "first_name": "🇲🇫Hanter Маньяк #смерть",
+      "username": "Hanter",
+      "is_bot": false
+    },
+    "-1000000000004:176294": {
+      "id": 1780243704,
+      "first_name": "Baxloli hollow🇩🇪",
+      "username": "Baxlol_hollow",
+      "is_bot": false
+    },
+    "-1000000000004:176295": {
+      "id": 1780243662,
+      "first_name": "🇫🇷𝐪𝐰𝐢𝐳𝐳𝐲🪽",
+      "username": "Tytyty",
+      "is_bot": false
+    },
+    "-1000000000004:176296": {
+      "id": 1780243456,
+      "first_name": "#попзвезда 🇬🇧",
+      "username": "legenda",
+      "is_bot": false
+    },
+    "-1000000000004:176297": {
+      "id": 1780243456,
+      "first_name": "#попзвезда 🇬🇧",
+      "username": "legenda",
+      "is_bot": false
+    },
+    "-1000000000004:176298": {
+      "id": 1780243456,
+      "first_name": "#попзвезда 🇬🇧",
+      "username": "legenda",
+      "is_bot": false
+    },
+    "-1000000000004:176299": {
+      "id": 1780243278,
+      "first_name": "#темный",
+      "username": "sorry",
+      "is_bot": false
+    },
+    "-1000000000004:176300": {
+      "id": 1780243582,
+      "first_name": "🇲🇫Hanter Маньяк #смерть",
+      "username": "Hanter",
+      "is_bot": false
+    },
+    "-1000000000004:176301": {
+      "id": 1780243456,
+      "first_name": "#попзвезда 🇬🇧",
+      "username": "legenda",
+      "is_bot": false
+    },
+    "-1000000000004:176302": {
+      "id": 1780243456,
+      "first_name": "#попзвезда 🇬🇧",
+      "username": "legenda",
+      "is_bot": false
+    },
+    "-1000000000004:176303": {
+      "id": 1780243456,
+      "first_name": "#попзвезда 🇬🇧",
+      "username": "legenda",
+      "is_bot": false
+    },
+    "-1000000000004:176304": {
+      "id": 1780243751,
+      "first_name": "🇩🇪Durov🇩🇪",
+      "username": "toxic",
+      "is_bot": false
+    },
+    "-1000000000004:176305": {
+      "id": 1780243278,
+      "first_name": "#темный",
+      "username": "sorry",
+      "is_bot": false
+    },
+    "-1000000000004:176307": {
+      "id": 1780243688,
+      "first_name": "Mikser",
+      "username": "Mikser",
+      "is_bot": false
+    },
+    "-1000000000004:176308": {
+      "id": 1780243200,
+      "first_name": "креатор [🇬🇧]",
+      "username": "creator",
+      "is_bot": false
+    },
+    "-1000000000004:176309": {
+      "id": 1780243278,
+      "first_name": "#темный",
+      "username": "sorry",
+      "is_bot": false
+    },
+    "-1000000000004:176310": {
+      "id": 1780243688,
+      "first_name": "Mikser",
+      "username": "Mikser",
+      "is_bot": false
+    },
+    "-1000000000004:176311": {
+      "id": 1780243662,
+      "first_name": "🇫🇷𝐪𝐰𝐢𝐳𝐳𝐲🪽",
+      "username": "Tytyty",
+      "is_bot": false
+    },
+    "-1000000000004:176312": {
+      "id": 1780243688,
+      "first_name": "Mikser",
+      "username": "Mikser",
+      "is_bot": false
+    },
+    "-1000000000004:176314": {
+      "id": 1780243688,
+      "first_name": "Mikser",
+      "username": "Mikser",
+      "is_bot": false
+    },
+    "-1000000000004:176315": {
+      "id": 1780243688,
+      "first_name": "Mikser",
+      "username": "Mikser",
+      "is_bot": false
+    },
+    "-1000000000004:176316": {
+      "id": 1780243278,
+      "first_name": "#темный",
+      "username": "sorry",
+      "is_bot": false
+    },
+    "-1000000000004:176319": {
+      "id": 1780243446,
+      "first_name": "🇩🇪Elizabeth screamer maniac grief'a #страх[🏴‍☠]",
+      "username": "killmalidova",
+      "is_bot": false
+    },
+    "-1000000000004:176320": {
+      "id": 1780243278,
+      "first_name": "#темный",
+      "username": "sorry",
+      "is_bot": false
+    },
+    "-1000000000004:176321": {
+      "id": 1780243688,
+      "first_name": "Mikser",
+      "username": "Mikser",
+      "is_bot": false
+    },
+    "-1000000000004:176322": {
+      "id": 1780243353,
+      "first_name": "skebob",
+      "username": "anonim",
+      "is_bot": false
+    },
+    "-1000000000004:176323": {
+      "id": 1780243353,
+      "first_name": "skebob",
+      "username": "anonim",
+      "is_bot": false
+    },
+    "-1000000000004:176324": {
+      "id": 1780243582,
+      "first_name": "🇲🇫Hanter Маньяк #смерть",
+      "username": "Hanter",
+      "is_bot": false
+    },
+    "-1000000000004:176325": {
+      "id": 1780243278,
+      "first_name": "#темный",
+      "username": "sorry",
+      "is_bot": false
+    },
+    "-1000000000004:176326": {
+      "id": 1780243353,
+      "first_name": "skebob",
+      "username": "anonim",
+      "is_bot": false
+    },
+    "-1000000000004:176327": {
+      "id": 1780243582,
+      "first_name": "🇲🇫Hanter Маньяк #смерть",
+      "username": "Hanter",
+      "is_bot": false
+    },
+    "-1000000000004:176328": {
+      "id": 1780243278,
+      "first_name": "#темный",
+      "username": "sorry",
+      "is_bot": false
+    },
+    "-1000000000004:176329": {
+      "id": 1780243582,
+      "first_name": "🇲🇫Hanter Маньяк #смерть",
+      "username": "Hanter",
+      "is_bot": false
+    },
+    "-1000000000004:176330": {
+      "id": 1780243582,
+      "first_name": "🇲🇫Hanter Маньяк #смерть",
+      "username": "Hanter",
+      "is_bot": false
+    },
+    "-1000000000004:176331": {
+      "id": 1780243278,
+      "first_name": "#темный",
+      "username": "sorry",
+      "is_bot": false
+    },
+    "-1000000000004:176332": {
+      "id": 1780243456,
+      "first_name": "#попзвезда 🇬🇧",
+      "username": "legenda",
+      "is_bot": false
+    },
+    "-1000000000004:176333": {
+      "id": 1780243353,
+      "first_name": "skebob",
+      "username": "anonim",
+      "is_bot": false
+    },
+    "-1000000000004:176334": {
+      "id": 1780243456,
+      "first_name": "#попзвезда 🇬🇧",
+      "username": "legenda",
+      "is_bot": false
+    },
+    "-1000000000004:176336": {
+      "id": 1780243456,
+      "first_name": "#попзвезда 🇬🇧",
+      "username": "legenda",
+      "is_bot": false
+    },
+    "-1000000000004:176337": {
+      "id": 1780243353,
+      "first_name": "skebob",
+      "username": "anonim",
+      "is_bot": false
+    },
+    "-1000000000004:176339": {
+      "id": 1780243446,
+      "first_name": "🇩🇪Elizabeth screamer maniac grief'a #страх[🏴‍☠]",
+      "username": "killmalidova",
+      "is_bot": false
+    },
+    "-1000000000004:176340": {
+      "id": 1780243751,
+      "first_name": "🇩🇪Durov🇩🇪",
+      "username": "toxic",
+      "is_bot": false
+    },
+    "-1000000000004:176342": {
+      "id": 1780243456,
+      "first_name": "#попзвезда 🇬🇧",
+      "username": "legenda",
+      "is_bot": false
+    },
+    "-1000000000004:176343": {
+      "id": 1780243688,
+      "first_name": "Mikser",
+      "username": "Mikser",
+      "is_bot": false
+    },
+    "-1000000000004:176344": {
+      "id": 1780243446,
+      "first_name": "🇩🇪Elizabeth screamer maniac grief'a #страх[🏴‍☠]",
+      "username": "killmalidova",
+      "is_bot": false
+    },
+    "-1000000000004:176345": {
+      "id": 1780243751,
+      "first_name": "🇩🇪Durov🇩🇪",
+      "username": "toxic",
+      "is_bot": false
+    },
+    "-1000000000004:176347": {
+      "id": 1780243446,
+      "first_name": "🇩🇪Elizabeth screamer maniac grief'a #страх[🏴‍☠]",
+      "username": "killmalidova",
+      "is_bot": false
+    },
+    "-1000000000004:176348": {
+      "id": 1780243456,
+      "first_name": "#попзвезда 🇬🇧",
+      "username": "legenda",
+      "is_bot": false
+    },
+    "-1000000000004:176349": {
+      "id": 1780243278,
+      "first_name": "#темный",
+      "username": "sorry",
+      "is_bot": false
+    },
+    "1780243446:4495": {
+      "id": 1780243446,
+      "first_name": "🇩🇪Elizabeth screamer maniac grief'a #страх[🏴‍☠]",
+      "username": "killmalidova",
+      "is_bot": false
+    },
+    "-1000000000004:176350": {
+      "id": 1780243688,
+      "first_name": "Mikser",
+      "username": "Mikser",
+      "is_bot": false
+    },
+    "-1000000000004:176352": {
+      "id": 1780243751,
+      "first_name": "🇩🇪Durov🇩🇪",
+      "username": "toxic",
+      "is_bot": false
+    },
+    "-1000000000004:176353": {
+      "id": 1780243582,
+      "first_name": "🇲🇫Hanter Маньяк #смерть",
+      "username": "Hanter",
+      "is_bot": false
+    },
+    "-1000000000004:176354": {
+      "id": 1780243688,
+      "first_name": "Mikser",
+      "username": "Mikser",
+      "is_bot": false
+    },
+    "-1000000000004:176355": {
+      "id": 1780243446,
+      "first_name": "🇩🇪Elizabeth screamer maniac grief'a #страх[🏴‍☠]",
+      "username": "killmalidova",
+      "is_bot": false
+    },
+    "-1000000000004:176356": {
+      "id": 1780243446,
+      "first_name": "🇩🇪Elizabeth screamer maniac grief'a #страх[🏴‍☠]",
+      "username": "killmalidova",
+      "is_bot": false
+    },
+    "-1000000000004:176357": {
+      "id": 1780243278,
+      "first_name": "#темный",
+      "username": "sorry",
+      "is_bot": false
+    },
+    "-1000000000004:176358": {
+      "id": 1780243751,
+      "first_name": "🇩🇪Durov🇩🇪",
+      "username": "toxic",
+      "is_bot": false
+    },
+    "-1000000000004:176360": {
+      "id": 1780243278,
+      "first_name": "#темный",
+      "username": "sorry",
+      "is_bot": false
+    },
+    "-1000000000004:176361": {
+      "id": 1780243751,
+      "first_name": "🇩🇪Durov🇩🇪",
+      "username": "toxic",
+      "is_bot": false
+    },
+    "-1000000000004:176362": {
+      "id": 1780243582,
+      "first_name": "🇲🇫Hanter Маньяк #смерть",
+      "username": "Hanter",
+      "is_bot": false
+    },
+    "-1000000000004:176364": {
+      "id": 1780243751,
+      "first_name": "🇩🇪Durov🇩🇪",
+      "username": "toxic",
+      "is_bot": false
+    },
+    "-1000000000004:176365": {
+      "id": 1780243446,
+      "first_name": "🇩🇪Elizabeth screamer maniac grief'a #страх[🏴‍☠]",
+      "username": "killmalidova",
+      "is_bot": false
+    },
+    "-1000000000004:176366": {
+      "id": 1780243688,
+      "first_name": "Mikser",
+      "username": "Mikser",
+      "is_bot": false
+    },
+    "-1000000000004:176367": {
+      "id": 1780243446,
+      "first_name": "🇩🇪Elizabeth screamer maniac grief'a #страх[🏴‍☠]",
+      "username": "killmalidova",
+      "is_bot": false
+    },
+    "-1000000000004:176368": {
+      "id": 1780243446,
+      "first_name": "🇩🇪Elizabeth screamer maniac grief'a #страх[🏴‍☠]",
+      "username": "killmalidova",
+      "is_bot": false
+    },
+    "-1000000000004:176369": {
+      "id": 1780243582,
+      "first_name": "🇲🇫Hanter Маньяк #смерть",
+      "username": "Hanter",
+      "is_bot": false
+    },
+    "-1000000000004:176370": {
+      "id": 1780243688,
+      "first_name": "Mikser",
+      "username": "Mikser",
+      "is_bot": false
+    },
+    "-1000000000004:176371": {
+      "id": 1780243200,
+      "first_name": "креатор [🇬🇧]",
+      "username": "creator",
+      "is_bot": false
+    },
+    "-1000000000004:176372": {
+      "id": 1780243278,
+      "first_name": "🇫🇷#темный",
+      "username": "sorry",
+      "is_bot": false
+    },
+    "-1000000000004:176373": {
+      "id": 1780243278,
+      "first_name": "🇫🇷#темный",
+      "username": "sorry",
+      "is_bot": false
+    },
+    "-1000000000004:176374": {
+      "id": 1780243200,
+      "first_name": "креатор [🇬🇧]",
+      "username": "creator",
+      "is_bot": false
+    },
+    "-1000000000004:176375": {
+      "id": 1780243200,
+      "first_name": "креатор [🇬🇧]",
+      "username": "creator",
+      "is_bot": false
+    },
+    "-1000000000004:176376": {
+      "id": 1780243200,
+      "first_name": "креатор [🇬🇧]",
+      "username": "creator",
+      "is_bot": false
+    },
+    "-1000000000004:176377": {
+      "id": 1780243688,
+      "first_name": "Mikser",
+      "username": "Mikser",
+      "is_bot": false
+    },
+    "-1000000000004:176378": {
+      "id": 1780243446,
+      "first_name": "🇩🇪Elizabeth screamer maniac grief'a #страх[🏴‍☠]",
+      "username": "killmalidova",
+      "is_bot": false
+    },
+    "-1000000000004:176379": {
+      "id": 1780243582,
+      "first_name": "🇲🇫Hanter Маньяк #смерть",
+      "username": "Hanter",
+      "is_bot": false
+    },
+    "-1000000000004:176380": {
+      "id": 1780243688,
+      "first_name": "Mikser",
+      "username": "Mikser",
+      "is_bot": false
+    },
+    "-1000000000004:176381": {
+      "id": 1780243200,
+      "first_name": "креатор [🇬🇧]",
+      "username": "creator",
+      "is_bot": false
+    },
+    "-1000000000004:176382": {
+      "id": 1780243200,
+      "first_name": "креатор [🇬🇧]",
+      "username": "creator",
+      "is_bot": false
+    },
+    "-1000000000004:176383": {
+      "id": 1780243446,
+      "first_name": "🇩🇪Elizabeth screamer maniac grief'a #страх[🏴‍☠]",
+      "username": "killmalidova",
+      "is_bot": false
+    },
+    "-1000000000004:176384": {
+      "id": 1780243347,
+      "first_name": "Казино @eblanix",
+      "username": "eblanix",
+      "is_bot": false
+    },
+    "-1000000000004:176385": {
+      "id": 1780243688,
+      "first_name": "Mikser",
+      "username": "Mikser",
+      "is_bot": false
+    },
+    "-1000000000004:176386": {
+      "id": 1780243688,
+      "first_name": "Mikser",
+      "username": "Mikser",
+      "is_bot": false
+    },
+    "-1000000000004:176387": {
+      "id": 1780243688,
+      "first_name": "Mikser",
+      "username": "Mikser",
+      "is_bot": false
+    },
+    "-1000000000004:176388": {
+      "id": 1780243347,
+      "first_name": "Казино @eblanix",
+      "username": "eblanix",
+      "is_bot": false
+    },
+    "-1000000000004:176389": {
+      "id": 1780243347,
+      "first_name": "Казино @eblanix",
+      "username": "eblanix",
+      "is_bot": false
+    },
+    "-1000000000004:176390": {
+      "id": 1780243688,
+      "first_name": "Mikser",
+      "username": "Mikser",
+      "is_bot": false
+    },
+    "-1000000000004:176391": {
+      "id": 1780243347,
+      "first_name": "Казино @eblanix",
+      "username": "eblanix",
+      "is_bot": false
+    },
+    "-1000000000004:176392": {
+      "id": 1780243751,
+      "first_name": "🇩🇪Durov🇩🇪",
+      "username": "toxic",
+      "is_bot": false
+    },
+    "-1000000000004:176393": {
+      "id": 1780243347,
+      "first_name": "Казино @eblanix",
+      "username": "eblanix",
+      "is_bot": false
+    },
+    "-1000000000004:176394": {
+      "id": 1780244005,
+      "first_name": "RubUp Relayer",
+      "username": "RubUpGifts",
+      "is_bot": false
+    },
+    "-1000000000004:176395": {
+      "id": 1780244005,
+      "first_name": "RubUp Relayer",
+      "username": "RubUpGifts",
+      "is_bot": false
+    },
+    "-1000000000004:176396": {
+      "id": 1780243582,
+      "first_name": "🇲🇫Hanter Маньяк #смерть",
+      "username": "Hanter",
+      "is_bot": false
+    },
+    "-1000000000004:176397": {
+      "id": 1780243688,
+      "first_name": "Mikser",
+      "username": "Mikser",
+      "is_bot": false
+    },
+    "-1000000000004:176398": {
+      "id": 1780243688,
+      "first_name": "Mikser",
+      "username": "Mikser",
+      "is_bot": false
+    },
+    "-1000000000004:176399": {
+      "id": 1780243582,
+      "first_name": "🇲🇫Hanter Маньяк #смерть",
+      "username": "Hanter",
+      "is_bot": false
+    },
+    "-1000000000004:176400": {
+      "id": 1780243688,
+      "first_name": "Mikser",
+      "username": "Mikser",
+      "is_bot": false
+    },
+    "-1000000000004:176401": {
+      "id": 1780243278,
+      "first_name": "🇫🇷#темный",
+      "username": "sorry",
+      "is_bot": false
+    },
+    "-1000000000004:176402": {
+      "id": 1780243343,
+      "first_name": "𝐏𝐑𝐈𝐒𝐓𝐈𝐊ツ",
+      "username": "infinix",
+      "is_bot": false
+    },
+    "-1000000000004:176403": {
+      "id": 1780243200,
+      "first_name": "креатор [🇬🇧]",
+      "username": "creator",
+      "is_bot": false
+    },
+    "-1000000000004:176404": {
+      "id": 1780243456,
+      "first_name": "#попзвезда 🇬🇧",
+      "username": "legenda",
+      "is_bot": false
+    },
+    "-1000000000004:176405": {
+      "id": 1780243456,
+      "first_name": "#попзвезда 🇬🇧",
+      "username": "legenda",
+      "is_bot": false
+    },
+    "-1000000000004:176406": {
+      "id": 1780243263,
+      "first_name": "🇩🇪Мазик",
+      "username": "Mazik",
+      "is_bot": false
+    },
+    "-1000000000004:176407": {
+      "id": 1780243278,
+      "first_name": "🇫🇷#темный",
+      "username": "sorry",
+      "is_bot": false
+    },
+    "-1000000000004:176408": {
+      "id": 1780243456,
+      "first_name": "#попзвезда 🇬🇧",
+      "username": "legenda",
+      "is_bot": false
+    },
+    "-1000000000004:176409": {
+      "id": 1780243456,
+      "first_name": "#попзвезда 🇬🇧",
+      "username": "legenda",
+      "is_bot": false
+    },
+    "-1000000000004:176410": {
+      "id": 1780243456,
+      "first_name": "#попзвезда 🇬🇧",
+      "username": "legenda",
+      "is_bot": false
+    },
+    "-1000000000004:176411": {
+      "id": 1780243278,
+      "first_name": "🇫🇷#темный",
+      "username": "sorry",
+      "is_bot": false
+    },
+    "-1000000000004:176412": {
+      "id": 1780243456,
+      "first_name": "#попзвезда 🇬🇧",
+      "username": "legenda",
+      "is_bot": false
+    },
+    "-1000000000004:176413": {
+      "id": 1780243229,
+      "first_name": "Хелпов hollow",
+      "username": "xelpov",
+      "is_bot": false
+    },
+    "-1000000000004:176414": {
+      "id": 1780243229,
+      "first_name": "Хелпов hollow",
+      "username": "xelpov",
+      "is_bot": false
+    },
+    "-1000000000004:176415": {
+      "id": 1780243229,
+      "first_name": "Хелпов hollow",
+      "username": "xelpov",
+      "is_bot": false
+    },
+    "-1000000000004:176416": {
+      "id": 1780243343,
+      "first_name": "𝐏𝐑𝐈𝐒𝐓𝐈𝐊ツ",
+      "username": "infinix",
+      "is_bot": false
+    },
+    "-1000000000004:176417": {
+      "id": 1780243278,
+      "first_name": "🇫🇷#темный",
+      "username": "sorry",
+      "is_bot": false
+    },
+    "-1000000000004:176418": {
+      "id": 1780243229,
+      "first_name": "Хелпов hollow",
+      "username": "xelpov",
+      "is_bot": false
+    },
+    "-1000000000004:176419": {
+      "id": 1780243256,
+      "first_name": "далутов",
+      "username": "dalutov",
+      "is_bot": false
+    },
+    "-1000000000004:176420": {
+      "id": 1780243229,
+      "first_name": "Хелпов hollow",
+      "username": "xelpov",
+      "is_bot": false
+    },
+    "-1000000000004:176421": {
+      "id": 1780243235,
+      "first_name": "🇷🇺 Клоун маньяк || 51+ rep trollyak 🇨🇳",
+      "username": "clown",
+      "is_bot": false
+    },
+    "-1000000000004:176422": {
+      "id": 1780243235,
+      "first_name": "🇷🇺 Клоун маньяк || 51+ rep trollyak 🇨🇳",
+      "username": "clown",
+      "is_bot": false
+    },
+    "-1000000000004:176423": {
+      "id": 1780243256,
+      "first_name": "далутов",
+      "username": "dalutov",
+      "is_bot": false
+    },
+    "-1000000000004:176424": {
+      "id": 1780243256,
+      "first_name": "далутов",
+      "username": "dalutov",
+      "is_bot": false
+    },
+    "-1000000000004:176425": {
+      "id": 1780243256,
+      "first_name": "далутов",
+      "username": "dalutov",
+      "is_bot": false
+    },
+    "-1000000000004:176426": {
+      "id": 1780243278,
+      "first_name": "🇫🇷#темный",
+      "username": "sorry",
+      "is_bot": false
+    },
+    "-1000000000004:176427": {
+      "id": 1780243229,
+      "first_name": "Хелпов hollow",
+      "username": "xelpov",
+      "is_bot": false
+    },
+    "-1000000000004:176428": {
+      "id": 1780243446,
+      "first_name": "🇩🇪Elizabeth screamer maniac grief'a #страх[🏴‍☠]",
+      "username": "killmalidova",
+      "is_bot": false
+    },
+    "-1000000000004:176429": {
+      "id": 1780243278,
+      "first_name": "🇫🇷#темный",
+      "username": "sorry",
+      "is_bot": false
+    },
+    "-1000000000004:176430": {
+      "id": 1780243229,
+      "first_name": "Хелпов hollow",
+      "username": "xelpov",
+      "is_bot": false
+    },
+    "-1000000000004:176431": {
+      "id": 1780243235,
+      "first_name": "🇷🇺 Клоун маньяк || 51+ rep trollyak 🇨🇳",
+      "username": "clown",
+      "is_bot": false
+    },
+    "-1000000000004:176432": {
+      "id": 1780243235,
+      "first_name": "🇷🇺 Клоун маньяк || 51+ rep trollyak 🇨🇳",
+      "username": "clown",
+      "is_bot": false
+    },
+    "-1000000000004:176433": {
+      "id": 1780243235,
+      "first_name": "🇷🇺 Клоун маньяк || 51+ rep trollyak 🇨🇳",
+      "username": "clown",
+      "is_bot": false
+    },
+    "-1000000000004:176434": {
+      "id": 1780243278,
+      "first_name": "🇫🇷#темный",
+      "username": "sorry",
+      "is_bot": false
+    },
+    "-1000000000004:176435": {
+      "id": 1780243278,
+      "first_name": "🇫🇷#темный",
+      "username": "sorry",
+      "is_bot": false
+    },
+    "-1000000000004:176436": {
+      "id": 1780243235,
+      "first_name": "🇷🇺 Клоун маньяк || 51+ rep trollyak 🇨🇳",
+      "username": "clown",
+      "is_bot": false
+    },
+    "-1000000000004:176437": {
+      "id": 1780243688,
+      "first_name": "Mikser",
+      "username": "Mikser",
+      "is_bot": false
+    },
+    "-1000000000004:176438": {
+      "id": 1780243343,
+      "first_name": "𝐏𝐑𝐈𝐒𝐓𝐈𝐊ツ",
+      "username": "infinix",
+      "is_bot": false
+    },
+    "-1000000000004:176439": {
+      "id": 1780243235,
+      "first_name": "🇷🇺 Клоун маньяк || 51+ rep trollyak 🇨🇳",
+      "username": "clown",
+      "is_bot": false
+    },
+    "-1000000000004:176440": {
+      "id": 1780243235,
+      "first_name": "🇷🇺 Клоун маньяк || 51+ rep trollyak 🇨🇳",
+      "username": "clown",
+      "is_bot": false
+    },
+    "-1000000000004:176441": {
+      "id": 1780243278,
+      "first_name": "🇫🇷#темный",
+      "username": "sorry",
+      "is_bot": false
+    },
+    "-1000000000004:176442": {
+      "id": 1780243200,
+      "first_name": "креатор [🇬🇧]",
+      "username": "creator",
+      "is_bot": false
+    },
+    "-1000000000004:176443": {
+      "id": 1780243235,
+      "first_name": "🇷🇺 Клоун маньяк || 51+ rep trollyak 🇨🇳",
+      "username": "clown",
+      "is_bot": false
+    },
+    "-1000000000004:176444": {
+      "id": 1780243235,
+      "first_name": "🇷🇺 Клоун маньяк || 51+ rep trollyak 🇨🇳",
+      "username": "clown",
+      "is_bot": false
+    },
+    "-1000000000004:176445": {
+      "id": 1780243235,
+      "first_name": "🇷🇺 Клоун маньяк || 51+ rep trollyak 🇨🇳",
+      "username": "clown",
+      "is_bot": false
+    },
+    "-1000000000004:176446": {
+      "id": 1780243200,
+      "first_name": "креатор [🇬🇧]",
+      "username": "creator",
+      "is_bot": false
+    },
+    "-1000000000004:176447": {
+      "id": 1780243229,
+      "first_name": "Хелпов hollow",
+      "username": "xelpov",
+      "is_bot": false
+    },
+    "-1000000000004:176448": {
+      "id": 1780243200,
+      "first_name": "креатор [🇬🇧]",
+      "username": "creator",
+      "is_bot": false
+    },
+    "-1000000000004:176449": {
+      "id": 1780243200,
+      "first_name": "креатор [🇬🇧]",
+      "username": "creator",
+      "is_bot": false
+    },
+    "-1000000000004:176450": {
+      "id": 1780243200,
+      "first_name": "креатор [🇬🇧]",
+      "username": "creator",
+      "is_bot": false
+    },
+    "-1000000000004:176451": {
+      "id": 1780243256,
+      "first_name": "далутов",
+      "username": "dalutov",
+      "is_bot": false
+    },
+    "-1000000000004:176452": {
+      "id": 1780243256,
+      "first_name": "далутов",
+      "username": "dalutov",
+      "is_bot": false
+    },
+    "-1000000000004:176453": {
+      "id": 1780243200,
+      "first_name": "креатор [🇬🇧]",
+      "username": "creator",
+      "is_bot": false
+    },
+    "-1000000000004:176454": {
+      "id": 1780243200,
+      "first_name": "креатор [🇬🇧]",
+      "username": "creator",
+      "is_bot": false
+    },
+    "-1000000000004:176455": {
+      "id": 1780243256,
+      "first_name": "далутов",
+      "username": "dalutov",
+      "is_bot": false
+    },
+    "-1000000000004:176456": {
+      "id": 1780243200,
+      "first_name": "креатор [🇬🇧]",
+      "username": "creator",
+      "is_bot": false
+    },
+    "-1000000000004:176457": {
+      "id": 1780243256,
+      "first_name": "далутов",
+      "username": "dalutov",
+      "is_bot": false
+    },
+    "-1000000000004:176458": {
+      "id": 1780243256,
+      "first_name": "далутов",
+      "username": "dalutov",
+      "is_bot": false
+    },
+    "-1000000000004:176459": {
+      "id": 1780243200,
+      "first_name": "креатор [🇬🇧]",
+      "username": "creator",
+      "is_bot": false
+    },
+    "-1000000000004:176460": {
+      "id": 1780243200,
+      "first_name": "креатор [🇬🇧]",
+      "username": "creator",
+      "is_bot": false
+    },
+    "-1000000000004:176461": {
+      "id": 1780243200,
+      "first_name": "креатор [🇬🇧]",
+      "username": "creator",
+      "is_bot": false
+    },
+    "-1000000000004:176462": {
+      "id": 1780243200,
+      "first_name": "креатор [🇬🇧]",
+      "username": "creator",
+      "is_bot": false
+    },
+    "-1000000000004:176463": {
+      "id": 1780243256,
+      "first_name": "далутов",
+      "username": "dalutov",
+      "is_bot": false
+    },
+    "-1000000000004:176464": {
+      "id": 1780243256,
+      "first_name": "далутов",
+      "username": "dalutov",
+      "is_bot": false
+    },
+    "-1000000000004:176465": {
+      "id": 1780243229,
+      "first_name": "Хелпов hollow",
+      "username": "xelpov",
+      "is_bot": false
+    },
+    "-1000000000004:176466": {
+      "id": 1780243229,
+      "first_name": "Хелпов hollow",
+      "username": "xelpov",
+      "is_bot": false
+    },
+    "-1000000000004:176467": {
+      "id": 1780243229,
+      "first_name": "Хелпов hollow",
+      "username": "xelpov",
+      "is_bot": false
+    },
+    "-1000000000004:176468": {
+      "id": 1780243223,
+      "first_name": "🇩🇪User Grief Screamer",
+      "username": "stephan",
+      "is_bot": false
+    },
+    "-1000000000004:176469": {
+      "id": 1780243256,
+      "first_name": "далутов",
+      "username": "dalutov",
+      "is_bot": false
+    },
+    "-1000000000004:176470": {
+      "id": 1780243256,
+      "first_name": "далутов",
+      "username": "dalutov",
+      "is_bot": false
+    },
+    "-1000000000004:176471": {
+      "id": 1780243229,
+      "first_name": "Хелпов hollow",
+      "username": "xelpov",
+      "is_bot": false
+    },
+    "-1000000000004:176472": {
+      "id": 1780243229,
+      "first_name": "Хелпов hollow",
+      "username": "xelpov",
+      "is_bot": false
+    },
+    "-1000000000004:176473": {
+      "id": 1780243229,
+      "first_name": "Хелпов hollow",
+      "username": "xelpov",
+      "is_bot": false
+    },
+    "-1000000000004:176474": {
+      "id": 1780243229,
+      "first_name": "Хелпов hollow",
+      "username": "xelpov",
+      "is_bot": false
+    },
+    "-1000000000004:176475": {
+      "id": 1780243309,
+      "first_name": "ZYNQEX #адвокатикс",
+      "username": "ZYNQEX",
+      "is_bot": false
+    },
+    "-1000000000004:176476": {
+      "id": 1780243235,
+      "first_name": "🇷🇺 Клоун маньяк || 51+ rep trollyak 🇨🇳",
+      "username": "clown",
+      "is_bot": false
+    },
+    "-1000000000004:176477": {
+      "id": 1780243223,
+      "first_name": "🇩🇪User Grief Screamer",
+      "username": "stephan",
+      "is_bot": false
+    },
+    "-1000000000004:176478": {
+      "id": 1780243235,
+      "first_name": "🇷🇺 Клоун маньяк || 51+ rep trollyak 🇨🇳",
+      "username": "clown",
+      "is_bot": false
+    },
+    "-1000000000004:176479": {
+      "id": 1780243582,
+      "first_name": "🇲🇫Hanter Маньяк #смерть",
+      "username": "Hanter",
+      "is_bot": false
+    },
+    "-1000000000004:176480": {
+      "id": 1780243582,
+      "first_name": "🇲🇫Hanter Маньяк #смерть",
+      "username": "Hanter",
+      "is_bot": false
+    },
+    "-1000000000004:176481": {
+      "id": 1780243223,
+      "first_name": "🇩🇪User Grief Screamer",
+      "username": "stephan",
+      "is_bot": false
+    },
+    "-1000000000004:176482": {
+      "id": 1780243223,
+      "first_name": "🇩🇪User Grief Screamer",
+      "username": "stephan",
+      "is_bot": false
+    },
+    "-1000000000004:176483": {
+      "id": 1780243223,
+      "first_name": "🇩🇪User Grief Screamer",
+      "username": "stephan",
+      "is_bot": false
+    },
+    "-1000000000004:176485": {
+      "id": 1780243229,
+      "first_name": "Хелпов hollow",
+      "username": "xelpov",
+      "is_bot": false
+    },
+    "-1000000000004:176486": {
+      "id": 1780243229,
+      "first_name": "Хелпов hollow",
+      "username": "xelpov",
+      "is_bot": false
+    },
+    "-1000000000004:176487": {
+      "id": 1780243456,
+      "first_name": "#попзвезда 🇬🇧",
+      "username": "legenda",
+      "is_bot": false
+    },
+    "-1000000000004:176488": {
+      "id": 1780243229,
+      "first_name": "Хелпов hollow",
+      "username": "xelpov",
+      "is_bot": false
+    },
+    "-1000000000004:176489": {
+      "id": 1780243229,
+      "first_name": "Хелпов hollow",
+      "username": "xelpov",
+      "is_bot": false
+    },
+    "-1000000000004:176490": {
+      "id": 1780243456,
+      "first_name": "#попзвезда 🇬🇧",
+      "username": "legenda",
+      "is_bot": false
+    },
+    "-1000000000004:176491": {
+      "id": 1780243229,
+      "first_name": "Хелпов hollow",
+      "username": "xelpov",
+      "is_bot": false
+    },
+    "-1000000000004:176492": {
+      "id": 1780243229,
+      "first_name": "Хелпов hollow",
+      "username": "xelpov",
+      "is_bot": false
+    },
+    "-1000000000004:176493": {
+      "id": 1780243229,
+      "first_name": "Хелпов hollow",
+      "username": "xelpov",
+      "is_bot": false
+    },
+    "-1000000000004:176494": {
+      "id": 1780243263,
+      "first_name": "🇩🇪Мазик",
+      "username": "Mazik",
+      "is_bot": false
+    },
+    "-1000000000004:176496": {
+      "id": 1780243456,
+      "first_name": "#попзвезда 🇬🇧",
+      "username": "legenda",
+      "is_bot": false
+    },
+    "-1000000000004:176497": {
+      "id": 1780243229,
+      "first_name": "Хелпов hollow",
+      "username": "xelpov",
+      "is_bot": false
+    },
+    "-1000000000004:176498": {
+      "id": 1780243223,
+      "first_name": "🇩🇪User Grief Screamer",
+      "username": "stephan",
+      "is_bot": false
+    },
+    "-1000000000004:176499": {
+      "id": 1780243229,
+      "first_name": "Хелпов hollow",
+      "username": "xelpov",
+      "is_bot": false
+    },
+    "-1000000000004:176501": {
+      "id": 1780243343,
+      "first_name": "𝐏𝐑𝐈𝐒𝐓𝐈𝐊ツ",
+      "username": "infinix",
+      "is_bot": false
+    },
+    "-1000000000004:176502": {
+      "id": 1780243223,
+      "first_name": "🇩🇪User Grief Screamer",
+      "username": "stephan",
+      "is_bot": false
+    },
+    "-1000000000004:176503": {
+      "id": 1780243343,
+      "first_name": "𝐏𝐑𝐈𝐒𝐓𝐈𝐊ツ",
+      "username": "infinix",
+      "is_bot": false
+    },
+    "-1000000000004:176504": {
+      "id": 1780243343,
+      "first_name": "𝐏𝐑𝐈𝐒𝐓𝐈𝐊ツ",
+      "username": "infinix",
+      "is_bot": false
+    },
+    "-1000000000004:176505": {
+      "id": 1780243456,
+      "first_name": "#попзвезда 🇬🇧",
+      "username": "legenda",
+      "is_bot": false
+    },
+    "-1000000000004:176506": {
+      "id": 1780243582,
+      "first_name": "🇲🇫Hanter Маньяк #смерть",
+      "username": "Hanter",
+      "is_bot": false
+    },
+    "-1000000000004:176507": {
+      "id": 1780243223,
+      "first_name": "🇩🇪User Grief Screamer",
+      "username": "stephan",
+      "is_bot": false
+    },
+    "-1000000000004:176508": {
+      "id": 1780243343,
+      "first_name": "𝐏𝐑𝐈𝐒𝐓𝐈𝐊ツ",
+      "username": "infinix",
+      "is_bot": false
+    },
+    "-1000000000004:176509": {
+      "id": 1780243456,
+      "first_name": "#попзвезда 🇬🇧",
+      "username": "legenda",
+      "is_bot": false
+    },
+    "-1000000000004:176510": {
+      "id": 1780243688,
+      "first_name": "Mikser",
+      "username": "Mikser",
+      "is_bot": false
+    },
+    "-1000000000004:176511": {
+      "id": 1780243456,
+      "first_name": "#попзвезда 🇬🇧",
+      "username": "legenda",
+      "is_bot": false
+    },
+    "-1000000000004:176512": {
+      "id": 1780243456,
+      "first_name": "#попзвезда 🇬🇧",
+      "username": "legenda",
+      "is_bot": false
+    },
+    "-1000000000004:176513": {
+      "id": 1780243223,
+      "first_name": "🇩🇪User Grief Screamer",
+      "username": "stephan",
+      "is_bot": false
+    },
+    "-1000000000004:176514": {
+      "id": 1780243223,
+      "first_name": "🇩🇪User Grief Screamer",
+      "username": "stephan",
+      "is_bot": false
+    },
+    "-1000000000004:176515": {
+      "id": 1780243456,
+      "first_name": "#попзвезда 🇬🇧",
+      "username": "legenda",
+      "is_bot": false
+    },
+    "-1000000000004:176516": {
+      "id": 1780243223,
+      "first_name": "🇩🇪User Grief Screamer",
+      "username": "stephan",
+      "is_bot": false
+    },
+    "-1000000000004:176517": {
+      "id": 1780243343,
+      "first_name": "𝐏𝐑𝐈𝐒𝐓𝐈𝐊ツ",
+      "username": "infinix",
+      "is_bot": false
+    },
+    "-1000000000004:176518": {
+      "id": 1780243456,
+      "first_name": "#попзвезда 🇬🇧",
+      "username": "legenda",
+      "is_bot": false
+    },
+    "-1000000000004:176526": {
+      "id": 1780243223,
+      "first_name": "🇩🇪User Grief Screamer",
+      "username": "stephan",
+      "is_bot": false
+    },
+    "-1000000000004:176527": {
+      "id": 1780243229,
+      "first_name": "Хелпов hollow",
+      "username": "xelpov",
+      "is_bot": false
+    },
+    "-1000000000004:176528": {
+      "id": 1780243223,
+      "first_name": "🇩🇪User Grief Screamer",
+      "username": "stephan",
+      "is_bot": false
+    },
+    "-1000000000004:176529": {
+      "id": 1780243456,
+      "first_name": "#попзвезда 🇬🇧",
+      "username": "legenda",
+      "is_bot": false
+    },
+    "-1000000000004:176530": {
+      "id": 1780243223,
+      "first_name": "🇩🇪User Grief Screamer",
+      "username": "stephan",
+      "is_bot": false
+    },
+    "-1000000000004:176531": {
+      "id": 1780243456,
+      "first_name": "#попзвезда 🇬🇧",
+      "username": "legenda",
+      "is_bot": false
+    },
+    "-1000000000004:176532": {
+      "id": 1780243223,
+      "first_name": "🇩🇪User Grief Screamer",
+      "username": "stephan",
+      "is_bot": false
+    },
+    "-1000000000004:176533": {
+      "id": 1780243456,
+      "first_name": "#попзвезда 🇬🇧",
+      "username": "legenda",
+      "is_bot": false
+    },
+    "-1000000000004:176534": {
+      "id": 1780243229,
+      "first_name": "Хелпов hollow",
+      "username": "xelpov",
+      "is_bot": false
+    },
+    "-1000000000004:176535": {
+      "id": 1780243688,
+      "first_name": "Mikser",
+      "username": "Mikser",
+      "is_bot": false
+    },
+    "-1000000000004:176536": {
+      "id": 1780243456,
+      "first_name": "#попзвезда 🇬🇧",
+      "username": "legenda",
+      "is_bot": false
+    },
+    "-1000000000004:176537": {
+      "id": 1780243229,
+      "first_name": "Хелпов hollow",
+      "username": "xelpov",
+      "is_bot": false
+    },
+    "-1000000000004:176538": {
+      "id": 1780243456,
+      "first_name": "#попзвезда 🇬🇧",
+      "username": "legenda",
+      "is_bot": false
+    },
+    "-1000000000004:176539": {
+      "id": 1780243456,
+      "first_name": "#попзвезда 🇬🇧",
+      "username": "legenda",
+      "is_bot": false
+    },
+    "-1000000000004:176540": {
+      "id": 1780243688,
+      "first_name": "Mikser",
+      "username": "Mikser",
+      "is_bot": false
+    },
+    "-1000000000004:176541": {
+      "id": 1780243688,
+      "first_name": "Mikser",
+      "username": "Mikser",
+      "is_bot": false
+    },
+    "-1000000000004:176542": {
+      "id": 1780243661,
+      "first_name": "Кошмар#маньяк",
+      "username": "Madlon",
+      "is_bot": false
+    },
+    "-1000000000004:176544": {
+      "id": 1780243688,
+      "first_name": "Mikser",
+      "username": "Mikser",
+      "is_bot": false
+    },
+    "-1000000000004:176545": {
+      "id": 1780243343,
+      "first_name": "𝐏𝐑𝐈𝐒𝐓𝐈𝐊ツ",
+      "username": "infinix",
+      "is_bot": false
+    },
+    "-1000000000004:176546": {
+      "id": 1780243343,
+      "first_name": "𝐏𝐑𝐈𝐒𝐓𝐈𝐊ツ",
+      "username": "infinix",
+      "is_bot": false
+    },
+    "-1000000000004:176547": {
+      "id": 1780243688,
+      "first_name": "Mikser",
+      "username": "Mikser",
+      "is_bot": false
+    },
+    "-1000000000004:176548": {
+      "id": 1780243751,
+      "first_name": "🇩🇪Durov🇩🇪",
+      "username": "toxic",
+      "is_bot": false
+    },
+    "-1000000000004:176549": {
+      "id": 1780243661,
+      "first_name": "Кошмар#маньяк",
+      "username": "Madlon",
+      "is_bot": false
+    },
+    "-1000000000004:176550": {
+      "id": 1780243229,
+      "first_name": "Хелпов hollow",
+      "username": "xelpov",
+      "is_bot": false
+    },
+    "-1000000000004:176551": {
+      "id": 1780243229,
+      "first_name": "Хелпов hollow",
+      "username": "xelpov",
+      "is_bot": false
+    },
+    "-1000000000004:176552": {
+      "id": 1780243456,
+      "first_name": "#попзвезда 🇬🇧",
+      "username": "legenda",
+      "is_bot": false
+    },
+    "-1000000000004:176553": {
+      "id": 1780243229,
+      "first_name": "Хелпов hollow",
+      "username": "xelpov",
+      "is_bot": false
+    },
+    "-1000000000004:176554": {
+      "id": 1780243751,
+      "first_name": "🇩🇪Durov🇩🇪",
+      "username": "toxic",
+      "is_bot": false
+    },
+    "-1000000000004:176555": {
+      "id": 1780243456,
+      "first_name": "#попзвезда 🇬🇧",
+      "username": "legenda",
+      "is_bot": false
+    },
+    "-1000000000004:176556": {
+      "id": 1780243456,
+      "first_name": "#попзвезда 🇬🇧",
+      "username": "legenda",
+      "is_bot": false
+    },
+    "-1000000000004:176557": {
+      "id": 1780243229,
+      "first_name": "Хелпов hollow",
+      "username": "xelpov",
+      "is_bot": false
+    },
+    "-1000000000004:176558": {
+      "id": 1780243229,
+      "first_name": "Хелпов hollow",
+      "username": "xelpov",
+      "is_bot": false
+    },
+    "-1000000000004:176559": {
+      "id": 1780243343,
+      "first_name": "𝐏𝐑𝐈𝐒𝐓𝐈𝐊ツ",
+      "username": "infinix",
+      "is_bot": false
+    },
+    "-1000000000004:176560": {
+      "id": 1780243661,
+      "first_name": "Кошмар#маньяк",
+      "username": "Madlon",
+      "is_bot": false
+    },
+    "-1000000000004:176561": {
+      "id": 1780243582,
+      "first_name": "🇲🇫Hanter Маньяк #смерть",
+      "username": "Hanter",
+      "is_bot": false
+    },
+    "-1000000000004:176562": {
+      "id": 1780243582,
+      "first_name": "🇲🇫Hanter Маньяк #смерть",
+      "username": "Hanter",
+      "is_bot": false
+    },
+    "-1000000000004:176563": {
+      "id": 1780243688,
+      "first_name": "Mikser",
+      "username": "Mikser",
+      "is_bot": false
+    },
+    "-1000000000004:176564": {
+      "id": 1780243688,
+      "first_name": "Mikser",
+      "username": "Mikser",
+      "is_bot": false
+    },
+    "-1000000000004:176565": {
+      "id": 1780243661,
+      "first_name": "Кошмар#маньяк",
+      "username": "Madlon",
+      "is_bot": false
+    },
+    "-1000000000004:176566": {
+      "id": 1780243229,
+      "first_name": "Хелпов hollow",
+      "username": "xelpov",
+      "is_bot": false
+    },
+    "-1000000000004:176567": {
+      "id": 1780243661,
+      "first_name": "Кошмар#маньяк",
+      "username": "Madlon",
+      "is_bot": false
+    },
+    "-1000000000004:176568": {
+      "id": 1780243229,
+      "first_name": "Хелпов hollow",
+      "username": "xelpov",
+      "is_bot": false
+    },
+    "-1000000000004:176569": {
+      "id": 1780243582,
+      "first_name": "🇲🇫Hanter Маньяк #смерть",
+      "username": "Hanter",
+      "is_bot": false
+    },
+    "-1000000000004:176570": {
+      "id": 1780243582,
+      "first_name": "🇲🇫Hanter Маньяк #смерть",
+      "username": "Hanter",
+      "is_bot": false
+    },
+    "-1000000000004:176571": {
+      "id": 1780243229,
+      "first_name": "Хелпов hollow",
+      "username": "xelpov",
+      "is_bot": false
+    },
+    "-1000000000004:176572": {
+      "id": 1780243229,
+      "first_name": "Хелпов hollow",
+      "username": "xelpov",
+      "is_bot": false
+    },
+    "-1000000000004:176573": {
+      "id": 1780243661,
+      "first_name": "Кошмар#маньяк",
+      "username": "Madlon",
+      "is_bot": false
+    },
+    "-1000000000004:176574": {
+      "id": 1780243661,
+      "first_name": "Кошмар#маньяк",
+      "username": "Madlon",
+      "is_bot": false
+    },
+    "-1000000000004:176575": {
+      "id": 1780243582,
+      "first_name": "🇲🇫Hanter Маньяк #смерть",
+      "username": "Hanter",
+      "is_bot": false
+    },
+    "-1000000000004:176576": {
+      "id": 1780243456,
+      "first_name": "#попзвезда 🇬🇧",
+      "username": "legenda",
+      "is_bot": false
+    },
+    "-1000000000004:176577": {
+      "id": 1780243661,
+      "first_name": "Кошмар#маньяк",
+      "username": "Madlon",
+      "is_bot": false
+    },
+    "-1000000000004:176578": {
+      "id": 1780243456,
+      "first_name": "#попзвезда 🇬🇧",
+      "username": "legenda",
+      "is_bot": false
+    },
+    "-1000000000004:176579": {
+      "id": 1780243582,
+      "first_name": "🇲🇫Hanter Маньяк #смерть",
+      "username": "Hanter",
+      "is_bot": false
+    },
+    "-1000000000004:176580": {
+      "id": 1780243456,
+      "first_name": "#попзвезда 🇬🇧",
+      "username": "legenda",
+      "is_bot": false
+    },
+    "-1000000000004:176581": {
+      "id": 1780243661,
+      "first_name": "Кошмар#маньяк",
+      "username": "Madlon",
+      "is_bot": false
+    },
+    "-1000000000004:176583": {
+      "id": 1780243661,
+      "first_name": "Кошмар#маньяк",
+      "username": "Madlon",
+      "is_bot": false
+    },
+    "-1000000000004:176584": {
+      "id": 1780243456,
+      "first_name": "#попзвезда 🇬🇧",
+      "username": "legenda",
+      "is_bot": false
+    },
+    "-1000000000004:176585": {
+      "id": 1780243456,
+      "first_name": "#попзвезда 🇬🇧",
+      "username": "legenda",
+      "is_bot": false
+    },
+    "-1000000000004:176586": {
+      "id": 1780243456,
+      "first_name": "#попзвезда 🇬🇧",
+      "username": "legenda",
+      "is_bot": false
+    },
+    "-1000000000004:176587": {
+      "id": 1780243582,
+      "first_name": "🇲🇫Hanter Маньяк #смерть",
+      "username": "Hanter",
+      "is_bot": false
+    },
+    "-1000000000004:176588": {
+      "id": 1780243640,
+      "first_name": "холкинова socium 🏴‍☠️",
+      "username": "mainer",
+      "is_bot": false
+    },
+    "-1000000000004:176589": {
+      "id": 1780243640,
+      "first_name": "холкинова socium 🏴‍☠️",
+      "username": "mainer",
+      "is_bot": false
+    },
+    "-1000000000004:176590": {
+      "id": 1780243229,
+      "first_name": "Хелпов hollow",
+      "username": "xelpov",
+      "is_bot": false
+    },
+    "-1000000000004:176591": {
+      "id": 1780243661,
+      "first_name": "Кошмар#маньяк",
+      "username": "Madlon",
+      "is_bot": false
+    },
+    "-1000000000004:176592": {
+      "id": 1780243229,
+      "first_name": "Хелпов hollow",
+      "username": "xelpov",
+      "is_bot": false
+    },
+    "-1000000000004:176593": {
+      "id": 1780243640,
+      "first_name": "холкинова socium 🏴‍☠️",
+      "username": "mainer",
+      "is_bot": false
+    },
+    "-1000000000004:176594": {
+      "id": 1780243640,
+      "first_name": "холкинова socium 🏴‍☠️",
+      "username": "mainer",
+      "is_bot": false
+    },
+    "-1000000000004:176595": {
+      "id": 1780243640,
+      "first_name": "холкинова socium 🏴‍☠️",
+      "username": "mainer",
+      "is_bot": false
+    },
+    "-1000000000004:176596": {
+      "id": 1780243229,
+      "first_name": "Хелпов hollow",
+      "username": "xelpov",
+      "is_bot": false
+    },
+    "-1000000000004:176597": {
+      "id": 1780243640,
+      "first_name": "холкинова socium 🏴‍☠️",
+      "username": "mainer",
+      "is_bot": false
+    },
+    "-1000000000004:176598": {
+      "id": 1780243229,
+      "first_name": "Хелпов hollow",
+      "username": "xelpov",
+      "is_bot": false
+    },
+    "-1000000000004:176599": {
+      "id": 1780243229,
+      "first_name": "Хелпов hollow",
+      "username": "xelpov",
+      "is_bot": false
+    },
+    "-1000000000004:176600": {
+      "id": 1780243229,
+      "first_name": "Хелпов hollow",
+      "username": "xelpov",
+      "is_bot": false
+    },
+    "-1000000000004:176601": {
+      "id": 1780243640,
+      "first_name": "холкинова socium 🏴‍☠️",
+      "username": "mainer",
+      "is_bot": false
+    },
+    "-1000000000004:176602": {
+      "id": 1780243229,
+      "first_name": "Хелпов hollow",
+      "username": "xelpov",
+      "is_bot": false
+    },
+    "-1000000000004:176603": {
+      "id": 1780243229,
+      "first_name": "Хелпов hollow",
+      "username": "xelpov",
+      "is_bot": false
+    },
+    "-1000000000004:176604": {
+      "id": 1780243640,
+      "first_name": "холкинова socium 🏴‍☠️",
+      "username": "mainer",
+      "is_bot": false
+    },
+    "-1000000000004:176605": {
+      "id": 1780243640,
+      "first_name": "холкинова socium 🏴‍☠️",
+      "username": "mainer",
+      "is_bot": false
+    },
+    "-1000000000004:176606": {
+      "id": 1780243661,
+      "first_name": "Кошмар#маньяк",
+      "username": "Madlon",
+      "is_bot": false
+    },
+    "-1000000000004:176607": {
+      "id": 1780244062,
+      "first_name": "nlacs",
+      "username": "podarok",
+      "is_bot": false
+    },
+    "-1000000000004:176608": {
+      "id": 1780243751,
+      "first_name": "🇩🇪Durov🇩🇪",
+      "username": "toxic",
+      "is_bot": false
+    },
+    "-1000000000004:176609": {
+      "id": 1780243661,
+      "first_name": "Кошмар#маньяк",
+      "username": "Madlon",
+      "is_bot": false
+    },
+    "-1000000000004:176610": {
+      "id": 1780244062,
+      "first_name": "nlacs",
+      "username": "podarok",
+      "is_bot": false
+    },
+    "-1000000000004:176611": {
+      "id": 1780244062,
+      "first_name": "nlacs",
+      "username": "podarok",
+      "is_bot": false
+    },
+    "-1000000000004:176612": {
+      "id": 1780243229,
+      "first_name": "Хелпов hollow",
+      "username": "xelpov",
+      "is_bot": false
+    },
+    "-1000000000004:176613": {
+      "id": 1780244062,
+      "first_name": "nlacs",
+      "username": "podarok",
+      "is_bot": false
+    },
+    "-1000000000004:176614": {
+      "id": 1780244062,
+      "first_name": "nlacs",
+      "username": "podarok",
+      "is_bot": false
+    },
+    "-1000000000004:176615": {
+      "id": 1780243229,
+      "first_name": "Хелпов hollow",
+      "username": "xelpov",
+      "is_bot": false
+    },
+    "-1000000000004:176616": {
+      "id": 1780243392,
+      "first_name": "MRKT",
+      "username": "GodBot",
+      "is_bot": false
+    },
+    "-1000000000004:176617": {
+      "id": 1780244062,
+      "first_name": "nlacs",
+      "username": "podarok",
+      "is_bot": false
+    },
+    "-1000000000004:176618": {
+      "id": 1780243661,
+      "first_name": "Кошмар#маньяк",
+      "username": "Madlon",
+      "is_bot": false
+    },
+    "-1000000000004:176619": {
+      "id": 1780243309,
+      "first_name": "ZYNQEX #адвокатикс",
+      "username": "ZYNQEX",
+      "is_bot": false
+    },
+    "-1000000000004:176620": {
+      "id": 1780243392,
+      "first_name": "MRKT",
+      "username": "GodBot",
+      "is_bot": false
+    },
+    "-1000000000004:176621": {
+      "id": 1780243456,
+      "first_name": "#попзвезда 🇬🇧",
+      "username": "legenda",
+      "is_bot": false
+    },
+    "-1000000000004:176622": {
+      "id": 1780243229,
+      "first_name": "Хелпов hollow",
+      "username": "xelpov",
+      "is_bot": false
+    },
+    "-1000000000004:176623": {
+      "id": 1780243456,
+      "first_name": "#попзвезда 🇬🇧",
+      "username": "legenda",
+      "is_bot": false
+    },
+    "-1000000000004:176624": {
+      "id": 1780243640,
+      "first_name": "холкинова socium 🏴‍☠️",
+      "username": "mainer",
+      "is_bot": false
+    },
+    "-1000000000004:176625": {
+      "id": 1780243456,
+      "first_name": "#попзвезда 🇬🇧",
+      "username": "legenda",
+      "is_bot": false
+    },
+    "-1000000000004:176626": {
+      "id": 1780243661,
+      "first_name": "Кошмар#маньяк",
+      "username": "Madlon",
+      "is_bot": false
+    },
+    "-1000000000004:176627": {
+      "id": 1780244062,
+      "first_name": "nlacs",
+      "username": "podarok",
+      "is_bot": false
+    },
+    "-1000000000004:176628": {
+      "id": 1780243229,
+      "first_name": "Хелпов hollow",
+      "username": "xelpov",
+      "is_bot": false
+    },
+    "-1000000000004:176629": {
+      "id": 1780243775,
+      "first_name": "🇩🇪брунокен | заяц❤️",
+      "username": "bruno",
+      "is_bot": false
+    },
+    "-1000000000004:176630": {
+      "id": 1780243229,
+      "first_name": "Хелпов hollow",
+      "username": "xelpov",
+      "is_bot": false
+    },
+    "-1000000000004:176631": {
+      "id": 1780243392,
+      "first_name": "MRKT",
+      "username": "GodBot",
+      "is_bot": false
+    },
+    "-1000000000004:176632": {
+      "id": 1780243640,
+      "first_name": "холкинова socium 🏴‍☠️",
+      "username": "mainer",
+      "is_bot": false
+    },
+    "-1000000000004:176633": {
+      "id": 1780243640,
+      "first_name": "холкинова socium 🏴‍☠️",
+      "username": "mainer",
+      "is_bot": false
+    },
+    "-1000000000004:176634": {
+      "id": 1780243582,
+      "first_name": "🇲🇫Hanter Маньяк #смерть",
+      "username": "Hanter",
+      "is_bot": false
+    },
+    "-1000000000004:176635": {
+      "id": 1780243640,
+      "first_name": "холкинова socium 🏴‍☠️",
+      "username": "mainer",
+      "is_bot": false
+    },
+    "-1000000000004:176636": {
+      "id": 1780243775,
+      "first_name": "🇩🇪брунокен | заяц❤️",
+      "username": "bruno",
+      "is_bot": false
+    },
+    "-1000000000004:176637": {
+      "id": 1780244062,
+      "first_name": "nlacs",
+      "username": "podarok",
+      "is_bot": false
+    },
+    "-1000000000004:176638": {
+      "id": 1780243661,
+      "first_name": "Кошмар#маньяк",
+      "username": "Madlon",
+      "is_bot": false
+    },
+    "-1000000000004:176639": {
+      "id": 1780243582,
+      "first_name": "🇲🇫Hanter Маньяк #смерть",
+      "username": "Hanter",
+      "is_bot": false
+    },
+    "-1000000000004:176641": {
+      "id": 1780243582,
+      "first_name": "🇲🇫Hanter Маньяк #смерть",
+      "username": "Hanter",
+      "is_bot": false
+    },
+    "-1000000000004:176642": {
+      "id": 1780243582,
+      "first_name": "🇲🇫Hanter Маньяк #смерть",
+      "username": "Hanter",
+      "is_bot": false
+    },
+    "-1000000000004:176643": {
+      "id": 1780243263,
+      "first_name": "🇩🇪Мазик",
+      "username": "Mazik",
+      "is_bot": false
+    },
+    "-1000000000004:176645": {
+      "id": 1780243263,
+      "first_name": "🇩🇪Мазик",
+      "username": "Mazik",
+      "is_bot": false
+    },
+    "-1000000000004:176646": {
+      "id": 1780243582,
+      "first_name": "🇲🇫Hanter Маньяк #смерть",
+      "username": "Hanter",
+      "is_bot": false
+    },
+    "-1000000000004:176647": {
+      "id": 1780243775,
+      "first_name": "🇩🇪брунокен | заяц❤️",
+      "username": "bruno",
+      "is_bot": false
+    },
+    "-1000000000004:176648": {
+      "id": 1780243751,
+      "first_name": "🇩🇪Durov🇩🇪",
+      "username": "toxic",
+      "is_bot": false
+    },
+    "-1000000000004:176649": {
+      "id": 1780243582,
+      "first_name": "🇲🇫Hanter Маньяк #смерть",
+      "username": "Hanter",
+      "is_bot": false
+    },
+    "-1000000000004:176650": {
+      "id": 1780243582,
+      "first_name": "🇲🇫Hanter Маньяк #смерть",
+      "username": "Hanter",
+      "is_bot": false
+    },
+    "-1000000000004:176652": {
+      "id": 1780243582,
+      "first_name": "🇲🇫Hanter Маньяк #смерть",
+      "username": "Hanter",
+      "is_bot": false
+    },
+    "-1000000000004:176653": {
+      "id": 1780244041,
+      "first_name": "ff",
+      "username": "",
+      "is_bot": false
+    },
+    "-1000000000004:176654": {
+      "id": 1780243263,
+      "first_name": "🇩🇪Мазик",
+      "username": "Mazik",
+      "is_bot": false
+    },
+    "-1000000000004:176655": {
+      "id": 1780243263,
+      "first_name": "🇩🇪Мазик",
+      "username": "Mazik",
+      "is_bot": false
+    },
+    "-1000000000004:176656": {
+      "id": 1780243528,
+      "first_name": "𝕯𝖗𝖆𝖌𝖔𝖓",
+      "username": "elite777",
+      "is_bot": false
+    },
+    "-1000000000004:176657": {
+      "id": 1780243263,
+      "first_name": "🇩🇪Мазик",
+      "username": "Mazik",
+      "is_bot": false
+    },
+    "-1000000000004:176658": {
+      "id": 1780243582,
+      "first_name": "🇲🇫Hanter Маньяк #смерть",
+      "username": "Hanter",
+      "is_bot": false
+    },
+    "-1000000000004:176659": {
+      "id": 1780243263,
+      "first_name": "🇩🇪Мазик",
+      "username": "Mazik",
+      "is_bot": false
+    },
+    "-1000000000004:176660": {
+      "id": 1780243582,
+      "first_name": "🇲🇫Hanter Маньяк #смерть",
+      "username": "Hanter",
+      "is_bot": false
+    },
+    "-1000000000004:176661": {
+      "id": 1780243582,
+      "first_name": "🇲🇫Hanter Маньяк #смерть",
+      "username": "Hanter",
+      "is_bot": false
+    },
+    "-1000000000004:176662": {
+      "id": 1780243528,
+      "first_name": "𝕯𝖗𝖆𝖌𝖔𝖓",
+      "username": "elite777",
+      "is_bot": false
+    },
+    "-1000000000004:176663": {
+      "id": 1780244062,
+      "first_name": "nlacs",
+      "username": "podarok",
+      "is_bot": false
+    },
+    "-1000000000004:176664": {
+      "id": 1780244062,
+      "first_name": "nlacs",
+      "username": "podarok",
+      "is_bot": false
+    },
+    "-1000000000004:176665": {
+      "id": 1780243456,
+      "first_name": "#попзвезда 🇬🇧",
+      "username": "legenda",
+      "is_bot": false
+    },
+    "-1000000000004:176666": {
+      "id": 1780243751,
+      "first_name": "🇩🇪Durov🇩🇪",
+      "username": "toxic",
+      "is_bot": false
+    },
+    "-1000000000004:176668": {
+      "id": 1780243751,
+      "first_name": "🇩🇪Durov🇩🇪",
+      "username": "toxic",
+      "is_bot": false
+    },
+    "-1000000000004:176670": {
+      "id": 1780243751,
+      "first_name": "🇩🇪Durov🇩🇪",
+      "username": "toxic",
+      "is_bot": false
+    },
+    "-1000000000004:176672": {
+      "id": 1780243751,
+      "first_name": "🇩🇪Durov🇩🇪",
+      "username": "toxic",
+      "is_bot": false
+    },
+    "-1000000000004:176674": {
+      "id": 1780243751,
+      "first_name": "🇩🇪Durov🇩🇪",
+      "username": "toxic",
+      "is_bot": false
+    },
+    "-1000000000004:176675": {
+      "id": 1780243456,
+      "first_name": "#попзвезда 🇬🇧",
+      "username": "legenda",
+      "is_bot": false
+    },
+    "-1000000000004:176677": {
+      "id": 1780243751,
+      "first_name": "🇩🇪Durov🇩🇪",
+      "username": "toxic",
+      "is_bot": false
+    },
+    "-1000000000004:176679": {
+      "id": 1780243751,
+      "first_name": "🇩🇪Durov🇩🇪",
+      "username": "toxic",
+      "is_bot": false
+    },
+    "-1000000000004:176680": {
+      "id": 1780244062,
+      "first_name": "nlacs",
+      "username": "podarok",
+      "is_bot": false
+    },
+    "-1000000000004:176682": {
+      "id": 1780244062,
+      "first_name": "nlacs",
+      "username": "podarok",
+      "is_bot": false
+    },
+    "-1000000000004:176684": {
+      "id": 1780243751,
+      "first_name": "🇩🇪Durov🇩🇪",
+      "username": "toxic",
+      "is_bot": false
+    },
+    "-1000000000004:176686": {
+      "id": 1780243751,
+      "first_name": "🇩🇪Durov🇩🇪",
+      "username": "toxic",
+      "is_bot": false
+    },
+    "-1000000000004:176688": {
+      "id": 1780243751,
+      "first_name": "🇩🇪Durov🇩🇪",
+      "username": "toxic",
+      "is_bot": false
+    },
+    "-1000000000004:176689": {
+      "id": 1780243751,
+      "first_name": "🇩🇪Durov🇩🇪",
+      "username": "toxic",
+      "is_bot": false
+    },
+    "-1000000000004:176691": {
+      "id": 1780243751,
+      "first_name": "🇩🇪Durov🇩🇪",
+      "username": "toxic",
+      "is_bot": false
+    },
+    "-1000000000004:176693": {
+      "id": 1780243751,
+      "first_name": "🇩🇪Durov🇩🇪",
+      "username": "toxic",
+      "is_bot": false
+    },
+    "-1000000000004:176695": {
+      "id": 1780243661,
+      "first_name": "Кошмар#маньяк",
+      "username": "Madlon",
+      "is_bot": false
+    },
+    "-1000000000004:176696": {
+      "id": 1780244062,
+      "first_name": "nlacs",
+      "username": "podarok",
+      "is_bot": false
+    },
+    "-1000000000004:176699": {
+      "id": 1780244062,
+      "first_name": "nlacs",
+      "username": "podarok",
+      "is_bot": false
+    },
+    "-1000000000004:176700": {
+      "id": 1780243751,
+      "first_name": "🇩🇪Durov🇩🇪",
+      "username": "toxic",
+      "is_bot": false
+    },
+    "-1000000000004:176702": {
+      "id": 1780244062,
+      "first_name": "nlacs",
+      "username": "podarok",
+      "is_bot": false
+    },
+    "-1000000000004:176704": {
+      "id": 1780244062,
+      "first_name": "nlacs",
+      "username": "podarok",
+      "is_bot": false
+    },
+    "-1000000000004:176706": {
+      "id": 1780243751,
+      "first_name": "🇩🇪Durov🇩🇪",
+      "username": "toxic",
+      "is_bot": false
+    },
+    "-1000000000004:176709": {
+      "id": 1780244062,
+      "first_name": "nlacs",
+      "username": "podarok",
+      "is_bot": false
+    },
+    "-1000000000004:176711": {
+      "id": 1780243751,
+      "first_name": "🇩🇪Durov🇩🇪",
+      "username": "toxic",
+      "is_bot": false
+    },
+    "-1000000000004:176713": {
+      "id": 1780243751,
+      "first_name": "🇩🇪Durov🇩🇪",
+      "username": "toxic",
+      "is_bot": false
+    },
+    "-1000000000004:176715": {
+      "id": 1780244062,
+      "first_name": "nlacs",
+      "username": "podarok",
+      "is_bot": false
+    },
+    "-1000000000004:176716": {
+      "id": 1780243751,
+      "first_name": "🇩🇪Durov🇩🇪",
+      "username": "toxic",
+      "is_bot": false
+    },
+    "-1000000000004:176718": {
+      "id": 1780243751,
+      "first_name": "🇩🇪Durov🇩🇪",
+      "username": "toxic",
+      "is_bot": false
+    },
+    "-1000000000004:176720": {
+      "id": 1780243582,
+      "first_name": "🇲🇫Hanter Маньяк #смерть",
+      "username": "Hanter",
+      "is_bot": false
+    },
+    "-1000000000004:176721": {
+      "id": 1780243751,
+      "first_name": "🇩🇪Durov🇩🇪",
+      "username": "toxic",
+      "is_bot": false
+    },
+    "-1000000000004:176723": {
+      "id": 1780243751,
+      "first_name": "🇩🇪Durov🇩🇪",
+      "username": "toxic",
+      "is_bot": false
+    },
+    "-1000000000004:176725": {
+      "id": 1780243751,
+      "first_name": "🇩🇪Durov🇩🇪",
+      "username": "toxic",
+      "is_bot": false
+    },
+    "-1000000000004:176727": {
+      "id": 1780243528,
+      "first_name": "𝕯𝖗𝖆𝖌𝖔𝖓",
+      "username": "elite777",
+      "is_bot": false
+    },
+    "-1000000000004:176728": {
+      "id": 1780243582,
+      "first_name": "🇲🇫Hanter Маньяк #смерть",
+      "username": "Hanter",
+      "is_bot": false
+    },
+    "-1000000000004:176729": {
+      "id": 1780244062,
+      "first_name": "nlacs",
+      "username": "podarok",
+      "is_bot": false
+    },
+    "-1000000000004:176731": {
+      "id": 1780243456,
+      "first_name": "#попзвезда 🇬🇧",
+      "username": "legenda",
+      "is_bot": false
+    },
+    "-1000000000004:176732": {
+      "id": 1780243582,
+      "first_name": "🇲🇫Hanter Маньяк #смерть",
+      "username": "Hanter",
+      "is_bot": false
+    },
+    "-1000000000004:176734": {
+      "id": 1780243582,
+      "first_name": "🇲🇫Hanter Маньяк #смерть",
+      "username": "Hanter",
+      "is_bot": false
+    },
+    "-1000000000004:176735": {
+      "id": 1780243456,
+      "first_name": "#попзвезда 🇬🇧",
+      "username": "legenda",
+      "is_bot": false
+    },
+    "-1000000000004:176736": {
+      "id": 1780243582,
+      "first_name": "🇲🇫Hanter Маньяк #смерть",
+      "username": "Hanter",
+      "is_bot": false
+    },
+    "-1000000000004:176737": {
+      "id": 1780243456,
+      "first_name": "#попзвезда 🇬🇧",
+      "username": "legenda",
+      "is_bot": false
+    },
+    "-1000000000004:176738": {
+      "id": 1780243392,
+      "first_name": "MRKT",
+      "username": "GodBot",
+      "is_bot": false
+    },
+    "-1000000000004:176739": {
+      "id": 1780243235,
+      "first_name": "🇷🇺 Клоун маньяк || 51+ rep trollyak 🇨🇳",
+      "username": "clown",
+      "is_bot": false
+    },
+    "-1000000000004:176740": {
+      "id": 1780243582,
+      "first_name": "🇲🇫Hanter Маньяк #смерть",
+      "username": "Hanter",
+      "is_bot": false
+    },
+    "-1000000000004:176741": {
+      "id": 1780244062,
+      "first_name": "nlacs",
+      "username": "podarok",
+      "is_bot": false
+    },
+    "-1000000000004:176742": {
+      "id": 1780243456,
+      "first_name": "#попзвезда 🇬🇧",
+      "username": "legenda",
+      "is_bot": false
+    },
+    "-1000000000004:176743": {
+      "id": 1780243235,
+      "first_name": "🇷🇺 Клоун маньяк || 51+ rep trollyak 🇨🇳",
+      "username": "clown",
+      "is_bot": false
+    },
+    "-1000000000004:176744": {
+      "id": 1780243456,
+      "first_name": "#попзвезда 🇬🇧",
+      "username": "legenda",
+      "is_bot": false
+    },
+    "-1000000000004:176745": {
+      "id": 1780243582,
+      "first_name": "🇲🇫Hanter Маньяк #смерть",
+      "username": "Hanter",
+      "is_bot": false
+    },
+    "-1000000000004:176746": {
+      "id": 1780244062,
+      "first_name": "nlacs",
+      "username": "podarok",
+      "is_bot": false
+    },
+    "-1000000000004:176747": {
+      "id": 1780243751,
+      "first_name": "🇩🇪Durov🇩🇪",
+      "username": "toxic",
+      "is_bot": false
+    },
+    "-1000000000004:176749": {
+      "id": 1780244062,
+      "first_name": "nlacs",
+      "username": "podarok",
+      "is_bot": false
+    },
+    "-1000000000004:176752": {
+      "id": 1780243751,
+      "first_name": "🇩🇪Durov🇩🇪",
+      "username": "toxic",
+      "is_bot": false
+    },
+    "-1000000000004:176753": {
+      "id": 1780243751,
+      "first_name": "🇩🇪Durov🇩🇪",
+      "username": "toxic",
+      "is_bot": false
+    },
+    "-1000000000004:176754": {
+      "id": 1780243456,
+      "first_name": "#попзвезда 🇬🇧",
+      "username": "legenda",
+      "is_bot": false
+    },
+    "-1000000000004:176756": {
+      "id": 1780243751,
+      "first_name": "🇩🇪Durov🇩🇪",
+      "username": "toxic",
+      "is_bot": false
+    },
+    "-1000000000004:176757": {
+      "id": 1780243582,
+      "first_name": "🇲🇫Hanter Маньяк #смерть",
+      "username": "Hanter",
+      "is_bot": false
+    },
+    "-1000000000004:176759": {
+      "id": 1780243751,
+      "first_name": "🇩🇪Durov🇩🇪",
+      "username": "toxic",
+      "is_bot": false
+    },
+    "-1000000000004:176760": {
+      "id": 1780244062,
+      "first_name": "nlacs",
+      "username": "podarok",
+      "is_bot": false
+    },
+    "-1000000000004:176761": {
+      "id": 1780244062,
+      "first_name": "nlacs",
+      "username": "podarok",
+      "is_bot": false
+    },
+    "-1000000000004:176763": {
+      "id": 1780244062,
+      "first_name": "nlacs",
+      "username": "podarok",
+      "is_bot": false
+    },
+    "-1000000000004:176764": {
+      "id": 1780243582,
+      "first_name": "🇲🇫Hanter Маньяк #смерть",
+      "username": "Hanter",
+      "is_bot": false
+    },
+    "-1000000000004:176766": {
+      "id": 1780243582,
+      "first_name": "🇲🇫Hanter Маньяк #смерть",
+      "username": "Hanter",
+      "is_bot": false
+    },
+    "-1000000000004:176768": {
+      "id": 1780244005,
+      "first_name": "RubUp Relayer",
+      "username": "RubUpGifts",
+      "is_bot": false
+    },
+    "-1000000000004:176769": {
+      "id": 1780244005,
+      "first_name": "RubUp Relayer",
+      "username": "RubUpGifts",
+      "is_bot": false
+    },
+    "-1000000000004:176770": {
+      "id": 1780243256,
+      "first_name": "далутов",
+      "username": "dalutov",
+      "is_bot": false
+    },
+    "-1000000000004:176771": {
+      "id": 1780243582,
+      "first_name": "🇲🇫Hanter Маньяк #смерть",
+      "username": "Hanter",
+      "is_bot": false
+    },
+    "-1000000000004:176772": {
+      "id": 1780244062,
+      "first_name": "nlacs",
+      "username": "podarok",
+      "is_bot": false
+    },
+    "-1000000000004:176773": {
+      "id": 1780243235,
+      "first_name": "🇷🇺 Клоун маньяк || 51+ rep trollyak 🇨🇳",
+      "username": "clown",
+      "is_bot": false
+    },
+    "-1000000000004:176774": {
+      "id": 1780243751,
+      "first_name": "🇩🇪Durov🇩🇪",
+      "username": "toxic",
+      "is_bot": false
+    },
+    "-1000000000004:176776": {
+      "id": 1780243392,
+      "first_name": "MRKT",
+      "username": "GodBot",
+      "is_bot": false
+    },
+    "-1000000000004:176777": {
+      "id": 1780243235,
+      "first_name": "🇷🇺 Клоун маньяк || 51+ rep trollyak 🇨🇳",
+      "username": "clown",
+      "is_bot": false
+    },
+    "-1000000000004:176778": {
+      "id": 1780243688,
+      "first_name": "Mikser",
+      "username": "Mikser",
+      "is_bot": false
+    },
+    "-1000000000004:176779": {
+      "id": 1780243582,
+      "first_name": "🇲🇫Hanter Маньяк #смерть",
+      "username": "Hanter",
+      "is_bot": false
+    },
+    "-1000000000004:176780": {
+      "id": 1780244005,
+      "first_name": "RubUp Relayer",
+      "username": "RubUpGifts",
+      "is_bot": false
+    },
+    "-1000000000004:176781": {
+      "id": 1780243751,
+      "first_name": "🇩🇪Durov🇩🇪",
+      "username": "toxic",
+      "is_bot": false
+    },
+    "-1000000000004:176782": {
+      "id": 1780243751,
+      "first_name": "🇩🇪Durov🇩🇪",
+      "username": "toxic",
+      "is_bot": false
+    },
+    "-1000000000004:176783": {
+      "id": 1780243751,
+      "first_name": "🇩🇪Durov🇩🇪",
+      "username": "toxic",
+      "is_bot": false
+    },
+    "-1000000000004:176784": {
+      "id": 1780243235,
+      "first_name": "🇷🇺 Клоун маньяк || 51+ rep trollyak 🇨🇳",
+      "username": "clown",
+      "is_bot": false
+    },
+    "-1000000000004:176785": {
+      "id": 1780243751,
+      "first_name": "🇩🇪Durov🇩🇪",
+      "username": "toxic",
+      "is_bot": false
+    },
+    "-1000000000004:176786": {
+      "id": 1780243751,
+      "first_name": "🇩🇪Durov🇩🇪",
+      "username": "toxic",
+      "is_bot": false
+    },
+    "-1000000000004:176787": {
+      "id": 1780243816,
+      "first_name": "амиго",
+      "username": "amigochan",
+      "is_bot": false
+    },
+    "-1000000000004:176788": {
+      "id": 1780243751,
+      "first_name": "🇩🇪Durov🇩🇪",
+      "username": "toxic",
+      "is_bot": false
+    },
+    "-1000000000004:176789": {
+      "id": 1780243816,
+      "first_name": "амиго",
+      "username": "amigochan",
+      "is_bot": false
+    },
+    "-1000000000004:176790": {
+      "id": 1780244062,
+      "first_name": "nlacs",
+      "username": "podarok",
+      "is_bot": false
+    },
+    "-1000000000004:176791": {
+      "id": 1780244062,
+      "first_name": "nlacs",
+      "username": "podarok",
+      "is_bot": false
+    },
+    "-1000000000004:176792": {
+      "id": 1780243528,
+      "first_name": "𝕯𝖗𝖆𝖌𝖔𝖓",
+      "username": "elite777",
+      "is_bot": false
+    },
+    "-1000000000004:176793": {
+      "id": 1780243582,
+      "first_name": "🇲🇫Hanter Маньяк #смерть",
+      "username": "Hanter",
+      "is_bot": false
+    },
+    "-1000000000004:176794": {
+      "id": 1780243992,
+      "first_name": "бомжик #бомжачий",
+      "username": "FOSTIK",
+      "is_bot": false
+    },
+    "-1000000000004:176796": {
+      "id": 1780243582,
+      "first_name": "🇲🇫Hanter Маньяк #смерть",
+      "username": "Hanter",
+      "is_bot": false
+    },
+    "-1000000000004:176797": {
+      "id": 1780244001,
+      "first_name": "...",
+      "username": "",
+      "is_bot": false
+    },
+    "-1000000000004:176798": {
+      "id": 1780244041,
+      "first_name": "ff",
+      "username": "",
+      "is_bot": false
+    },
+    "-1000000000004:176799": {
+      "id": 1780244041,
+      "first_name": "ff",
+      "username": "",
+      "is_bot": false
+    },
+    "-1000000000004:176800": {
+      "id": 1780243235,
+      "first_name": "🇷🇺 Клоун маньяк || 51+ rep trollyak 🇨🇳",
+      "username": "clown",
+      "is_bot": false
+    },
+    "-1000000000004:176801": {
+      "id": 1780244001,
+      "first_name": "...",
+      "username": "",
+      "is_bot": false
+    },
+    "-1000000000004:176802": {
+      "id": 1780244001,
+      "first_name": "...",
+      "username": "",
+      "is_bot": false
+    },
+    "-1000000000004:176803": {
+      "id": 1780243992,
+      "first_name": "бомжик #бомжачий",
+      "username": "FOSTIK",
+      "is_bot": false
+    },
+    "-1000000000004:176805": {
+      "id": 1780243582,
+      "first_name": "🇲🇫Hanter Маньяк #смерть",
+      "username": "Hanter",
+      "is_bot": false
+    },
+    "-1000000000004:176807": {
+      "id": 1780243528,
+      "first_name": "𝕯𝖗𝖆𝖌𝖔𝖓",
+      "username": "elite777",
+      "is_bot": false
+    },
+    "-1000000000004:176808": {
+      "id": 1780243992,
+      "first_name": "бомжик #бомжачий",
+      "username": "FOSTIK",
+      "is_bot": false
+    },
+    "-1000000000004:176809": {
+      "id": 1780243263,
+      "first_name": "🇩🇪Мазик",
+      "username": "Mazik",
+      "is_bot": false
+    },
+    "-1000000000004:176810": {
+      "id": 1780243582,
+      "first_name": "🇲🇫Hanter Маньяк #смерть",
+      "username": "Hanter",
+      "is_bot": false
+    },
+    "-1000000000004:176811": {
+      "id": 1780243862,
+      "first_name": "🇬🇧Wolf",
+      "username": "sadness",
+      "is_bot": false
+    }
+  },
+  "clans": {
+    "-1000000000004": {},
+    "1780243200": {},
+    "1780243353": {}
+  },
+  "notes": {
+    "-1000000000004": {},
+    "1780243200": {},
+    "1780243353": {}
+  },
+  "triggers": {
+    "-1000000000004": {},
+    "1780243200": {},
+    "1780243353": {}
+  },
+  "anonim_godduel": true
+}
