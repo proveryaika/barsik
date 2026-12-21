@@ -96,7 +96,7 @@ def handle_extra(pg_call, chat_id, msg, sender, text, low, reply_to):
         db_sync.save_member(me); db_sync.save_member(target)
         return f"💸 **{me['first_name']}** передал **{amt} ирисок 🍬** участнику **{target['first_name']}**!"
 
-    if low in ("топ мешок", "богачи", "/topbag"):
+    if low in ("богачи", "/topbag"):
         members = db_sync.list_chat_members(chat_id)
         members.sort(key=lambda x: x.get("iris", 0), reverse=True)
         lines = [f"{i}. **{m['first_name']}** — **{m.get('iris', 0)} 🍬**" for i, m in enumerate(members[:10], 1)]
