@@ -22,7 +22,7 @@ while true; do
   NOW=$(date +%s)
   HB=$(cat iris_heartbeat.txt 2>/dev/null || echo 0)
   DIFF=$((NOW - HB))
-  if [ "$DIFF" -gt 25 ]; then
+  if [ "$DIFF" -gt 90 ]; then
     echo "[$(date '+%H:%M:%S')] Зависание сети ($DIFF сек) — принудительный перезапуск..."
     start_bot
   fi
