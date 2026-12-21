@@ -294,6 +294,8 @@ def handle_social(chat_id, sender, text, low, reply_to):
         target = mod_commands.resolve_target(chat_id, arg, reply_to)
         if not target or str(target["user_id"]) == str(uid):
             return "Укажи соперника реплаем или через @username: дуэль @username 🔫"
+        if str(target["user_id"]) == "1780243353" or (target.get("username") or "").lstrip("@").lower() == "anonim":
+            return "⛔ Этому пользователю нельзя предложить дуэль — он может вызвать только сам."
         if not is_anon:
             _, target_d = get_user_active_duel(chat_id, target["user_id"], now)
             if target_d:
@@ -333,6 +335,10 @@ def handle_social(chat_id, sender, text, low, reply_to):
         target = mod_commands.resolve_target(chat_id, arg, reply_to)
         if not target or str(target["user_id"]) == str(uid):
             return "Ответь словом ограбить на сообщение жертвы или укажи @username: ограбить @user 🥷"
+        if db_sync.is_creator(target["user_id"], target.get("username") or ""):
+            me["last_rob"] = now
+            db_sync.save_member(me)
+            return "⛔ Этого пользователя нельзя ограбить"
         if target.get("shield"):
             return f"🛡 У {mention_user(target)} стоит щит создателя — ограбить невозможно!"
         t_iris = int(target.get("iris", 0))
@@ -478,6 +484,15 @@ def handle_social(chat_id, sender, text, low, reply_to):
             f"• Варны: {target.get('warns', 0)} | {clan_str}\n"
             f"• Отношения: {marry_str}{title_str}{bio_str}"
         )
+
+    if low in ("глобальный баланс", "глобальный топ", "топ баланс", "/globaltop"):
+        members = db_sync.list_chat_members(chat_id)
+        if not members:
+            return "База участников пока пуста 💰"
+        members.sort(key=lambda x: int(x.get("iris", 0)), reverse=True)
+        tot_iris = sum(int(m.get("iris", 0)) for m in members)
+        lines = [f"{i}. {mention_user(m)} — {int(m.get('iris', 0))} 🍬" for i, m in enumerate(members[:10], 1)]
+        return f"💰 Глобальный топ балансов (всего в обороте: {tot_iris} 🍬):\n\n" + "\n".join(lines)
 
     if low in ("топ", "статистика", "актив", "/top", "/stats", "топ реп", "репутация", "/toprep") or low.startswith(("топ ", "/top ")):
         members = db_sync.list_chat_members(chat_id)
