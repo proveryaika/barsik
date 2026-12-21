@@ -277,7 +277,7 @@ def run():
                     mid_m = msg.get("message_id") or msg.get("id")
                     if mid_m and chat.get("type") in ("group", "supergroup"):
                         m_chk = db_sync.get_member(chat_id, sender["id"], sender.get("first_name") or "Участник", sender.get("username") or "")
-                        if not db_sync.is_creator(sender["id"], sender.get("username") or "") and (m_chk.get("is_banned") or time.time() < float(m_chk.get("muted_until", 0))):
+                        if not db_sync.is_creator(sender["id"], sender.get("username") or "") and (m_chk.get("is_banned") or time.time() < float(m_chk.get("muted_until") or 0)):
                             mod_commands.safe_delete(pg_call, chat_id, mid_m)
                     continue
 
