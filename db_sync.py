@@ -42,6 +42,19 @@ def load_cache():
 def save_cache(data):
     global _MEM_DB
     with _DB_LOCK:
+        if os.path.exists(CACHE_FILE):
+            try:
+                with open(CACHE_FILE, "r", encoding="utf-8") as rf:
+                    disk_db = json.load(rf)
+                disk_m = disk_db.get("members", {})
+                new_m = data.setdefault("members", {})
+                if len(disk_m) > 0 and len(new_m) == 0:
+                    return
+                for mk, mv in disk_m.items():
+                    if mk not in new_m:
+                        new_m[mk] = mv
+            except Exception:
+                pass
         _MEM_DB = data
         try:
             tmp_file = CACHE_FILE + ".tmp"
