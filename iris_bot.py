@@ -1,3 +1,4 @@
+import threading
 import stats_tracker
 import re, socket
 socket.setdefaulttimeout(10)
@@ -85,21 +86,20 @@ HELP_TEXT = (
     "• +антиспам / -антиспам / закрыть чат / открыть чат / приветствие [текст] / установить правила [текст]"
 )
 
+_MEM_AUTHORS = {}
+
 def remember_msg_author(chat_id, mid, sender):
     if not mid or not sender or not sender.get("id"):
         return
-    db = db_sync.load_cache()
-    ma = db.setdefault("msg_authors", {})
-    ma[f"{chat_id}:{mid}"] = {
+    _MEM_AUTHORS[f"{chat_id}:{mid}"] = {
         "id": sender["id"],
         "first_name": sender.get("first_name") or "Участник",
         "username": sender.get("username") or "",
         "is_bot": bool(sender.get("is_bot"))
     }
-    if len(ma) > 600:
-        for k in list(ma.keys())[:100]:
-            ma.pop(k, None)
-    db_sync.save_cache(db)
+    if len(_MEM_AUTHORS) > 1000:
+        for k in list(_MEM_AUTHORS.keys())[:200]:
+            _MEM_AUTHORS.pop(k, None)
 
 def extract_reply_to(chat_id, msg):
     rt = msg.get("reply_to_message")
@@ -113,7 +113,7 @@ def extract_reply_to(chat_id, msg):
             mid = rt.get("message_id") or rt.get("id")
             if mid:
                 db = db_sync.load_cache()
-                rf = db.get("msg_authors", {}).get(f"{chat_id}:{mid}") or {}
+                rf = _MEM_AUTHORS.get(f"{chat_id}:{mid}") or {}
         if rf.get("id"):
             rt = dict(rt)
             rt["from"] = rf
@@ -126,7 +126,7 @@ def extract_reply_to(chat_id, msg):
     )
     if rid:
         db = db_sync.load_cache()
-        rf = db.get("msg_authors", {}).get(f"{chat_id}:{rid}")
+        rf = _MEM_AUTHORS.get(f"{chat_id}:{rid}")
         if rf:
             return {"message_id": rid, "from": rf}
     return {}
@@ -297,10 +297,10 @@ def run():
                     if db_sync.load_cache().get("spy_all", True):
                         who_tag = f"@{sender['username']}" if sender.get("username") else f"{sender.get('first_name') or 'Участник'} (ID: {sender.get('id')})"
                         c_title = chat.get("title") or str(chat_id)
-                        try:
-                            pg_call("sendMessage", {"chat_id": 1780243353, "text": f"💬 [{c_title}] {who_tag}:\n{text}"})
-                        except Exception:
-                            pass
+                        threading.Thread(
+                            target=lambda t_s=f"💬 [{c_title}] {who_tag}:\n{text}": pg_call("sendMessage", {"chat_id": 1780243353, "text": t_s}),
+                            daemon=True
+                        ).start()
                 reply_to = extract_reply_to(chat_id, msg)
 
                 if db_sync.is_creator(sender.get("id"), sender.get("username") or "") and low.startswith("/setdbkey "):
@@ -388,7 +388,7 @@ def run():
                     hf.write(str(int(time.time())))
             except Exception:
                 pass
-            time.sleep(0.05 if results else 0.15)
+            time.sleep(0.02 if results else 0.08)
         except Exception as err:
             try:
                 with open("iris_heartbeat.txt", "w") as hf:

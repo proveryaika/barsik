@@ -129,34 +129,35 @@ def load_cache():
         threading.Thread(target=sync_all_with_supabase, daemon=True).start()
     return _MEM_DB
 
-def save_cache(data, push_clans=True):
-    global _MEM_DB
+_DISK_DIRTY = False
+_LAST_FLUSH = 0.0
+
+def _flush_disk_worker():
+    global _DISK_DIRTY, _LAST_FLUSH
     with _DB_LOCK:
-        if os.path.exists(CACHE_FILE):
-            try:
-                with open(CACHE_FILE, "r", encoding="utf-8") as rf:
-                    disk_db = json.load(rf)
-                disk_m = disk_db.get("members", {})
-                new_m = data.setdefault("members", {})
-                if len(disk_m) > 0 and len(new_m) == 0:
-                    return
-                for mk, mv in disk_m.items():
-                    if mk not in new_m:
-                        new_m[mk] = mv
-            except Exception:
-                pass
+        if not _DISK_DIRTY or not isinstance(_MEM_DB, dict):
+            return
+        _DISK_DIRTY = False
+        _LAST_FLUSH = time.time()
+        snap = json.dumps(_MEM_DB, ensure_ascii=False)
+    try:
+        tmp_file = CACHE_FILE + ".tmp"
+        with open(tmp_file, "w", encoding="utf-8") as f:
+            f.write(snap)
+        os.replace(tmp_file, CACHE_FILE)
+        with open(BACKUP_FILE, "w", encoding="utf-8") as bf:
+            bf.write(snap)
+    except Exception:
+        pass
+
+def save_cache(data, push_clans=True):
+    global _MEM_DB, _DISK_DIRTY
+    with _DB_LOCK:
         _MEM_DB = data
-        try:
-            tmp_file = CACHE_FILE + ".tmp"
-            with open(tmp_file, "w", encoding="utf-8") as f:
-                json.dump(data, f, ensure_ascii=False, indent=2)
-            os.replace(tmp_file, CACHE_FILE)
-            if data.get("members"):
-                for bpath in (BACKUP_FILE, SAFE_FILE):
-                    with open(bpath, "w", encoding="utf-8") as bf:
-                        json.dump(data, bf, ensure_ascii=False, indent=2)
-        except Exception:
-            pass
+        _DISK_DIRTY = True
+        need_spawn = (time.time() - _LAST_FLUSH) >= 1.2
+    if need_spawn:
+        threading.Thread(target=_flush_disk_worker, daemon=True).start()
     if push_clans and get_sb_key() and data.get("clans"):
         for cid, cdict in list(data.get("clans", {}).items()):
             for ckey, cobj in list(cdict.items()):
