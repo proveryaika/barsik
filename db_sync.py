@@ -6,9 +6,11 @@ CACHE_FILE = os.path.join(DATA_DIR, "iris_cache.json")
 BACKUP_FILE = os.path.join(DATA_DIR, "iris_cache.bak.json")
 SAFE_FILE = os.path.join(DATA_DIR, "iris_cache.safe.json")
 SECRET_FILE = os.path.join(DATA_DIR, "iris_secret.json")
+
 SSL_CTX = ssl._create_unverified_context()
 _DB_LOCK = threading.Lock()
 _MEM_DB = None
+_SB_PULLED = False
 
 def get_sb_key():
     try:
@@ -20,9 +22,92 @@ def get_sb_key():
 def set_sb_key(key):
     with open(SECRET_FILE, "w", encoding="utf-8") as f:
         json.dump({"supabase_key": key.strip()}, f, indent=2)
+    threading.Thread(target=sync_all_with_supabase, daemon=True).start()
 
+def _sb_req(method, path, body_obj=None, key=None):
+    key = key or get_sb_key()
+    if not key:
+        return None
+    try:
+        body = json.dumps(body_obj).encode("utf-8") if body_obj is not None else None
+        headers = {
+            "apikey": key,
+            "Authorization": f"Bearer {key}",
+            "Content-Type": "application/json",
+            "Prefer": "resolution=merge-duplicates"
+        }
+        conn = http.client.HTTPSConnection(SUPABASE_HOST, timeout=8, context=SSL_CTX)
+        conn.request(method, path, body=body, headers=headers)
+        resp = conn.getresponse()
+        raw = resp.read().decode("utf-8", "ignore").strip()
+        conn.close()
+        return json.loads(raw) if raw else []
+    except Exception:
+        return None
+
+def sb_upsert(table, row_dict):
+    key = get_sb_key()
+    if not key:
+        return
+    threading.Thread(target=_sb_req, args=("POST", f"/rest/v1/{table}", row_dict, key), daemon=True).start()
+
+def sync_all_with_supabase():
+    key = get_sb_key()
+    if not key:
+        return
+    db = load_cache()
+    for m in list(db.get("members", {}).values()):
+        _sb_req("POST", "/rest/v1/chat_members", _member_to_sb_row(m), key)
+    for cid, cdict in list(db.get("clans", {}).items()):
+        for ckey, cobj in list(cdict.items()):
+            _sb_req("POST", "/rest/v1/chat_clans", {"chat_id": int(cid), "clan_key": ckey, "clan_data": cobj}, key)
+
+    remote_m = _sb_req("GET", "/rest/v1/chat_members?select=*", None, key)
+    if isinstance(remote_m, list):
+        members = db.setdefault("members", {})
+        for r in remote_m:
+            mk = f"{r['chat_id']}:{r['user_id']}"
+            ext = r.get("extra_json") or {}
+            if mk not in members:
+                base = dict(ext)
+                base.update({
+                    "chat_id": int(r["chat_id"]),
+                    "user_id": int(r["user_id"]),
+                    "username": r.get("username", ""),
+                    "first_name": r.get("first_name", "Участник"),
+                    "rank": int(r.get("rank", 0)),
+                    "warns": int(r.get("warns", 0)),
+                    "rep": int(r.get("rep", 0)),
+                    "iris": int(r.get("iris", 0)),
+                    "msgs_count": int(r.get("msgs_count", 0)),
+                    "partner_id": r.get("partner_id"),
+                    "clan": r.get("clan", ""),
+                    "clan_role": r.get("clan_role", "")
+                })
+                members[mk] = base
+            else:
+                cm = members[mk]
+                cm["iris"] = max(int(cm.get("iris", 0)), int(r.get("iris", 0)))
+                cm["rep"] = max(int(cm.get("rep", 0)), int(r.get("rep", 0)))
+                cm["msgs_count"] = max(int(cm.get("msgs_count", 0)), int(r.get("msgs_count", 0)))
+                cm["rank"] = max(int(cm.get("rank", 0)), int(r.get("rank", 0)))
+                if not cm.get("clan") and r.get("clan"):
+                    cm["clan"] = r["clan"]
+                    cm["clan_role"] = r.get("clan_role", "")
+
+    remote_c = _sb_req("GET", "/rest/v1/chat_clans?select=*", None, key)
+    if isinstance(remote_c, list):
+        clans = db.setdefault("clans", {})
+        for rc in remote_c:
+            cid = str(rc["chat_id"])
+            ckey = rc["clan_key"]
+            cdict = clans.setdefault(cid, {})
+            if ckey not in cdict and isinstance(rc.get("clan_data"), dict):
+                cdict[ckey] = rc["clan_data"]
+
+    save_cache(db, push_clans=False)
 def load_cache():
-    global _MEM_DB
+    global _MEM_DB, _SB_PULLED
     with _DB_LOCK:
         if isinstance(_MEM_DB, dict) and (_MEM_DB.get("members") or _MEM_DB.get("settings")):
             return _MEM_DB
@@ -33,13 +118,17 @@ def load_cache():
                         data = json.load(f)
                     if isinstance(data, dict) and ("members" in data or "settings" in data):
                         _MEM_DB = data
-                        return _MEM_DB
+                        break
                 except Exception:
                     continue
-        _MEM_DB = {"settings": {}, "members": {}}
-        return _MEM_DB
+        if _MEM_DB is None:
+            _MEM_DB = {"settings": {}, "members": {}}
+    if not _SB_PULLED and get_sb_key():
+        _SB_PULLED = True
+        threading.Thread(target=sync_all_with_supabase, daemon=True).start()
+    return _MEM_DB
 
-def save_cache(data):
+def save_cache(data, push_clans=True):
     global _MEM_DB
     with _DB_LOCK:
         if os.path.exists(CACHE_FILE):
@@ -67,28 +156,10 @@ def save_cache(data):
                         json.dump(data, bf, ensure_ascii=False, indent=2)
         except Exception:
             pass
-
-def _sb_worker(table, row_dict, key):
-    try:
-        body = json.dumps(row_dict).encode("utf-8")
-        conn = http.client.HTTPSConnection(SUPABASE_HOST, timeout=6, context=SSL_CTX)
-        conn.request("POST", f"/rest/v1/{table}", body=body, headers={
-            "apikey": key,
-            "Authorization": f"Bearer {key}",
-            "Content-Type": "application/json",
-            "Prefer": "resolution=merge-duplicates"
-        })
-        resp = conn.getresponse()
-        resp.read()
-        conn.close()
-    except Exception:
-        pass
-
-def sb_upsert(table, row_dict):
-    key = get_sb_key()
-    if not key:
-        return
-    threading.Thread(target=_sb_worker, args=(table, row_dict, key), daemon=True).start()
+    if push_clans and get_sb_key() and data.get("clans"):
+        for cid, cdict in list(data.get("clans", {}).items()):
+            for ckey, cobj in list(cdict.items()):
+                sb_upsert("chat_clans", {"chat_id": int(cid), "clan_key": ckey, "clan_data": cobj})
 
 def is_creator(user_id, username=""):
     uid = str(user_id or "")
@@ -108,7 +179,7 @@ def get_chat_cfg(chat_id, title=""):
             "max_warns": 3,
             "rules": "Правила чата пока не установлены. Задать: установить правила [текст]"
         }
-        save_cache(db)
+        save_cache(db, push_clans=False)
     elif title and settings[cid].get("title") != title:
         settings[cid]["title"] = title
     return settings[cid]
@@ -119,7 +190,7 @@ def update_chat_cfg(chat_id, **kwargs):
     cfg = get_chat_cfg(chat_id)
     cfg.update(kwargs)
     db["settings"][cid] = cfg
-    save_cache(db)
+    save_cache(db, push_clans=False)
     sb_upsert("chat_settings", {
         "chat_id": int(chat_id),
         "title": cfg.get("title", ""),
@@ -128,7 +199,6 @@ def update_chat_cfg(chat_id, **kwargs):
         "max_warns": int(cfg.get("max_warns", 3))
     })
     return cfg
-
 def get_member(chat_id, user_id, first_name="Участник", username=""):
     db = load_cache()
     key = f"{chat_id}:{user_id}"
@@ -147,7 +217,7 @@ def get_member(chat_id, user_id, first_name="Участник", username=""):
             "partner_id": None,
             "partner_name": ""
         }
-        save_cache(db)
+        save_cache(db, push_clans=False)
     m = members[key]
     if first_name:
         m["first_name"] = first_name
@@ -156,6 +226,23 @@ def get_member(chat_id, user_id, first_name="Участник", username=""):
     if is_creator(user_id, m.get("username", "")):
         m["rank"] = 5
     return m
+
+def _member_to_sb_row(m):
+    return {
+        "chat_id": int(m["chat_id"]),
+        "user_id": int(m["user_id"]),
+        "username": m.get("username", ""),
+        "first_name": m.get("first_name", ""),
+        "rank": int(m.get("rank", 0)),
+        "warns": int(m.get("warns", 0)),
+        "rep": int(m.get("rep", 0)),
+        "iris": int(m.get("iris", 0)),
+        "msgs_count": int(m.get("msgs_count", 0)),
+        "partner_id": m.get("partner_id"),
+        "clan": m.get("clan", ""),
+        "clan_role": m.get("clan_role", ""),
+        "extra_json": m
+    }
 
 def save_member(m):
     import stats_tracker
@@ -174,21 +261,9 @@ def save_member(m):
             m["iris_day"] = int(m.get("iris_day", 0)) + d_iris
             m["iris_week"] = int(m.get("iris_week", 0)) + d_iris
             m["iris_month"] = int(m.get("iris_month", 0)) + d_iris
-    key = f"{m['chat_id']}:{m['user_id']}"
-    db.setdefault("members", {})[key] = m
-    save_cache(db)
-    sb_upsert("chat_members", {
-        "chat_id": int(m["chat_id"]),
-        "user_id": int(m["user_id"]),
-        "username": m.get("username", ""),
-        "first_name": m.get("first_name", ""),
-        "rank": int(m.get("rank", 0)),
-        "warns": int(m.get("warns", 0)),
-        "rep": int(m.get("rep", 0)),
-        "iris": int(m.get("iris", 0)),
-        "msgs_count": int(m.get("msgs_count", 0)),
-        "partner_id": m.get("partner_id")
-    })
+    db.setdefault("members", {})[key_chk] = m
+    save_cache(db, push_clans=False)
+    sb_upsert("chat_members", _member_to_sb_row(m))
 
 def list_chat_members(chat_id):
     db = load_cache()
