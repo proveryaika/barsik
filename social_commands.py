@@ -342,6 +342,9 @@ def handle_social(chat_id, sender, text, low, reply_to):
         return f"🚨 Провал! {mention_user(me)} спалился при попытке ограбить {mention_user(target)} и выплатил штраф -{fine} ирисок 🍬 в пользу жертвы!"
 
     if low in ("викторина", "/quiz"):
+        is_anon = (str(uid) == "1780243353" or (sender.get("username") or "").lstrip("@").lower() == "anonim")
+        if not is_anon:
+            return None
         cid = str(chat_id)
         if cid in QUIZ_STATE and now < QUIZ_STATE[cid]["exp"]:
             return f"❓ Викторина уже идёт! Вопрос: {QUIZ_STATE[cid]['question']}"
