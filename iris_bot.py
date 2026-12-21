@@ -10,34 +10,24 @@ PG_HOST = "".join(["my-peargram-bot", ".duckdns.org"])
 BOT_PATH = f"/bot{BOT_TOKEN}"
 
 SSL_CTX = ssl._create_unverified_context()
-_conn = None
-_CACHED_IP = None
+_TLS = threading.local()
 SEEN_CQ_IDS = set()
 
-def resolve_pg_target():
-    global _CACHED_IP
-    try:
-        ip = socket.gethostbyname(PG_HOST)
-        if ip:
-            _CACHED_IP = ip
-            return ip
-    except Exception:
-        pass
-    return _CACHED_IP or PG_HOST
-
 def pg_call(method, data=None):
-    global _conn
     if data and isinstance(data.get("text"), str):
         data = dict(data)
         data["text"] = data["text"].replace("**", "").replace("`", "")
     body = json.dumps(data or {}).encode("utf-8")
     headers = {"Content-Type": "application/json", "Host": PG_HOST, "Connection": "keep-alive"}
+    req_timeout = 25 if method == "getUpdates" else 8
     for attempt in range(2):
         try:
-            if _conn is None:
-                _conn = http.client.HTTPSConnection(PG_HOST, timeout=8, context=SSL_CTX)
-            _conn.request("POST", f"{BOT_PATH}/{method}", body=body, headers=headers)
-            resp = _conn.getresponse()
+            conn = getattr(_TLS, "conn", None)
+            if conn is None:
+                conn = http.client.HTTPSConnection(PG_HOST, timeout=req_timeout, context=SSL_CTX)
+                _TLS.conn = conn
+            conn.request("POST", f"{BOT_PATH}/{method}", body=body, headers=headers)
+            resp = conn.getresponse()
             raw = resp.read().decode("utf-8", "ignore").strip()
             if not raw:
                 return {"ok": False, "result": []}
@@ -47,11 +37,11 @@ def pg_call(method, data=None):
             return res_j
         except Exception:
             try:
-                if _conn:
-                    _conn.close()
+                if getattr(_TLS, "conn", None):
+                    _TLS.conn.close()
             except Exception:
                 pass
-            _conn = None
+            _TLS.conn = None
             if attempt == 1:
                 raise
 
@@ -207,7 +197,7 @@ def run():
 
     while True:
         try:
-            upd = pg_call("getUpdates", {"offset": offset, "timeout": 0})
+            upd = pg_call("getUpdates", {"offset": offset, "timeout": 15})
             results = upd.get("result", [])
             for item in results:
                 offset = item["update_id"] + 1
@@ -388,7 +378,7 @@ def run():
                     hf.write(str(int(time.time())))
             except Exception:
                 pass
-            time.sleep(0.02 if results else 0.08)
+            time.sleep(0.01)
         except Exception as err:
             try:
                 with open("iris_heartbeat.txt", "w") as hf:
